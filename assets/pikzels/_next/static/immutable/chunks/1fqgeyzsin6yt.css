@@ -1,0 +1,1 @@
+.film-sound-wave{animation:film-sound-wave 1.6s ease-in-out var(--wave-delay,0s) infinite}@keyframes film-sound-wave{0%,60%,to{opacity:.3}30%{opacity:1}}@media (prefers-reduced-motion:reduce){.film-sound-wave{animation:none}}
