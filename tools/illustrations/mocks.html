@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Illustrations — rendered to images/videos for the page slots</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Oswald;src:url(fonts/Oswald-Variable.woff2) format("woff2");font-weight:200 700}
+:root{--sine:cubic-bezier(.37,0,.63,1);--lime:#b9f25c;--violet:#6d4aff;--sun:#ffc061;--pink:#ff5f8f}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{font-family:Geist,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;padding:20px;display:flex;flex-direction:column;gap:30px;align-items:flex-start}
+img{display:block}
+.mono{font-family:"Geist Mono",monospace}
+.m{position:relative;overflow:hidden;flex:none}
+.slide{width:1000px;height:600px;background:radial-gradient(90% 85% at 50% -12%,#4a5d61 0%,#2b3437 42%,#171718 100%)}
+.glass{background:rgba(18,18,20,.74);border:1px solid rgba(255,255,255,.13);border-radius:16px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.badge{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:8px;background:rgba(0,0,0,.66);color:var(--lime);font-weight:700;font-size:15px;line-height:1.1}
+.stars{display:inline-flex;gap:1px;color:var(--sun);font-size:13px;line-height:1}
+.stars i{font-style:normal}.stars i.off{color:rgba(255,255,255,.25)}
+
+/* shared: vertical clip with pan + captions (same idea as a real export) */
+.vclip{position:absolute;overflow:hidden;border-radius:18px;background:#050507;border:1px solid rgba(255,255,255,.2);container-type:inline-size}
+.vclip .pan{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none;aspect-ratio:16/9;animation:pan-img 4s var(--sine) infinite alternate}
+@keyframes pan-img{from{transform:translateX(calc(var(--x0)*-1))}to{transform:translateX(calc(var(--x1)*-1))}}
+.vclip .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 26%,transparent 56%,rgba(0,0,0,.72))}
+.hook{position:absolute;left:7%;right:7%;top:8%;margin:0;font-family:Oswald,sans-serif;font-weight:700;font-size:9.2cqw;line-height:1.05;text-transform:uppercase;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5);text-wrap:balance}
+.cap{position:absolute;left:5%;right:5%;bottom:17%;margin:0;display:grid;justify-items:center;font-family:Oswald,sans-serif;font-weight:700;font-size:12.5cqw;line-height:1;text-transform:uppercase;text-align:center;-webkit-text-stroke:.09em #000;paint-order:stroke fill}
+.cap span{grid-area:1/1;align-self:end;opacity:0;animation:cap 4s infinite}
+.cap span:nth-child(2){animation-delay:1.3333s;color:var(--sun)}
+.cap span:nth-child(3){animation-delay:2.6667s}
+@keyframes cap{0%{opacity:0;transform:scale(.72) rotate(-3deg)}3.5%{opacity:1;transform:scale(1.06)}7%{transform:none}31%{opacity:1;transform:none}33.3%,100%{opacity:0;transform:none}}
+.pbar{position:absolute;left:8%;right:8%;bottom:4.5%;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.pbar i{display:block;height:100%;background:#fff;transform-origin:left;animation:bar 8s linear infinite}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* 16:9 source with the moving 9:16 crop */
+.screen{position:absolute;overflow:hidden;border-radius:14px;background:#050507;isolation:isolate}
+.screen>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reframe{position:absolute;top:0;bottom:0;left:0;width:31.640625%;z-index:2;border:2px solid #fff;border-radius:11px;animation:pan-box 4s var(--sine) infinite alternate}
+.reframe::before,.reframe::after{content:"";position:absolute;top:-2px;bottom:-2px;width:400%;background:rgba(5,5,9,.58)}
+.reframe::before{right:calc(100% + 2px)}.reframe::after{left:calc(100% + 2px)}
+.reframe b{position:absolute;top:9px;left:9px;padding:3px 7px;border-radius:5px;background:#fff;color:#000;font:600 11px "Geist Mono",monospace}
+@keyframes pan-box{from{transform:translateX(calc(var(--x0)*3.16049))}to{transform:translateX(calc(var(--x1)*3.16049))}}
+.tagchip{position:absolute;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.6);font:500 11px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+
+/* ---------- slide 1 : detection */
+.sd-vod{position:absolute;left:355px;top:40px;width:290px;height:163px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.sd-vod img{width:100%;height:100%;object-fit:cover}
+.sd-vod .dur{position:absolute;right:8px;bottom:8px;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.72);font:500 12px "Geist Mono",monospace}
+.sd-vod .live{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.6);font:500 11px "Geist Mono",monospace;letter-spacing:.08em}
+.sd-vod .live i{width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.sd-line{position:absolute;left:499.5px;width:0;border-left:1.5px dashed rgba(255,255,255,.32)}
+.sd-pill{position:absolute;left:50%;top:232px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:46px;font-size:15px;font-weight:500;white-space:nowrap}
+.sd-pill svg{width:16px;height:16px;color:var(--lime)}
+.sd-clips{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:14px;align-items:flex-end}
+.sd-clip{position:relative;width:118px;height:210px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.sd-clip img{width:100%;height:100%;object-fit:cover}
+.sd-clip:nth-child(1),.sd-clip:nth-child(6){transform:translateY(-4px)}
+.sd-clip:nth-child(3),.sd-clip:nth-child(4){transform:translateY(8px)}
+
+/* ---------- slide 2 : captions */
+#slide-captions .vclip{left:375px;top:66px;width:250px;height:444px}
+.sc-left{position:absolute;left:104px;top:150px;width:218px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sc-h{font:500 11px "Geist Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.sc-style{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(255,255,255,.7)}
+.sc-style.on{border-color:#fff;background:rgba(255,255,255,.1);color:#fff}
+.sc-style b{font-size:19px;text-transform:uppercase}
+.s-neon{font-family:Oswald;font-weight:700;text-shadow:0 0 12px rgba(255,95,143,.95)}
+.s-classic{font-family:Geist;font-weight:800;-webkit-text-stroke:.16em #000;paint-order:stroke fill;color:#ffe14a}
+.s-block{font-family:Geist;font-weight:700;font-size:14px!important;color:#0a0a0c;background:#ffe14a;padding:2px 7px;border-radius:5px}
+.sc-right{position:absolute;left:678px;top:176px;width:236px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sc-line{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.55)}
+.sc-line .mono{font-size:11px;color:rgba(255,255,255,.4);padding-top:2px}
+.sc-line.on{color:#fff}.sc-line.on mark{background:none;color:var(--sun)}
+
+/* ---------- slide 3 : reframe */
+#slide-reframe .screen{left:66px;top:66px;width:608px;height:342px}
+#slide-reframe .vclip{left:702px;top:66px;width:192px;height:342px;border-radius:14px}
+.sr-time{position:absolute;left:66px;right:106px;top:436px;height:42px;display:flex;align-items:flex-end;gap:2px}
+.sr-time i{flex:1;border-radius:2px;background:rgba(255,255,255,.14)}
+.sr-time i.hot{background:var(--lime)}
+.sr-chip{position:absolute;left:66px;top:500px;display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;border-radius:34px;font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.sr-chip span:last-child{color:rgba(255,255,255,.5)}
+
+/* ---------- slide 4 : score */
+.ss-clip{position:absolute;top:140px;width:158px;height:281px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.ss-clip img{width:100%;height:100%;object-fit:cover}
+.ss-clip .badge{font-size:17px}
+.ss-meta{position:absolute;top:436px;width:158px;display:flex;justify-content:space-between;align-items:center;font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.6)}
+.ss-card{position:absolute;left:640px;top:158px;width:276px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.ss-big{display:flex;align-items:baseline;gap:12px}
+.ss-big b{font-size:64px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--lime)}
+.ss-big span{font-size:14px;color:rgba(255,255,255,.6)}
+.ss-card .stars{font-size:22px;gap:3px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bars div{display:grid;gap:6px;font:500 10.5px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.bars i{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;width:var(--v);border-radius:5px;background:var(--lime)}
+
+/* ---------- model cards (584 x 396) */
+.model{width:584px;height:396px;background:#111}
+#model-detect>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.box{position:absolute;border:2px solid var(--lime);border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px rgba(185,242,92,.35);animation:pulse 2s ease-in-out infinite}
+.box em{position:absolute;left:-2px;bottom:calc(100% + 4px);padding:2px 7px;border-radius:5px;background:var(--lime);color:#131a05;font:600 10.5px "Geist Mono",monospace;font-style:normal;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.box.b2{border-color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px rgba(255,255,255,.3);animation-delay:-1s}
+.box.b2 em{background:#fff;color:#000}
+@keyframes pulse{50%{transform:scale(1.035)}}
+.scan{position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1) 80%,rgba(255,255,255,.45));border-right:1px solid rgba(255,255,255,.7);animation:scan 4s linear infinite}
+@keyframes scan{from{transform:translateX(-110%)}to{transform:translateX(480%)}}
+.md-chip{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:10px;height:32px;padding:0 12px;border-radius:32px;font:500 11px "Geist Mono",monospace;letter-spacing:.07em;text-transform:uppercase}
+#model-reframe{background:radial-gradient(85% 95% at 28% 50%,#84705f 0%,#3f352e 58%,#1c1917 100%)}
+#model-reframe .screen{left:40px;top:128px;width:250px;height:140.6px;border-radius:10px}
+#model-reframe .reframe{border:2px dashed var(--lime);border-radius:8px}
+#model-reframe .reframe::before,#model-reframe .reframe::after{background:rgba(5,5,9,.45)}
+#model-reframe .vclip{left:366px;top:38px;width:176px;height:313px;border-radius:14px}
+.mr-dots{position:absolute;left:300px;top:197px;width:56px;border-top:2px dotted rgba(255,255,255,.55)}
+.mr-label{position:absolute;left:366px;width:176px;top:360px;text-align:center;font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.8)}
+
+/* ---------- how it works (Restream slot, black + purple line art) */
+.how{background:#000}
+#how-wide{width:1216px;height:256px}
+.how-m{width:396px;height:256px}
+.hp{position:absolute;top:0;height:256px;width:320px}
+.h-arrow{position:absolute;top:126px;width:54px;border-top:1.5px dashed rgba(255,255,255,.4)}
+.h-arrow::after{content:"";position:absolute;right:-1px;top:-5.5px;width:8px;height:8px;border-top:1.5px solid rgba(255,255,255,.6);border-right:1.5px solid rgba(255,255,255,.6);transform:rotate(45deg)}
+.h1-thumb{position:absolute;left:50px;top:36px;width:220px;height:124px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.h1-thumb img{width:100%;height:100%;object-fit:cover}
+.h1-thumb span{position:absolute;right:6px;bottom:6px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);font:500 11px "Geist Mono",monospace}
+.h1-strip{position:absolute;left:10px;top:178px;width:300px;height:44px;border-radius:9px;background:var(--violet);overflow:hidden;display:flex}
+.h1-strip img{height:100%;width:60px;object-fit:cover;opacity:.42;mix-blend-mode:luminosity}
+.h1-sel{position:absolute;top:176px;height:48px;border:2.5px solid #fff;border-radius:9px;box-shadow:0 0 18px rgba(109,74,255,.9)}
+.h1-sel::before,.h1-sel::after{content:"";position:absolute;top:13px;width:3px;height:18px;border-radius:3px;background:#fff}
+.h1-sel::before{left:4px}.h1-sel::after{right:4px}
+.h2-frame{position:absolute;left:10px;top:42px;width:300px;height:169px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.h2-frame img{width:100%;height:100%;object-fit:cover}
+.h2-pill{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 12px;border-radius:20px;background:rgba(0,0,0,.72);font-size:11.5px;font-weight:500;white-space:nowrap}
+.h2-dot{position:absolute;width:26px;height:16px;border-radius:16px;background:var(--violet);border:1.5px solid #fff}
+.h3-list{position:absolute;left:14px;top:46px;display:flex;flex-direction:column;gap:9px;font-size:13px;color:rgba(255,255,255,.82)}
+.h3-list b{font:500 10.5px "Geist Mono",monospace;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:2px}
+.h3-list div{display:flex;align-items:center;gap:9px}
+.h3-list i{width:16px;height:16px;border-radius:5px;display:block}
+.h3-clip{position:absolute;left:206px;top:44px;width:98px;height:174px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
+.h3-clip img{width:100%;height:100%;object-fit:cover}
+.h3-tag{position:absolute;left:206px;width:98px;top:24px;text-align:center;font:500 10px "Geist Mono",monospace;letter-spacing:.05em;color:rgba(255,255,255,.55)}
+.h3-grid{position:absolute;left:160px;top:60px;width:34px;height:140px;border-left:1px solid rgba(255,255,255,.14);background:repeating-linear-gradient(180deg,transparent 0 34px,rgba(255,255,255,.14) 34px 35px)}
+
+/* ---------- editor (Restream slot) */
+#editor{width:1250px;height:707px;background:#0b0b0d;border:1px solid rgba(255,255,255,.09);border-radius:14px;font-size:13px}
+.e-top{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid rgba(255,255,255,.07)}
+.e-title{display:flex;align-items:center;gap:14px;font-weight:500;font-size:14px}
+.e-title i{font-style:normal;color:rgba(255,255,255,.5)}
+.e-tabs{display:flex;gap:6px;color:rgba(255,255,255,.6)}
+.e-tabs span{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px}
+.e-tabs span::before{content:"";width:11px;height:11px;border:1.5px solid currentColor;border-radius:3px}
+.e-tabs span.on{background:rgba(255,255,255,.09);color:#fff}
+.e-save{display:flex;align-items:center;gap:14px}
+.e-save b{height:32px;padding:0 14px;border-radius:8px;background:var(--violet);display:flex;align-items:center;font-weight:500;font-size:12.5px}
+.e-save i{font-style:normal;color:rgba(255,255,255,.5);font-size:18px}
+.e-script{position:absolute;left:34px;top:88px;width:720px;display:flex;flex-direction:column;gap:22px}
+.e-row{display:grid;grid-template-columns:52px 1fr;gap:14px;font-size:15.5px;line-height:1.55;color:rgba(255,255,255,.78)}
+.e-row .mono{font-size:11.5px;color:rgba(255,255,255,.42);padding-top:2px}
+.e-row mark{background:none;color:#ffe14a}
+.e-row s{color:rgba(255,255,255,.3)}
+.e-cursor{position:absolute;left:438px;top:112px;padding:2px 8px;border-radius:10px 10px 10px 2px;background:#35d6c6;color:#04201d;font-size:11px;font-weight:600}
+#editor .vclip{left:852px;top:84px;width:236px;height:420px;border-radius:14px}
+.e-ctl{position:absolute;left:34px;right:34px;top:540px;height:34px;display:flex;align-items:center;justify-content:space-between;color:rgba(255,255,255,.6);font-size:12px}
+.e-ctl .play{width:0;height:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.e-ctl div{display:flex;align-items:center;gap:18px}
+.e-ctl .zoom{width:70px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);position:relative}
+.e-ctl .zoom::after{content:"";position:absolute;left:24px;top:-4px;width:11px;height:11px;border-radius:50%;background:#fff}
+.e-ruler{position:absolute;left:34px;right:34px;top:588px;height:14px;display:flex;justify-content:space-between;font:400 9.5px "Geist Mono",monospace;color:rgba(255,255,255,.32)}
+.e-track{position:absolute;left:34px;right:34px;top:612px;height:52px;border-radius:9px;background:var(--violet);overflow:hidden;display:flex;align-items:center;gap:2px;padding:0 4px}
+.e-track i{flex:1;border-radius:2px;background:rgba(255,255,255,.34)}
+.e-sel{position:absolute;left:210px;width:410px;top:609px;height:58px;border:2.5px solid #fff;border-radius:10px}
+.e-sel::before,.e-sel::after{content:"";position:absolute;top:17px;width:3px;height:20px;border-radius:3px;background:#fff}
+.e-sel::before{left:5px}.e-sel::after{right:5px}
+.e-head{position:absolute;left:448px;top:596px;width:1.5px;height:84px;background:#fff}
+.e-head::before{content:attr(data-t0);position:absolute;left:-26px;top:-18px;width:54px;text-align:center;padding:1px 0;border-radius:4px;background:#fff;color:#000;font:600 10px "Geist Mono",monospace}
+
+/* ---------- small feature cards (328 x 219, transparent) */
+.card{width:328px;height:219px;background:transparent;display:flex;flex-direction:column;justify-content:center}
+#card-captions{align-items:center;gap:13px}
+.cd{margin:0;font-size:18.5px;line-height:1.1;text-transform:uppercase;white-space:nowrap}
+.cd.neon{font-family:Oswald;font-weight:700;text-shadow:0 0 16px rgba(255,95,143,.9),0 2px 0 rgba(0,0,0,.6)}
+.cd.neon b{color:var(--sun)}
+.cd.classic{font-family:Geist;font-weight:800;letter-spacing:-.02em;-webkit-text-stroke:.16em #000;paint-order:stroke fill}
+.cd.classic b{color:#ffe14a}
+.cd.block{font-family:Geist;font-weight:700;font-size:16.5px;color:#0a0a0c;background:#fff;padding:5px 11px;border-radius:8px}
+.cd.block b{background:#ffe14a;border-radius:5px;padding:1px 6px;margin-left:2px}
+#card-score{gap:18px;padding:0 26px}
+#card-score .stars{font-size:34px;gap:5px}
+#card-spoiler{gap:9px;padding:0 14px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px 11px 14px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:13px}
+.sw{position:relative;flex:none;width:36px;height:21px;border-radius:21px;background:rgba(255,255,255,.16)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff}
+.sw.on{background:var(--lime)}.sw.on::after{transform:translateX(15px);background:#0e1404}
+</style>
+</head>
+<body>
+
+<!-- ============ hero carousel slides (1000 x 600) ============ -->
+<div class="m slide" id="slide-detect">
+  <div class="sd-vod"><img src="img/scene-drift.webp" alt=""><span class="live"><i></i>VOD</span><span class="dur">6:12:44</span></div>
+  <div class="sd-line" style="top:204px;height:28px"></div>
+  <div class="sd-pill glass"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0l1.7 4.9L15 6.5l-4.3 3.2L12 15 8 11.9 4 15l1.3-5.3L1 6.5l5.3-1.6z"/></svg><span data-t="found"></span></div>
+  <div class="sd-line" style="top:278px;height:24px"></div>
+  <div class="sd-clips">
+    <div class="sd-clip"><img src="clips/clip-04.webp" alt=""><span class="badge">97</span></div>
+    <div class="sd-clip"><img src="clips/clip-01.webp" alt=""><span class="badge">94</span></div>
+    <div class="sd-clip"><img src="clips/clip-06.webp" alt=""><span class="badge">89</span></div>
+    <div class="sd-clip"><img src="clips/clip-02.webp" alt=""><span class="badge">95</span></div>
+    <div class="sd-clip"><img src="clips/clip-03.webp" alt=""><span class="badge">86</span></div>
+    <div class="sd-clip"><img src="clips/clip-08.webp" alt=""><span class="badge">88</span></div>
+  </div>
+</div>
+
+<div class="m slide" id="slide-captions">
+  <div class="sc-left glass">
+    <span class="sc-h" data-t="style"></span>
+    <div class="sc-style on"><span data-t="neon"></span><b class="s-neon">Abc</b></div>
+    <div class="sc-style"><span data-t="classic"></span><b class="s-classic">Abc</b></div>
+    <div class="sc-style"><span data-t="block"></span><b class="s-block">Abc</b></div>
+  </div>
+  <div class="vclip">
+    <img class="pan" src="img/scene-boat.webp" alt="" style="--x0:8%;--x1:30%">
+    <div class="shade"></div>
+    <p class="hook" data-t="hook"></p>
+    <p class="cap" data-cap></p>
+    <div class="pbar"><i></i></div>
+  </div>
+  <div class="sc-right glass">
+    <span class="sc-h" data-t="transcript"></span>
+    <div class="sc-line"><span class="mono">02:14</span><span data-t="l1"></span></div>
+    <div class="sc-line on"><span class="mono">02:16</span><span data-t="l2" data-html></span></div>
+    <div class="sc-line"><span class="mono">02:19</span><span data-t="l3"></span></div>
+  </div>
+</div>
+
+<div class="m slide" id="slide-reframe">
+  <div class="screen">
+    <img src="img/scene-boat.webp" alt="">
+    <div class="reframe" style="--x0:8%;--x1:30%"><b>9:16</b></div>
+    <span class="tagchip" style="left:10px;bottom:10px">Source 16:9</span>
+  </div>
+  <div class="vclip">
+    <img class="pan" src="img/scene-boat.webp" alt="" style="--x0:8%;--x1:30%">
+    <div class="shade"></div>
+    <p class="hook" data-t="hook"></p>
+    <p class="cap" data-cap></p>
+    <div class="pbar"><i></i></div>
+  </div>
+  <div class="sr-time" id="sr-time"></div>
+  <div class="sr-chip glass"><span data-t="chase"></span><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>02:14:36</span></div>
+</div>
+
+<div class="m slide" id="slide-score">
+  <div class="ss-clip" style="left:84px"><img src="clips/clip-04.webp" alt=""><span class="badge">97</span></div>
+  <div class="ss-meta" style="left:84px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>#1</span></div>
+  <div class="ss-clip" style="left:262px"><img src="clips/clip-02.webp" alt=""><span class="badge">95</span></div>
+  <div class="ss-meta" style="left:262px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>#2</span></div>
+  <div class="ss-clip" style="left:440px"><img src="clips/clip-06.webp" alt=""><span class="badge">89</span></div>
+  <div class="ss-meta" style="left:440px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i class="off">★</i></span><span>#3</span></div>
+  <div class="ss-card glass">
+    <div class="ss-big"><b>97</b><span data-t="viral"></span></div>
+    <span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
+    <div class="bars">
+      <div><span data-t="b1"></span><i style="--v:92%"></i></div>
+      <div><span data-t="b2"></span><i style="--v:78%"></i></div>
+      <div><span data-t="b3"></span><i style="--v:86%"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ "AI models" cards (584 x 396) ============ -->
+<div class="m model" id="model-detect">
+  <img src="img/scene-seachase.webp" alt="">
+  <span class="box" style="left:12.5%;top:27%;width:19%;height:49%"><em data-t="police"></em></span>
+  <span class="box b2" style="left:42%;top:15%;width:15%;height:66%"><em data-t="player"></em></span>
+  <span class="scan"></span>
+  <div class="md-chip glass"><span data-t="chase2"></span><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span></div>
+</div>
+
+<div class="m model" id="model-reframe">
+  <div class="screen"><img src="img/scene-neon.webp" alt=""><div class="reframe" style="--x0:60%;--x1:14%"></div></div>
+  <div class="mr-dots"></div>
+  <div class="vclip"><img class="pan" src="img/scene-neon.webp" alt="" style="--x0:60%;--x1:14%"><div class="shade" style="opacity:.5"></div></div>
+  <div class="mr-label">9:16</div>
+</div>
+
+<!-- ============ Restream "how it works" art ============ -->
+<div class="m how" id="how-wide">
+  <div class="hp" style="left:42px" data-panel="1">
+    <div class="h1-thumb"><img src="img/scene-drift.webp" alt=""><span>6:12:44</span></div>
+    <div class="h1-strip"><img src="img/scene-boat.webp" alt=""><img src="img/scene-drift.webp" alt=""><img src="img/scene-mud.webp" alt=""><img src="img/scene-neon.webp" alt=""><img src="img/scene-seachase.webp" alt=""></div>
+    <div class="h1-sel" style="left:128px;width:92px"></div>
+  </div>
+  <div class="h-arrow" style="left:381px"></div>
+  <div class="hp" style="left:448px" data-panel="2">
+    <div class="h2-frame"><img src="img/scene-seachase.webp" alt=""><span class="h2-dot" style="left:52px;top:112px"></span><span class="h2-dot" style="left:150px;top:128px"></span><span class="h2-pill" data-t="detecting"></span></div>
+  </div>
+  <div class="h-arrow" style="left:787px"></div>
+  <div class="hp" style="left:854px" data-panel="3">
+    <div class="h3-list"><b data-t="platforms"></b>
+      <div><i style="background:#fff"></i>TikTok</div>
+      <div><i style="background:linear-gradient(135deg,#ffb347,#ff3d77,#a34bff)"></i>Instagram Reels</div>
+      <div><i style="background:#ff2b2b"></i>YouTube Shorts</div>
+      <div><i style="background:#53fc18"></i>Kick</div>
+    </div>
+    <div class="h3-grid"></div>
+    <span class="h3-tag" data-t="scheduled"></span>
+    <div class="h3-clip"><img src="clips/clip-04.webp" alt=""></div>
+  </div>
+</div>
+<div class="m how how-m" id="how-m1"></div>
+<div class="m how how-m" id="how-m2"></div>
+<div class="m how how-m" id="how-m3"></div>
+
+<!-- ============ Restream editor screenshot slot (1875 x 1060 -> 1250 x 707) ============ -->
+<div class="m" id="editor">
+  <div class="e-top">
+    <div class="e-title"><i>‹</i><span data-t="etitle"></span></div>
+    <div class="e-tabs"><span data-t="t1"></span><span data-t="t2"></span><span data-t="t3"></span><span class="on" data-t="t4"></span><span data-t="t5"></span></div>
+    <div class="e-save"><b data-t="save"></b><i>×</i></div>
+  </div>
+  <div class="e-script">
+    <div class="e-row"><span class="mono">00:00</span><span data-t="e1" data-html></span></div>
+    <div class="e-row"><span class="mono">00:06</span><span data-t="e2" data-html></span></div>
+    <div class="e-row"><span class="mono">00:12</span><span data-t="e3" data-html></span></div>
+    <div class="e-row"><span class="mono">00:19</span><span data-t="e4" data-html></span></div>
+    <div class="e-row"><span class="mono">00:24</span><span data-t="e5" data-html></span></div>
+    <div class="e-row"><span class="mono">00:28</span><span data-t="e6" data-html></span></div>
+  </div>
+  <span class="e-cursor" data-t="you"></span>
+  <div class="vclip">
+    <img class="pan" src="img/scene-seachase.webp" alt="" style="--x0:10%;--x1:10%;animation:none;transform:translateX(-10%)">
+    <div class="shade"></div>
+    <p class="hook" data-t="ehook"></p>
+    <p class="cap" style="bottom:19%"><span style="animation:none;opacity:1" data-t="ecap"></span></p>
+    <div class="pbar"><i style="animation:none;transform:scaleX(.44)"></i></div>
+  </div>
+  <div class="e-ctl"><span data-t="dur"></span><span class="play"></span><div><span data-t="split"></span><span data-t="undo"></span><span data-t="redo"></span><span class="zoom"></span></div></div>
+  <div class="e-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span><span>00:35</span><span>00:40</span></div>
+  <div class="e-track" id="e-track"></div>
+  <div class="e-sel"></div>
+  <div class="e-head" data-t0="00:13"></div>
+</div>
+
+<!-- ============ three small cards (328 x 219, transparent) ============ -->
+<div class="m card" id="card-captions">
+  <p class="cd neon" data-t="c1" data-html></p>
+  <p class="cd classic" data-t="c2" data-html></p>
+  <p class="cd block" data-t="c3" data-html></p>
+</div>
+<div class="m card" id="card-score">
+  <span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
+  <div class="bars">
+    <div><span data-t="b1"></span><i style="--v:92%"></i></div>
+    <div><span data-t="b2"></span><i style="--v:78%"></i></div>
+    <div><span data-t="b3"></span><i style="--v:86%"></i></div>
+  </div>
+</div>
+<div class="m card" id="card-spoiler">
+  <div class="tg"><span data-t="s1"></span><i class="sw on"></i></div>
+  <div class="tg"><span data-t="s2"></span><i class="sw on"></i></div>
+  <div class="tg"><span data-t="s3"></span><i class="sw"></i></div>
+</div>
+
+<script>
+const D = {
+  fr: {
+    found: '12 moments forts trouvés', style: 'Style', neon: 'Néon', classic: 'Classique', block: 'Bloc', transcript: 'Transcription',
+    hook: '5 étoiles en pleine baie', cap: ['ils nous', 'suivent', 'encore ?!'],
+    l1: 'attends attends attends', l2: 'ils nous <mark>suivent</mark> encore ?!', l3: 'prends à gauche, à gauche !',
+    chase: 'Poursuite en bateau', chase2: 'Poursuite · 02:14:36', viral: 'Score viral',
+    b1: "Intensité de l'action", b2: 'Ta réaction', b3: 'Activité du chat',
+    police: 'Police · 98 %', player: 'Joueur · 99 %',
+    detecting: 'Détection des moments forts…', platforms: 'TOUTES LES PLATEFORMES', scheduled: 'PROGRAMMÉ',
+    etitle: 'Poursuite en mer · clip 3', t1: 'Média', t2: 'Couper', t3: 'Recadrer', t4: 'Sous-titres', t5: 'Style', save: 'Enregistrer',
+    e1: "Ok on a le bateau, on a le bateau. <mark>Là, on file direct vers le port</mark> et personne nous voit.",
+    e2: "Attends… c'est quoi ce bruit ? Non non non, me dis pas que c'est un hélico.",
+    e3: "Ils nous suivent encore ?! <s>euh… attends je regarde la carte</s> Prends à gauche, à gauche, entre les deux yachts !",
+    e4: "LA POLICE EST JUSTE DERRIÈRE. Cinq étoiles, on a cinq étoiles, c'est n'importe quoi.",
+    e5: "Si je saute maintenant ça passe. Ça passe ou ça casse.",
+    e6: "…OK. Ok ok ok. On est vivants. Le chat, dites-moi que quelqu'un a clippé ça.",
+    you: 'Toi', ehook: '5 étoiles en pleine mer', ecap: 'juste derrière !', dur: 'Durée 00:31', split: 'Scinder', undo: 'Annuler', redo: 'Rétablir',
+    c1: 'ils nous <b>suivent</b> encore ?!', c2: 'la police est <b>juste derrière</b>', c3: 'ça passe <b>ou ça casse</b>',
+    s1: 'Exclure les cinématiques', s2: "Exclure les missions d'histoire", s3: 'Masquer les pseudos',
+  },
+  en: {
+    found: '12 highlights found', style: 'Style', neon: 'Neon', classic: 'Classic', block: 'Block', transcript: 'Transcript',
+    hook: '5 stars on the bay', cap: ['are they', 'still', 'on us?!'],
+    l1: 'wait wait wait', l2: 'are they <mark>still</mark> on us?!', l3: 'go left, go left!',
+    chase: 'Boat chase', chase2: 'Chase · 02:14:36', viral: 'Viral score',
+    b1: 'Action intensity', b2: 'Your reaction', b3: 'Chat activity',
+    police: 'Police · 98%', player: 'Player · 99%',
+    detecting: 'Detecting key moments…', platforms: 'ALL PLATFORMS', scheduled: 'SCHEDULED',
+    etitle: 'Sea chase · clip 3', t1: 'Media', t2: 'Trim', t3: 'Reframe', t4: 'Captions', t5: 'Style', save: 'Save changes',
+    e1: "Okay we got the boat, we got the boat. <mark>Now we head straight for the port</mark> and nobody sees us.",
+    e2: "Wait… what's that noise? No no no, don't tell me that's a chopper.",
+    e3: "Are they still on us?! <s>uh… hold on let me check the map</s> Go left, go left, between the two yachts!",
+    e4: "THE COPS ARE RIGHT BEHIND US. Five stars, we have five stars, this is insane.",
+    e5: "If I jump now we make it. Send it or wreck it.",
+    e6: "…Okay. Okay okay okay. We're alive. Chat, tell me somebody clipped that.",
+    you: 'You', ehook: '5 stars out at sea', ecap: 'right behind us!', dur: 'Duration 00:31', split: 'Split', undo: 'Undo', redo: 'Redo',
+    c1: 'are they <b>still</b> on us?!', c2: 'the cops are <b>right behind</b>', c3: 'send it <b>or wreck it</b>',
+    s1: 'Exclude cutscenes', s2: 'Exclude story missions', s3: 'Hide player names',
+  },
+};
+const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr';
+document.documentElement.lang = lang;
+const d = D[lang];
+document.querySelectorAll('[data-t]').forEach((el) => { const v = d[el.dataset.t]; if (el.hasAttribute('data-html')) el.innerHTML = v; else el.textContent = v; });
+document.querySelectorAll('[data-cap]').forEach((el) => { el.innerHTML = d.cap.map((w) => `<span>${w}</span>`).join(''); });
+
+// deterministic bars
+function prng(seed) { let s = seed; return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+function bars(el, n, hot, seed, lo, hi) {
+  const r = prng(seed); let h = '';
+  for (let i = 0; i < n; i++) {
+    const pos = (i + .5) / n * 100; let v = lo + r() * (hi - lo), on = false;
+    hot.forEach((a) => { const dd = Math.abs(pos - a) / (100 / n); if (dd < 2.6) { v = Math.max(v, 100 - dd * 17 - r() * 8); on = true; } });
+    h += `<i style="height:${v.toFixed(0)}%"${on ? ' class="hot"' : ''}></i>`;
+  }
+  el.innerHTML = h;
+}
+bars(document.getElementById('sr-time'), 110, [36], 7, 16, 50);
+bars(document.getElementById('e-track'), 150, [], 11, 18, 78);
+
+// mobile variants of the how-it-works art: one panel per image
+[1, 2, 3].forEach((n) => {
+  const src = document.querySelector(`#how-wide [data-panel="${n}"]`).cloneNode(true);
+  src.style.left = '38px';
+  document.getElementById('how-m' + n).appendChild(src);
+});
+window.__ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+</script>
+</body>
+</html>
