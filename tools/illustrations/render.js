@@ -13,6 +13,8 @@ const STILLS = [
   ['how-wide', 2, false], ['how-m1', 2, false], ['how-m2', 2, false], ['how-m3', 2, false],
   ['editor', 1.5, false],
   ['card-captions', 2, true], ['card-score', 2, true], ['card-spoiler', 2, true],
+  ['pk-p1', 2, false], ['pk-p2', 2, false], ['pk-p3', 2, false],
+  ['pk-b1', 2, false], ['pk-b2', 2, false], ['pk-b3', 2, false], ['pk-b4', 2, false],
 ];
 const LOOPS = [
   // id, output width, output height (8 s seamless loops)

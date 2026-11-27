@@ -199,6 +199,76 @@ img{display:block}
 .sw{position:relative;flex:none;width:36px;height:21px;border-radius:21px;background:rgba(255,255,255,.16)}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff}
 .sw.on{background:var(--lime)}.sw.on::after{transform:translateX(15px);background:#0e1404}
+/* ---------- visuals for the Pikzels card slots (their palette: #121212 / #161616, mint #2CFBCD, pink #FB2C5A, Poppins) */
+@font-face{font-family:Poppins;src:url(fonts/Poppins-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-600.woff2) format("woff2");font-weight:600}
+.pk{font-family:Poppins,sans-serif;color:#F0F7F5;letter-spacing:-.015em;font-size:13px;line-height:1.3}
+.pkp{width:368px;height:360px;background:#121212}
+.pkb{width:564px;height:352px;background:#161616}
+.pk-mint{color:#2CFBCD}.pk-red{color:#FB2C5A}.pk-dim{color:rgba(240,247,245,.55)}
+.pk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:42px;padding:0 14px;border-radius:12px;background:rgba(240,247,245,.04);box-shadow:inset 0 0 0 1px rgba(240,247,245,.08)}
+.pk-row b{font-weight:500}
+.pk-abs{position:absolute}
+/* p1 */
+.pk1-thumb{position:absolute;left:28px;top:28px;width:312px;height:150px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(240,247,245,.1)}
+.pk1-thumb img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;filter:saturate(.75) brightness(.8)}
+.pk1-thumb span{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);font:500 11.5px "Geist Mono",monospace;letter-spacing:0}
+.pk1-bar{position:absolute;left:28px;right:28px;top:192px;height:5px;border-radius:5px;background:rgba(240,247,245,.12)}
+.pk1-bar i{position:absolute;left:0;top:0;bottom:0;width:2.4%;border-radius:5px;background:#FB2C5A}
+.pk1-bar b{position:absolute;top:-2.5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#2CFBCD;box-shadow:0 0 8px 2px rgba(44,251,205,.55)}
+.pk1-cap{position:absolute;left:28px;right:28px;top:208px;display:flex;justify-content:space-between;font-size:11.5px}
+.pk1-rows{position:absolute;left:28px;right:28px;top:238px;display:flex;flex-direction:column;gap:8px}
+/* p2 */
+.pk2-top{position:absolute;left:28px;right:28px;top:26px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.pk2-top .mono{font:500 12px "Geist Mono",monospace;letter-spacing:0}
+.pk2-tracks{position:absolute;left:28px;right:28px;top:58px;height:146px;border-radius:12px;background:rgba(240,247,245,.03);box-shadow:inset 0 0 0 1px rgba(240,247,245,.08);padding:14px 12px;display:flex;flex-direction:column;gap:9px}
+.pk2-tr{display:flex;gap:4px;height:26px;align-items:stretch}
+.pk2-tr span{font:500 9.5px "Geist Mono",monospace;letter-spacing:0;color:rgba(240,247,245,.4);width:20px;display:flex;align-items:center}
+.pk2-tr i{border-radius:5px;background:rgba(240,247,245,.13)}
+.pk2-tr i.sel{background:rgba(251,44,90,.3);box-shadow:inset 0 0 0 1px #FB2C5A}
+.pk2-head{position:absolute;left:176px;top:62px;width:1.5px;height:138px;background:#FB2C5A}
+.pk2-big{position:absolute;left:28px;right:28px;top:224px;display:flex;align-items:baseline;gap:12px}
+.pk2-big b{font-size:46px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#FB2C5A;white-space:nowrap}
+.pk2-big span{font-size:13px;line-height:1.35;color:rgba(240,247,245,.6)}
+/* p3 */
+.pk3-clips{position:absolute;left:32px;top:28px;display:flex;gap:14px}
+.pk3-clip{position:relative;width:92px}
+.pk3-clip div{position:relative;height:164px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(240,247,245,.12)}
+.pk3-clip img{width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.85)}
+.pk3-clip em{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:#FB2C5A;color:#fff;font:600 13px Poppins,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center}
+.pk3-clip p{margin:8px 0 0;text-align:center;font-size:12px;color:rgba(240,247,245,.6)}
+.pk3-row{position:absolute;left:28px;right:28px;top:262px}
+/* b1 */
+.pkb1-clip{position:absolute;left:198px;top:18px;width:168px;height:298px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(240,247,245,.18);container-type:inline-size}
+.pkb1-clip img{width:100%;height:100%;object-fit:cover}
+.pkb1-clip::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 55%,rgba(0,0,0,.7))}
+.pkb1-cap{position:absolute;left:4%;right:4%;bottom:16%;z-index:1;margin:0;text-align:center;font-family:Oswald,sans-serif;font-weight:700;font-size:25px;line-height:1.02;text-transform:uppercase;-webkit-text-stroke:.09em #000;paint-order:stroke fill;letter-spacing:0}
+.pkb1-cap b{display:block;color:#2CFBCD}
+.pkb1-side{position:absolute;top:92px;display:flex;flex-direction:column;gap:8px}
+.pkb1-side span{display:block;padding:6px 11px;border-radius:9px;font-size:11.5px;font-weight:500;background:rgba(240,247,245,.05);box-shadow:inset 0 0 0 1px rgba(240,247,245,.1);color:rgba(240,247,245,.6);white-space:nowrap;text-align:center}
+.pkb1-side span.on{color:#2CFBCD;box-shadow:inset 0 0 0 1px rgba(44,251,205,.6);background:rgba(44,251,205,.1)}
+/* b2 */
+.pkb2{position:absolute;left:132px;top:30px;width:300px;display:flex;flex-direction:column;gap:16px}
+.pkb2-big{display:flex;align-items:baseline;gap:12px}
+.pkb2-big b{font-size:74px;font-weight:600;letter-spacing:-.05em;line-height:.95;color:#2CFBCD;text-shadow:0 0 28px rgba(44,251,205,.45)}
+.pkb2-big span{font-size:14px;color:rgba(240,247,245,.6)}
+.pkb2 .stars{font-size:22px;gap:4px;color:#2CFBCD}
+.pkbars{display:flex;flex-direction:column;gap:11px}
+.pkbars div{display:grid;gap:6px;font-size:11.5px;color:rgba(240,247,245,.6)}
+.pkbars i{display:block;height:5px;border-radius:5px;background:rgba(240,247,245,.1);position:relative;overflow:hidden}
+.pkbars i::after{content:"";position:absolute;inset:0;width:var(--v);border-radius:5px;background:#2CFBCD}
+/* b3 / b4 */
+.pkb-list{position:absolute;left:122px;top:86px;width:320px;display:flex;flex-direction:column;gap:10px}
+.pkb-list .pk-row{height:48px}
+.pk-sw{position:relative;flex:none;width:38px;height:22px;border-radius:22px;background:rgba(240,247,245,.16)}
+.pk-sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#F0F7F5}
+.pk-sw.on{background:#2CFBCD}.pk-sw.on::after{transform:translateX(16px);background:#013227}
+.pkb4-head{position:absolute;left:122px;top:54px;font-size:11.5px;color:rgba(240,247,245,.5)}
+.pkb4 .pk-row{display:grid;grid-template-columns:1fr auto auto;gap:14px}
+.pkb4 .mono{font:400 11.5px "Geist Mono",monospace;letter-spacing:0;color:rgba(240,247,245,.5)}
+.pk-chip{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;background:rgba(44,251,205,.14);color:#2CFBCD;white-space:nowrap}
+.pk-chip.wait{background:rgba(240,247,245,.08);color:rgba(240,247,245,.6)}
 </style>
 </head>
 <body>
@@ -301,7 +371,7 @@ img{display:block}
   </div>
   <div class="h-arrow" style="left:381px"></div>
   <div class="hp" style="left:448px" data-panel="2">
-    <div class="h2-frame"><img src="img/scene-seachase.webp" alt=""><span class="h2-box" style="left:38px;top:54px;width:58px;height:70px"><b>IA</b></span><span class="h2-box" style="left:128px;top:30px;width:46px;height:94px"><b>IA</b></span><span class="h2-pill" data-t="detecting"></span></div>
+    <div class="h2-frame"><img src="img/scene-seachase.webp" alt=""><span class="h2-box" style="left:38px;top:54px;width:58px;height:70px"><b data-t="ai"></b></span><span class="h2-box" style="left:128px;top:30px;width:46px;height:94px"><b data-t="ai"></b></span><span class="h2-pill" data-t="detecting"></span></div>
   </div>
   <div class="h-arrow" style="left:787px"></div>
   <div class="hp" style="left:854px" data-panel="3">
@@ -368,9 +438,78 @@ img{display:block}
   <div class="tg"><span data-t="s3"></span><i class="sw"></i></div>
 </div>
 
+<!-- ============ visuals for the Pikzels card slots ============ -->
+<div class="m pk pkp" id="pk-p1">
+  <div class="pk1-thumb"><img src="img/scene-drift.webp" alt=""><span>6:12:44</span></div>
+  <div class="pk1-bar"><i></i><b style="left:36%"></b><b style="left:59%"></b><b style="left:81%"></b></div>
+  <div class="pk1-cap"><span class="pk-red" data-t="k1c1"></span><span class="pk-mint" data-t="k1c2"></span></div>
+  <div class="pk1-rows">
+    <div class="pk-row"><span class="pk-dim" data-t="k1a"></span><b class="pk-red">14</b></div>
+    <div class="pk-row"><span class="pk-dim" data-t="k1b"></span><b class="pk-red" data-t="k1bv"></b></div>
+  </div>
+</div>
+<div class="m pk pkp" id="pk-p2">
+  <div class="pk2-top"><span class="pk-dim" data-t="k2a"></span><span class="mono pk-dim">23:47</span></div>
+  <div class="pk2-tracks">
+    <div class="pk2-tr"><span>V1</span><i style="flex:3"></i><i style="flex:5" class="sel"></i><i style="flex:2"></i><i style="flex:4"></i></div>
+    <div class="pk2-tr"><span>V2</span><i style="flex:1;opacity:0"></i><i style="flex:4"></i><i style="flex:3;opacity:0"></i><i style="flex:5"></i><i style="flex:1"></i></div>
+    <div class="pk2-tr"><span>A1</span><i style="flex:6"></i><i style="flex:3"></i><i style="flex:5"></i></div>
+    <div class="pk2-tr"><span>T1</span><i style="flex:2"></i><i style="flex:1;opacity:0"></i><i style="flex:3"></i><i style="flex:2"></i><i style="flex:1;opacity:0"></i><i style="flex:3"></i><i style="flex:2"></i></div>
+  </div>
+  <div class="pk2-head"></div>
+  <div class="pk2-big"><b data-t="k2big"></b><span data-t="k2c"></span></div>
+</div>
+<div class="m pk pkp" id="pk-p3">
+  <div class="pk3-clips">
+    <div class="pk3-clip"><div><img src="clips/clip-04.webp" alt=""><em>?</em></div><p data-t="k3v1"></p></div>
+    <div class="pk3-clip"><div><img src="clips/clip-01.webp" alt=""><em>?</em></div><p data-t="k3v2"></p></div>
+    <div class="pk3-clip"><div><img src="clips/clip-06.webp" alt=""><em>?</em></div><p data-t="k3v3"></p></div>
+  </div>
+  <div class="pk-row pk3-row"><span class="pk-dim" data-t="k3a"></span><b class="pk-red" data-t="k3b"></b></div>
+</div>
+
+<div class="m pk pkb" id="pk-b1">
+  <div class="pkb1-side" style="right:380px"><span class="on" data-t="neon"></span><span data-t="classic"></span><span data-t="block"></span></div>
+  <div class="pkb1-clip"><img src="clips/clip-02.webp" alt=""><p class="pkb1-cap"><span data-t="kb1a"></span><b data-t="kb1b"></b></p></div>
+  <div class="pkb1-side" style="left:380px"><span data-t="kb1w1"></span><span class="on" data-t="kb1w2"></span><span data-t="kb1w3"></span></div>
+</div>
+<div class="m pk pkb" id="pk-b2">
+  <div class="pkb2">
+    <div class="pkb2-big"><b>97</b><span data-t="viral"></span></div>
+    <span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
+    <div class="pkbars">
+      <div><span data-t="kb2a"></span><i style="--v:92%"></i></div>
+      <div><span data-t="kb2b"></span><i style="--v:78%"></i></div>
+      <div><span data-t="kb2c"></span><i style="--v:86%"></i></div>
+    </div>
+  </div>
+</div>
+<div class="m pk pkb" id="pk-b3">
+  <div class="pkb-list">
+    <div class="pk-row"><span data-t="s1"></span><i class="pk-sw on"></i></div>
+    <div class="pk-row"><span data-t="s2"></span><i class="pk-sw on"></i></div>
+    <div class="pk-row"><span data-t="s3"></span><i class="pk-sw"></i></div>
+  </div>
+</div>
+<div class="m pk pkb pkb4" id="pk-b4">
+  <span class="pkb4-head" data-t="kb4h"></span>
+  <div class="pkb-list">
+    <div class="pk-row"><b>TikTok</b><span class="mono">18:00</span><span class="pk-chip" data-t="kb4ok"></span></div>
+    <div class="pk-row"><b>Instagram Reels</b><span class="mono">19:30</span><span class="pk-chip" data-t="kb4ok"></span></div>
+    <div class="pk-row"><b>YouTube Shorts</b><span class="mono">21:00</span><span class="pk-chip wait" data-t="kb4w"></span></div>
+  </div>
+</div>
+
 <script>
 const D = {
   fr: {
+    k1c1: '2\u00a0% regardé', k1c2: '3 moments forts jamais vus', k1a: 'Vues de la rediffusion', k1b: 'Durée moyenne regardée', k1bv: '1 min 52',
+    k2a: 'Montage · clip 1 sur 12', k2big: '3\u00a0h\u00a040', k2c: 'de montage pour un clip de 30 secondes',
+    k3v1: '212 vues', k3v2: '97 vues', k3v3: '1,2\u00a0k vues', k3a: 'Potentiel viral', k3b: 'inconnu',
+    kb1a: 'ils nous', kb1b: 'suivent', kb1w1: 'ils nous', kb1w2: 'suivent', kb1w3: 'encore\u00a0?!',
+    kb2a: "Intensité de l'action", kb2b: 'Ta réaction', kb2c: 'Activité du chat',
+    kb4h: "Aujourd'hui", kb4ok: 'Publié', kb4w: 'Programmé',
+    ai: 'IA',
     found: '12 moments forts trouvés', style: 'Style', neon: 'Néon', classic: 'Classique', block: 'Bloc', transcript: 'Transcription',
     hook: '5 étoiles en pleine baie', cap: ['ils nous', 'suivent', 'encore ?!'],
     l1: 'attends attends attends', l2: 'ils nous <mark>suivent</mark> encore ?!', l3: 'prends à gauche, à gauche !',
@@ -390,6 +529,13 @@ const D = {
     s1: 'Exclure les cinématiques', s2: "Exclure les missions d'histoire", s3: 'Masquer les pseudos',
   },
   en: {
+    k1c1: '2% watched', k1c2: '3 highlights never seen', k1a: 'Replay views', k1b: 'Average watch time', k1bv: '1 min 52',
+    k2a: 'Editing · clip 1 of 12', k2big: '3\u00a0h\u00a040', k2c: 'of editing for one 30-second clip',
+    k3v1: '212 views', k3v2: '97 views', k3v3: '1.2K views', k3a: 'Viral potential', k3b: 'unknown',
+    kb1a: 'are they', kb1b: 'still', kb1w1: 'are they', kb1w2: 'still', kb1w3: 'on us?!',
+    kb2a: 'Action intensity', kb2b: 'Your reaction', kb2c: 'Chat activity',
+    kb4h: 'Today', kb4ok: 'Posted', kb4w: 'Scheduled',
+    ai: 'AI',
     found: '12 highlights found', style: 'Style', neon: 'Neon', classic: 'Classic', block: 'Block', transcript: 'Transcript',
     hook: '5 stars on the bay', cap: ['are they', 'still', 'on us?!'],
     l1: 'wait wait wait', l2: 'are they <mark>still</mark> on us?!', l3: 'go left, go left!',

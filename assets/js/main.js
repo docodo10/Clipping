@@ -29,6 +29,7 @@
       errSend: "L'envoi a échoué. Réessaie dans un instant.",
       demoNote: "Mode démo\u00a0: ce formulaire n'est pas encore relié à un service d'inscription.",
       lang: 'Français', mb: 'Mo', gb: 'Go',
+      billMonth: 'Facturé chaque mois', billYear: "Facturé à l'année", billFree: 'Sans carte bancaire',
     },
     en: {
       title: 'WantedClips — AI clipper for GTA 6',
@@ -40,11 +41,16 @@
       errSend: 'Sending failed. Try again in a moment.',
       demoNote: "Demo mode: this form isn't connected to a sign-up service yet.",
       lang: 'English', mb: 'MB', gb: 'GB',
+      billMonth: 'Billed monthly', billYear: 'Billed yearly', billFree: 'No credit card',
     },
   };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  // The sections taken from the third source site live in shadow roots, which keeps its
+  // stylesheets and the main page's stylesheets from overriding each other.
+  const shadowRoots = () => $$('.pk-host').map((h) => h.shadowRoot).filter(Boolean);
+  const $$deep = (s) => [document, ...shadowRoots()].flatMap((r) => Array.from(r.querySelectorAll(s)));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EN = window.WC_EN || {};
   const FR = {};
@@ -58,8 +64,8 @@
     });
   }
   function captureFrench() {
-    $$('[data-i18n]').forEach((el) => { if (!(el.dataset.i18n in FR)) FR[el.dataset.i18n] = el.innerHTML; });
-    $$('[data-i18n-attr]').forEach((el) => eachAttr(el, (attr, key) => { if (!(key in FR)) FR[key] = el.getAttribute(attr); }));
+    $$deep('[data-i18n]').forEach((el) => { if (!(el.dataset.i18n in FR)) FR[el.dataset.i18n] = el.innerHTML; });
+    $$deep('[data-i18n-attr]').forEach((el) => eachAttr(el, (attr, key) => { if (!(key in FR)) FR[key] = el.getAttribute(attr); }));
   }
   function applyLang(next, persist) {
     lang = next === 'en' ? 'en' : 'fr';
@@ -68,11 +74,11 @@
     document.title = T[lang].title;
     const meta = $('meta[name="description"]');
     if (meta) meta.setAttribute('content', T[lang].desc);
-    $$('[data-i18n]').forEach((el) => { const v = dict[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
-    $$('[data-i18n-attr]').forEach((el) => eachAttr(el, (attr, key) => { if (dict[key] != null) el.setAttribute(attr, dict[key]); }));
+    $$deep('[data-i18n]').forEach((el) => { const v = dict[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
+    $$deep('[data-i18n-attr]').forEach((el) => eachAttr(el, (attr, key) => { if (dict[key] != null) el.setAttribute(attr, dict[key]); }));
     $$('[data-lang-label]').forEach((el) => { el.textContent = T[lang].lang; });
     // The illustrations contain text, so each language has its own set of media.
-    $$('[src*="assets/media/"], [poster*="assets/media/"], [data-src*="assets/media/"]').forEach((el) => {
+    $$deep('[src*="assets/media/"], [poster*="assets/media/"], [data-src*="assets/media/"]').forEach((el) => {
       ['src', 'poster', 'data-src'].forEach((attr) => {
         const v = el.getAttribute(attr);
         if (!v) return;
@@ -80,6 +86,7 @@
         if (n !== v) el.setAttribute(attr, n);
       });
     });
+    paintBilling();
     if (persist) { try { localStorage.setItem('wc-lang', lang); } catch (e) { /* private mode */ } }
   }
   function initialLang() {
@@ -94,6 +101,39 @@
     const flip = (e) => { e.preventDefault(); applyLang(lang === 'fr' ? 'en' : 'fr', true); };
     tog.addEventListener('click', flip);
     tog.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
+  }
+
+  /* ------------------------------------------------------ shadow roots */
+  // Browsers without declarative shadow DOM leave the <template> in place: attach it by hand.
+  function initShadow() {
+    $$('template[shadowrootmode]').forEach((t) => {
+      const host = t.parentElement;
+      if (!host || host.shadowRoot) return;
+      host.attachShadow({ mode: t.getAttribute('shadowrootmode') }).appendChild(t.content);
+      t.remove();
+    });
+  }
+
+  /* ------------------------------------------------------------ pricing */
+  let billing = 'month';
+  function paintBilling() {
+    shadowRoots().forEach((root) => {
+      $$('[data-price]', root).forEach((el) => { el.textContent = el.dataset[billing]; });
+      $$('[data-bill-note]', root).forEach((el) => {
+        el.textContent = el.hasAttribute('data-free') ? T[lang].billFree : (billing === 'year' ? T[lang].billYear : T[lang].billMonth);
+      });
+      $$('[data-bill]', root).forEach((b) => {
+        const on = b.dataset.bill === billing;
+        b.className = on ? b.dataset.on : b.dataset.off;
+        b.setAttribute('aria-checked', String(on));
+      });
+      $$('[data-pill]', root).forEach((p) => { p.style.transform = billing === 'year' ? 'translateX(100%)' : 'translateX(0)'; });
+    });
+  }
+  function initPricing() {
+    shadowRoots().forEach((root) => $$('[data-bill]', root).forEach((b) => {
+      b.addEventListener('click', () => { billing = b.dataset.bill; paintBilling(); });
+    }));
   }
 
   /* ------------------------------------------------- lazy / in-view video */
@@ -137,7 +177,7 @@
     // "Sign in" stays hidden until the app exists.
     $$('[data-app-link]').forEach((a) => { if (CONFIG.appUrl) { a.href = CONFIG.appUrl; a.style.display = ''; } });
     // Links that point at the link box also put the cursor in it.
-    $$('a[href="#start"]').forEach((a) => a.addEventListener('click', () => {
+    $$deep('a[href="#start"]').forEach((a) => a.addEventListener('click', () => {
       const input = $('#start input[name="url"]');
       if (input) setTimeout(() => input.focus({ preventScroll: true }), 650);
     }));
@@ -292,8 +332,10 @@
   }
 
   /* --------------------------------------------------------------- boot */
+  initShadow();
   captureFrench();
   initLang();
+  initPricing();
   initCarousels();
   initVideos();
   initNav();

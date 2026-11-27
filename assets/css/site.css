@@ -22,6 +22,14 @@ html { scroll-behavior: smooth; }
 /* Same vertical rhythm between Opus and Restream sections on desktop */
 @media (min-width: 761px) { #wb-main #how-it-works { padding-top: 5rem; } }
 
+/* Sections taken from the Pikzels source. Their own stylesheets are loaded inside shadow roots
+   (see assets/pikzels/ and assets/css/pikzels-shadow.css); this only places the hosts in the page. */
+section.pk-host { scroll-margin-top: 5rem; }
+/* Their sections sit on #121212; this page is black. Only the section backdrop follows the page:
+   their cards set their own colours and keep them. */
+section.pk-host { --dark: #000; --background: #000; }
+.pk-anchor { display: block; height: 0; scroll-margin-top: 6.5rem; }
+
 /* Link box: the custom placeholder is a layer above the input; hide it once there is a value. */
 .a-ca_form_input:not(:placeholder-shown) ~ .a-ca_form_input_placeholder { display: none; }
 .a-ca_form_input_wrapper.is-invalid .a-ca_form_input_error { display: block !important; white-space: nowrap; }
