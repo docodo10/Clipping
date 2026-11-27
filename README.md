@@ -16,6 +16,20 @@ python3 -m http.server 4173
 
 Un serveur est nécessaire (polices et vidéos ne se chargent pas en `file://`). Pour la mise en ligne, n'importe quel hébergement statique convient : envoyer le dossier tel quel.
 
+## Site en ligne
+
+Le site est publié avec GitHub Pages depuis la branche `gh-pages` : https://docodo10.github.io/Clipping/
+
+Cette branche ne contient que les fichiers du site (`index.html`, `assets/`, `favicon.svg`, `.nojekyll`). Pour publier une mise à jour, reporter ces fichiers sur `gh-pages` et pousser :
+
+```bash
+git checkout gh-pages
+git checkout claude/lucid-meitner-rb9ott -- index.html assets favicon.svg .nojekyll
+git commit -m "Update site" && git push origin gh-pages
+```
+
+Le fichier `.nojekyll` est indispensable : sans lui, GitHub Pages ignore le dossier `assets/restream/_next/`.
+
 ## Structure
 
 ```
