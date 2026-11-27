@@ -27,7 +27,7 @@
       errHost: 'Lien Twitch, YouTube ou Kick attendu',
       errEmail: 'Entre une adresse e-mail valide.',
       errSend: "L'envoi a échoué. Réessaie dans un instant.",
-      demoNote: "Mode démo : ce formulaire n'est pas encore relié à un service d'inscription.",
+      demoNote: "Mode démo\u00a0: ce formulaire n'est pas encore relié à un service d'inscription.",
       lang: 'Français', mb: 'Mo', gb: 'Go',
     },
     en: {
@@ -134,6 +134,13 @@
 
   /* --------------------------------------------------------- mobile nav */
   function initNav() {
+    // "Sign in" stays hidden until the app exists.
+    $$('[data-app-link]').forEach((a) => { if (CONFIG.appUrl) { a.href = CONFIG.appUrl; a.style.display = ''; } });
+    // Links that point at the link box also put the cursor in it.
+    $$('a[href="#start"]').forEach((a) => a.addEventListener('click', () => {
+      const input = $('#start input[name="url"]');
+      if (input) setTimeout(() => input.focus({ preventScroll: true }), 650);
+    }));
     const btn = $('.w-nav-button');
     const menu = $('.w-nav-menu');
     if (!btn || !menu) return;

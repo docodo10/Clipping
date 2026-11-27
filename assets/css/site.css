@@ -12,6 +12,16 @@ html:has(#wb-main), body:has(#wb-main) { background: #000; }
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 6.5rem; }
 
+/* Restream lifts its wrapper (z-index: 1) above a canvas that does not exist here. Left as is, it
+   covers the floating link box; raising the link box instead would put its background panel over
+   the final CTA heading. So drop the lift, and keep the box solid enough to read over text. */
+.cl-root { z-index: auto; }
+@media (min-width: 768px) {
+  [data-element='0625-cta-input-section']:not(.is-animated) .a-ca_url-cta_input-wrapper::before { background-color: rgba(34, 34, 36, .96); }
+}
+/* Same vertical rhythm between Opus and Restream sections on desktop */
+@media (min-width: 761px) { #wb-main #how-it-works { padding-top: 5rem; } }
+
 /* Link box: the custom placeholder is a layer above the input; hide it once there is a value. */
 .a-ca_form_input:not(:placeholder-shown) ~ .a-ca_form_input_placeholder { display: none; }
 .a-ca_form_input_wrapper.is-invalid .a-ca_form_input_error { display: block !important; white-space: nowrap; }
