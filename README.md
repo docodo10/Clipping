@@ -86,8 +86,9 @@ node tools/illustrations/render.js assets/media/en en
 - **Nom de marque** : « WantedClips » est provisoire (chercher `WantedClips` et `wantedclips`).
 - **Affirmations produit** (langues, délais, plateformes) : valeurs d'exemple à ajuster au produit réel.
 - **Images du jeu** : ce sont des captures officielles de Rockstar Games, utilisées comme substituts. Remplace-les par tes propres captures et vérifie que l'usage commercial respecte la politique de Rockstar sur le contenu protégé.
-- **Réseaux sociaux du footer** : les icônes pointent vers `#`, à relier à tes comptes.
-- **`og:image`** : mettre l'URL absolue une fois le domaine connu.
+- **Lien « Connexion »** : présent dans la navbar mais masqué tant que `CONFIG.appUrl` est vide (pas de compte sans application).
+- **Réseaux sociaux du footer** : retirés, faute de comptes à relier. À remettre quand ils existent.
+- **Adresse publique** : `og:image`, `og:url` et le lien canonique pointent vers `https://docodo10.github.io/Clipping/`. À changer dans `index.html` si le site passe sur un autre domaine.
 
 ## Crédits
 

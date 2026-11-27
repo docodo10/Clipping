@@ -1,11 +1,12 @@
 // Render the illustration mocks into the images / looping videos the page slots expect.
-// usage: node render.js <outDir> <lang> [preview]
+// usage: node render.js <outDir> <lang> [full|preview] [id1,id2,...]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const [, , OUT, LANG = 'fr', MODE = 'full'] = process.argv;
+const [, , OUT, LANG = 'fr', MODE = 'full', ONLY = ''] = process.argv;
+const only = ONLY ? new Set(ONLY.split(',')) : null;
 const STILLS = [
   // id, scale, transparent background
   ['slide-detect', 2, false], ['slide-score', 2, false],
@@ -19,6 +20,7 @@ const LOOPS = [
   ['model-detect', 1168, 792], ['model-reframe', 1168, 792],
 ];
 const FPS = 30, SECONDS = 8;
+const want = (id) => !only || only.has(id);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -43,7 +45,7 @@ const FPS = 30, SECONDS = 8;
 
   // ---- stills
   const byScale = {};
-  STILLS.forEach((s) => { (byScale[s[1]] = byScale[s[1]] || []).push(s); });
+  STILLS.filter((s) => want(s[0])).forEach((s) => { (byScale[s[1]] = byScale[s[1]] || []).push(s); });
   for (const scale of Object.keys(byScale)) {
     const { ctx, page } = await open(Number(scale));
     for (const [id, , transparent] of byScale[scale]) {
@@ -58,7 +60,7 @@ const FPS = 30, SECONDS = 8;
   }
 
   // ---- loops: step every CSS animation by hand so the 8 s loop is exact and seamless
-  for (const [id, w, h] of LOOPS) {
+  for (const [id, w, h] of LOOPS.filter((l) => want(l[0]))) {
     const { ctx, page } = await open(1.5);
     fs.mkdirSync(tmp, { recursive: true });
     const el = page.locator('#' + id);

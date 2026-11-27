@@ -47,7 +47,7 @@ img{display:block}
 
 /* ---------- slide 1 : detection */
 .sd-vod{position:absolute;left:355px;top:40px;width:290px;height:163px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.sd-vod img{width:100%;height:100%;object-fit:cover}
+.sd-vod img{width:100%;height:100%;object-fit:cover;transform:scale(1.16);transform-origin:86% 62%}
 .sd-vod .dur{position:absolute;right:8px;bottom:8px;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.72);font:500 12px "Geist Mono",monospace}
 .sd-vod .live{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.6);font:500 11px "Geist Mono",monospace;letter-spacing:.08em}
 .sd-vod .live i{width:6px;height:6px;border-radius:50%;background:var(--pink)}
@@ -76,20 +76,20 @@ img{display:block}
 .sc-line.on{color:#fff}.sc-line.on mark{background:none;color:var(--sun)}
 
 /* ---------- slide 3 : reframe */
-#slide-reframe .screen{left:66px;top:66px;width:608px;height:342px}
-#slide-reframe .vclip{left:702px;top:66px;width:192px;height:342px;border-radius:14px}
-.sr-time{position:absolute;left:66px;right:106px;top:436px;height:42px;display:flex;align-items:flex-end;gap:2px}
+#slide-reframe .screen{left:66px;top:80px;width:608px;height:342px}
+#slide-reframe .vclip{left:702px;top:80px;width:192px;height:342px;border-radius:14px}
+.sr-time{position:absolute;left:66px;right:106px;top:448px;height:42px;display:flex;align-items:flex-end;gap:2px}
 .sr-time i{flex:1;border-radius:2px;background:rgba(255,255,255,.14)}
 .sr-time i.hot{background:var(--lime)}
-.sr-chip{position:absolute;left:66px;top:500px;display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;border-radius:34px;font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.sr-chip{position:absolute;left:66px;top:510px;display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;border-radius:34px;font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
 .sr-chip span:last-child{color:rgba(255,255,255,.5)}
 
 /* ---------- slide 4 : score */
-.ss-clip{position:absolute;top:140px;width:158px;height:281px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.ss-clip{position:absolute;top:114px;width:186px;height:331px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .ss-clip img{width:100%;height:100%;object-fit:cover}
 .ss-clip .badge{font-size:17px}
-.ss-meta{position:absolute;top:436px;width:158px;display:flex;justify-content:space-between;align-items:center;font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.6)}
-.ss-card{position:absolute;left:640px;top:158px;width:276px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.ss-meta{position:absolute;top:462px;width:186px;display:flex;justify-content:space-between;align-items:center;font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.6)}
+.ss-card{position:absolute;left:676px;top:150px;width:260px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .ss-big{display:flex;align-items:baseline;gap:12px}
 .ss-big b{font-size:64px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--lime)}
 .ss-big span{font-size:14px;color:rgba(255,255,255,.6)}
@@ -126,7 +126,7 @@ img{display:block}
 .h-arrow{position:absolute;top:126px;width:54px;border-top:1.5px dashed rgba(255,255,255,.4)}
 .h-arrow::after{content:"";position:absolute;right:-1px;top:-5.5px;width:8px;height:8px;border-top:1.5px solid rgba(255,255,255,.6);border-right:1.5px solid rgba(255,255,255,.6);transform:rotate(45deg)}
 .h1-thumb{position:absolute;left:50px;top:36px;width:220px;height:124px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
-.h1-thumb img{width:100%;height:100%;object-fit:cover}
+.h1-thumb img{width:100%;height:100%;object-fit:cover;transform:scale(1.16);transform-origin:86% 62%}
 .h1-thumb span{position:absolute;right:6px;bottom:6px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);font:500 11px "Geist Mono",monospace}
 .h1-strip{position:absolute;left:10px;top:178px;width:300px;height:44px;border-radius:9px;background:var(--violet);overflow:hidden;display:flex}
 .h1-strip img{height:100%;width:60px;object-fit:cover;opacity:.42;mix-blend-mode:luminosity}
@@ -136,11 +136,15 @@ img{display:block}
 .h2-frame{position:absolute;left:10px;top:42px;width:300px;height:169px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
 .h2-frame img{width:100%;height:100%;object-fit:cover}
 .h2-pill{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 12px;border-radius:20px;background:rgba(0,0,0,.72);font-size:11.5px;font-weight:500;white-space:nowrap}
-.h2-dot{position:absolute;width:26px;height:16px;border-radius:16px;background:var(--violet);border:1.5px solid #fff}
-.h3-list{position:absolute;left:14px;top:46px;display:flex;flex-direction:column;gap:9px;font-size:13px;color:rgba(255,255,255,.82)}
-.h3-list b{font:500 10.5px "Geist Mono",monospace;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:2px}
-.h3-list div{display:flex;align-items:center;gap:9px}
-.h3-list i{width:16px;height:16px;border-radius:5px;display:block}
+.h2-box{position:absolute;border:1.5px solid rgba(255,255,255,.9);border-radius:7px}
+.h2-box b{position:absolute;left:-1.5px;bottom:calc(100% + 3px);padding:1px 6px;border-radius:9px;background:var(--violet);font:600 9px "Geist Mono",monospace;letter-spacing:.06em}
+.h3-list{position:absolute;left:8px;top:40px;display:flex;flex-direction:column;gap:0;font-size:13px;color:rgba(255,255,255,.82)}
+.h3-list b{font:500 10.5px "Geist Mono",monospace;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:6px}
+.h3-list{width:178px}
+.h3-list div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.h3-list div:last-child{border-bottom:0}
+.h3-list i{width:7px;height:7px;border-radius:50%;display:block}
+.h3-list em{font:400 10.5px "Geist Mono",monospace;font-style:normal;color:rgba(255,255,255,.5)}
 .h3-clip{position:absolute;left:206px;top:44px;width:98px;height:174px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
 .h3-clip img{width:100%;height:100%;object-fit:cover}
 .h3-tag{position:absolute;left:206px;width:98px;top:24px;text-align:center;font:500 10px "Geist Mono",monospace;letter-spacing:.05em;color:rgba(255,255,255,.55)}
@@ -153,7 +157,6 @@ img{display:block}
 .e-title i{font-style:normal;color:rgba(255,255,255,.5)}
 .e-tabs{display:flex;gap:6px;color:rgba(255,255,255,.6)}
 .e-tabs span{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px}
-.e-tabs span::before{content:"";width:11px;height:11px;border:1.5px solid currentColor;border-radius:3px}
 .e-tabs span.on{background:rgba(255,255,255,.09);color:#fff}
 .e-save{display:flex;align-items:center;gap:14px}
 .e-save b{height:32px;padding:0 14px;border-radius:8px;background:var(--violet);display:flex;align-items:center;font-weight:500;font-size:12.5px}
@@ -256,12 +259,12 @@ img{display:block}
 </div>
 
 <div class="m slide" id="slide-score">
-  <div class="ss-clip" style="left:84px"><img src="clips/clip-04.webp" alt=""><span class="badge">97</span></div>
-  <div class="ss-meta" style="left:84px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>#1</span></div>
-  <div class="ss-clip" style="left:262px"><img src="clips/clip-02.webp" alt=""><span class="badge">95</span></div>
-  <div class="ss-meta" style="left:262px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>#2</span></div>
-  <div class="ss-clip" style="left:440px"><img src="clips/clip-06.webp" alt=""><span class="badge">89</span></div>
-  <div class="ss-meta" style="left:440px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i class="off">★</i></span><span>#3</span></div>
+  <div class="ss-clip" style="left:64px"><img src="clips/clip-04.webp" alt=""><span class="badge">97</span></div>
+  <div class="ss-meta" style="left:64px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>#1</span></div>
+  <div class="ss-clip" style="left:266px"><img src="clips/clip-02.webp" alt=""><span class="badge">95</span></div>
+  <div class="ss-meta" style="left:266px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span>#2</span></div>
+  <div class="ss-clip" style="left:468px"><img src="clips/clip-06.webp" alt=""><span class="badge">89</span></div>
+  <div class="ss-meta" style="left:468px"><span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i class="off">★</i></span><span>#3</span></div>
   <div class="ss-card glass">
     <div class="ss-big"><b>97</b><span data-t="viral"></span></div>
     <span class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
@@ -298,17 +301,16 @@ img{display:block}
   </div>
   <div class="h-arrow" style="left:381px"></div>
   <div class="hp" style="left:448px" data-panel="2">
-    <div class="h2-frame"><img src="img/scene-seachase.webp" alt=""><span class="h2-dot" style="left:52px;top:112px"></span><span class="h2-dot" style="left:150px;top:128px"></span><span class="h2-pill" data-t="detecting"></span></div>
+    <div class="h2-frame"><img src="img/scene-seachase.webp" alt=""><span class="h2-box" style="left:38px;top:54px;width:58px;height:70px"><b>IA</b></span><span class="h2-box" style="left:128px;top:30px;width:46px;height:94px"><b>IA</b></span><span class="h2-pill" data-t="detecting"></span></div>
   </div>
   <div class="h-arrow" style="left:787px"></div>
   <div class="hp" style="left:854px" data-panel="3">
     <div class="h3-list"><b data-t="platforms"></b>
-      <div><i style="background:#fff"></i>TikTok</div>
-      <div><i style="background:linear-gradient(135deg,#ffb347,#ff3d77,#a34bff)"></i>Instagram Reels</div>
-      <div><i style="background:#ff2b2b"></i>YouTube Shorts</div>
-      <div><i style="background:#53fc18"></i>Kick</div>
+      <div><i style="background:#fff"></i>TikTok<em>18:00</em></div>
+      <div><i style="background:#ff4f8b"></i>Instagram Reels<em>19:30</em></div>
+      <div><i style="background:#ff3b3b"></i>YouTube Shorts<em>21:00</em></div>
+      <div><i style="background:#9a9aa5"></i>X<em>22:00</em></div>
     </div>
-    <div class="h3-grid"></div>
     <span class="h3-tag" data-t="scheduled"></span>
     <div class="h3-clip"><img src="clips/clip-04.webp" alt=""></div>
   </div>
@@ -332,7 +334,6 @@ img{display:block}
     <div class="e-row"><span class="mono">00:24</span><span data-t="e5" data-html></span></div>
     <div class="e-row"><span class="mono">00:28</span><span data-t="e6" data-html></span></div>
   </div>
-  <span class="e-cursor" data-t="you"></span>
   <div class="vclip">
     <img class="pan" src="img/scene-seachase.webp" alt="" style="--x0:10%;--x1:10%;animation:none;transform:translateX(-10%)">
     <div class="shade"></div>
@@ -376,7 +377,7 @@ const D = {
     chase: 'Poursuite en bateau', chase2: 'Poursuite · 02:14:36', viral: 'Score viral',
     b1: "Intensité de l'action", b2: 'Ta réaction', b3: 'Activité du chat',
     police: 'Police · 98 %', player: 'Joueur · 99 %',
-    detecting: 'Détection des moments forts…', platforms: 'TOUTES LES PLATEFORMES', scheduled: 'PROGRAMMÉ',
+    detecting: 'Détection des moments forts…', platforms: 'PUBLICATION', scheduled: 'PROGRAMMÉ',
     etitle: 'Poursuite en mer · clip 3', t1: 'Média', t2: 'Couper', t3: 'Recadrer', t4: 'Sous-titres', t5: 'Style', save: 'Enregistrer',
     e1: "Ok on a le bateau, on a le bateau. <mark>Là, on file direct vers le port</mark> et personne nous voit.",
     e2: "Attends… c'est quoi ce bruit ? Non non non, me dis pas que c'est un hélico.",
@@ -395,7 +396,7 @@ const D = {
     chase: 'Boat chase', chase2: 'Chase · 02:14:36', viral: 'Viral score',
     b1: 'Action intensity', b2: 'Your reaction', b3: 'Chat activity',
     police: 'Police · 98%', player: 'Player · 99%',
-    detecting: 'Detecting key moments…', platforms: 'ALL PLATFORMS', scheduled: 'SCHEDULED',
+    detecting: 'Detecting key moments…', platforms: 'PUBLISHING', scheduled: 'SCHEDULED',
     etitle: 'Sea chase · clip 3', t1: 'Media', t2: 'Trim', t3: 'Reframe', t4: 'Captions', t5: 'Style', save: 'Save changes',
     e1: "Okay we got the boat, we got the boat. <mark>Now we head straight for the port</mark> and nobody sees us.",
     e2: "Wait… what's that noise? No no no, don't tell me that's a chopper.",
