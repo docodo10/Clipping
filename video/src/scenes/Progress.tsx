@@ -30,8 +30,9 @@ function Confetti({ f }: { f: number }) {
     const t = (f - t0) / 1; // frames
     const drag = Math.pow(0.95, t);
     const dist = speed * ((1 - Math.pow(0.95, t)) / 0.05);
-    const x = 960 + Math.cos(angle) * dist * 1.25;
-    const y = 560 + Math.sin(angle) * dist + 0.32 * t * t * 0.5 * (1 - drag * 0.2);
+    const start = 240 + r("o") * 120;
+    const x = 960 + Math.cos(angle) * (start + dist) * 1.25;
+    const y = 560 + Math.sin(angle) * (start + dist) + 0.32 * t * t * 0.5 * (1 - drag * 0.2);
     const rot = r("r") * 360 + t * (r("w") - 0.5) * 18;
     const flip = Math.cos(t * (0.15 + r("f") * 0.25) + r("p") * 6);
     const blur = size > 110 ? (size - 110) / 9 : 0;

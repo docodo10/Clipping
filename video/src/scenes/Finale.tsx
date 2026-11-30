@@ -116,6 +116,7 @@ export const Finale: React.FC = () => {
             src={staticFile("mark.png")}
             style={{ position: "absolute", left: markX, top: 540, height: MARK_H, transform: `translate(-50%, -50%) scale(${mark})` }}
           />
+          {reveal > 0.01 && (
           <div
             style={{
               position: "absolute",
@@ -129,6 +130,7 @@ export const Finale: React.FC = () => {
           >
             <Img src={staticFile("wordmark.png")} style={{ width: WORD_W, height: WORD_H }} />
           </div>
+          )}
           {typed > 0 && (
             <div style={{ position: "absolute", left: 0, right: 0, top: 922, textAlign: "center", fontFamily: FONT, fontSize: 30, letterSpacing: -0.2, color: C.ink }}>
               {SITE.slice(0, typed)}
