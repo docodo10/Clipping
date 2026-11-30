@@ -38,6 +38,9 @@ export default function MobileMenu({ links, otherHref, otherLang, otherLabel, op
         aria-expanded={open}
         aria-controls={id}
         aria-label={open ? closeLabel : openLabel}
+        data-menu-button=""
+        data-open-label={openLabel}
+        data-close-label={closeLabel}
         onClick={() => setOpen((v) => !v)}
         className="flex size-8 items-center justify-center rounded-[3px] text-fg-2 hover:text-fg"
       >

@@ -151,12 +151,14 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                 {t.replyText}
               </Message>
               {sent && (
-                <Message color="#4ea7fc" initial="T" author={t.you} time={t.justNow}>
-                  <span className="kbd-cmd">{COMMAND_HEAD}</span> NOEL 500 gems 48h
-                </Message>
+                <div data-demo="sent">
+                  <Message color="#4ea7fc" initial="T" author={t.you} time={t.justNow}>
+                    <span className="kbd-cmd">{COMMAND_HEAD}</span> NOEL 500 gems 48h
+                  </Message>
+                </div>
               )}
               {created && (
-                <div className="rounded border border-hair-soft bg-bg-2 p-3.5">
+                <div data-demo="bot" className="rounded border border-hair-soft bg-bg-2 p-3.5">
                   <div className="flex items-center gap-2 text-[13px]">
                     <span className="grid size-6 place-items-center rounded-md border border-hair bg-bg-1">
                       <LogoMark className="size-3.5 text-fg" />
@@ -168,7 +170,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                   <p className="mt-2 text-[14px] leading-[21px] text-fg">{t.botActive("NOEL")}</p>
                   <p className="text-[13px] leading-5 text-fg-3">{t.botReward}</p>
                   {active && (
-                    <p className="mt-2 flex items-center gap-1.5 text-[13px] text-fg-3">
+                    <p data-demo="announce" className="mt-2 flex items-center gap-1.5 text-[13px] text-fg-3">
                       <Hash className="size-3.5" />
                       {t.botAnnounced}
                     </p>
@@ -179,7 +181,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
 
             {/* Zone de saisie */}
             <div className="rounded-md border border-hair bg-bg-2 px-3.5 pt-3 pb-2.5">
-              <div className="min-h-[42px] text-[15px] leading-6">
+              <div data-demo="composer" data-placeholder={t.composerPlaceholder} className="min-h-[42px] text-[15px] leading-6">
                 {draft.length === 0 ? (
                   <span className="text-fg-4">
                     {phase === "idle" || sent ? <span className="caret mr-px inline-block h-[18px] w-px translate-y-[3px] bg-fg" /> : null}
@@ -205,7 +207,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                   <At className="size-4" />
                   <SlashBox className="size-4" />
                 </div>
-                <span className={`grid size-7 place-items-center rounded-[3px] ${draft ? "bg-invert text-bg" : "bg-white/5 text-fg-3"}`}>
+                <span data-demo="send" className={`grid size-7 place-items-center rounded-[3px] ${draft ? "bg-invert text-bg" : "bg-white/5 text-fg-3"}`}>
                   <SendUp className="size-3.5" />
                 </span>
               </div>
@@ -223,14 +225,14 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                 <p className="text-[12px] text-fg-3">{t.sectionCodes}</p>
                 <ul className="mt-2 flex flex-col gap-2">
                   {created && (
-                    <li className="flex items-center justify-between rounded border border-hair bg-bg-3 px-3.5 py-3">
+                    <li data-demo="code" className="flex items-center justify-between rounded border border-hair bg-bg-3 px-3.5 py-3">
                       <div>
                         <p className="font-mono text-[15px] font-semibold tracking-wide text-fg">NOEL</p>
                         <p className="text-[12px] text-fg-3">
                           {t.reward} · {t.expires}
                         </p>
                       </div>
-                      <span className="chip">
+                      <span data-demo="status" data-active={t.active} data-creating={t.creating} className="chip">
                         <StatusSquare className="size-2.5" color={active ? "var(--color-green)" : "var(--color-yellow)"} />
                         {active ? t.active : t.creating}
                       </span>
@@ -254,12 +256,12 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                   <p className="text-[12px] text-fg-3">{t.usesLabel}</p>
                   <div className="mt-1 flex items-end justify-between gap-4">
                     <div>
-                      <p className="font-mono text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-fg tabular-nums">
+                      <p data-demo="uses" className="font-mono text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-fg tabular-nums">
                         {nf.format(created ? total : 0)}
                       </p>
                       <p className="text-[12px] text-fg-3">{t.usesSince}</p>
                     </div>
-                    <div className="flex h-12 items-end gap-[3px]">
+                    <div data-demo="bars" className="flex h-12 items-end gap-[3px]">
                       {bars.map((b, i) => (
                         <span
                           key={i}
@@ -271,7 +273,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                   </div>
                 </div>
 
-                <p className="mt-auto flex items-center gap-2 pt-5 text-[12px] text-fg-2">
+                <p data-demo="live" className="mt-auto flex items-center gap-2 pt-5 text-[12px] text-fg-2">
                   <StatusSquare className="size-2.5" color={active ? "var(--color-green)" : "#5a5e66"} />
                   {t.allServers}
                 </p>
