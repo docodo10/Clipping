@@ -12,7 +12,7 @@ export default function Hero({ t }: { t: Dict }) {
       <div className={ui.heroCard} style={{ backgroundImage: "url(/template/background.webp)" }}>
         <NavBar t={t} variant="hero" path="" />
         <header className={ui.heroHeader}>
-          <a className={`${ui.badge} bx-enter`} style={{ "--d": 1 } as React.CSSProperties} href="#setup">
+          <a className={`${ui.badge} bx-enter`} style={{ "--d": 1 } as React.CSSProperties} href="#features">
             <span>{t.hero.badge}</span>
             <Chevron className="-mr-1.5 size-3 opacity-50" />
           </a>

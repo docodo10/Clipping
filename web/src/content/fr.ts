@@ -6,9 +6,9 @@ import type { Dict } from "./types";
 export const fr: Dict = {
   lang: "fr",
   meta: {
-    title: `${N} : pilotez votre jeu Roblox depuis Discord`,
+    title: `${N} : modifiez votre jeu Roblox en ligne sans publier de mise à jour`,
     description: `${N} est un bot Discord pour les studios Roblox. Créez des codes, programmez des événements, publiez les stats en direct et traitez signalements et bans par commandes, sans retoucher le code du jeu à chaque fois.`,
-    ogTitle: "Pilotez votre jeu Roblox depuis Discord",
+    ogTitle: "Modifiez votre jeu Roblox en ligne sans publier de mise à jour",
   },
   nav: {
     features: "Fonctions",
@@ -32,8 +32,8 @@ export const fr: Dict = {
     learnMore: "Voir l’installation",
   },
   hero: {
-    badge: "Nouveau : /template construit votre serveur",
-    titleLines: ["Pilotez votre jeu Roblox", "depuis Discord."],
+    badge: "Le bot Discord des studios Roblox",
+    titleLines: ["Modifiez votre jeu en ligne", "sans publier de mise à jour."],
     srDemo:
       "Démo : dans un salon Discord, theo lance /code create pour le code XMAS, 500 gemmes pendant 48 heures. Le bot répond par une carte indiquant que XMAS est en ligne. En jeu, le code devient actif dans tous les serveurs et son compteur d’utilisations grimpe.",
     demo: en.hero.demo,

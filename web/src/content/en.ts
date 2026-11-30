@@ -4,9 +4,9 @@ import type { Dict } from "./types";
 export const en: Dict = {
   lang: "en",
   meta: {
-    title: `${N}: run your Roblox game from Discord`,
+    title: `${N}: change your live Roblox game without publishing an update`,
     description: `${N} is a Discord bot for Roblox studios. Create codes, schedule live events, post live stats and handle reports and bans with slash commands, without editing your game's code each time.`,
-    ogTitle: "Run your Roblox game from Discord",
+    ogTitle: "Change your live Roblox game without publishing an update",
   },
   nav: {
     features: "Features",
@@ -30,8 +30,8 @@ export const en: Dict = {
     learnMore: "See the setup",
   },
   hero: {
-    badge: "New: /template builds your server",
-    titleLines: ["Run your Roblox game", "from Discord."],
+    badge: "The Discord bot for Roblox studios",
+    titleLines: ["Change your live game", "without publishing an update."],
     srDemo:
       "Demo: in a Discord channel, theo runs /code create for the code XMAS, 500 gems for 48 hours. The bot answers with a card saying XMAS is live. In the game, the code turns active in every server and its use counter climbs.",
     demo: {
