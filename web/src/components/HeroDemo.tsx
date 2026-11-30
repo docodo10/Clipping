@@ -85,7 +85,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
   const nf = new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US");
 
   return (
-    <div className="grid overflow-hidden rounded-xl border border-hair bg-frame-inner p-1.5 md:h-[720px] md:p-2 lg:grid-cols-[232px_1fr]">
+    <div className="grid overflow-hidden rounded-md border border-hair bg-frame-inner p-1.5 md:h-[720px] md:p-2 lg:grid-cols-[232px_1fr]">
       {/* Barre des salons */}
       <div className="hidden flex-col py-2 pr-4 pl-2 lg:flex">
         <div className="flex h-8 items-center justify-between pl-1.5">
@@ -98,7 +98,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
             <span className="grid size-7 place-items-center">
               <Search className="size-4" />
             </span>
-            <span className="grid size-7 place-items-center rounded-full border border-hair">
+            <span className="grid size-7 place-items-center rounded-[3px] border border-hair">
               <Compose className="size-3.5" />
             </span>
           </div>
@@ -130,7 +130,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
       </div>
 
       {/* Salon + panneau du jeu */}
-      <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hair-soft bg-bg-1">
+      <div className="flex min-w-0 flex-col overflow-hidden rounded border border-hair-soft bg-bg-1">
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-hair-soft px-4">
           <div className="flex min-w-0 items-center gap-2 text-[13px]">
             <Hash className="size-4 shrink-0 text-fg-3" />
@@ -156,7 +156,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                 </Message>
               )}
               {created && (
-                <div className="rounded-lg border border-hair-soft bg-bg-2 p-3.5">
+                <div className="rounded border border-hair-soft bg-bg-2 p-3.5">
                   <div className="flex items-center gap-2 text-[13px]">
                     <span className="grid size-6 place-items-center rounded-md border border-hair bg-bg-1">
                       <LogoMark className="size-3.5 text-fg" />
@@ -178,7 +178,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
             </div>
 
             {/* Zone de saisie */}
-            <div className="rounded-xl border border-hair bg-bg-2 px-3.5 pt-3 pb-2.5">
+            <div className="rounded-md border border-hair bg-bg-2 px-3.5 pt-3 pb-2.5">
               <div className="min-h-[42px] text-[15px] leading-6">
                 {draft.length === 0 ? (
                   <span className="text-fg-4">
@@ -205,7 +205,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                   <At className="size-4" />
                   <SlashBox className="size-4" />
                 </div>
-                <span className={`grid size-7 place-items-center rounded-full ${draft ? "bg-invert text-bg" : "bg-white/5 text-fg-3"}`}>
+                <span className={`grid size-7 place-items-center rounded-[3px] ${draft ? "bg-invert text-bg" : "bg-white/5 text-fg-3"}`}>
                   <SendUp className="size-3.5" />
                 </span>
               </div>
@@ -223,7 +223,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                 <p className="text-[12px] text-fg-3">{t.sectionCodes}</p>
                 <ul className="mt-2 flex flex-col gap-2">
                   {created && (
-                    <li className="flex items-center justify-between rounded-lg border border-hair bg-bg-3 px-3.5 py-3">
+                    <li className="flex items-center justify-between rounded border border-hair bg-bg-3 px-3.5 py-3">
                       <div>
                         <p className="font-mono text-[15px] font-semibold tracking-wide text-fg">NOEL</p>
                         <p className="text-[12px] text-fg-3">
@@ -236,7 +236,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
                       </span>
                     </li>
                   )}
-                  <li className="flex items-center justify-between rounded-lg border border-hair-soft px-3.5 py-3">
+                  <li className="flex items-center justify-between rounded border border-hair-soft px-3.5 py-3">
                     <div>
                       <p className="font-mono text-[15px] font-semibold tracking-wide text-fg-3">{t.oldCode}</p>
                       <p className="text-[12px] text-fg-4">

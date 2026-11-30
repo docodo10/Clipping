@@ -39,7 +39,7 @@ export default function MobileMenu({ links, otherHref, otherLang, otherLabel, op
         aria-controls={id}
         aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpen((v) => !v)}
-        className="flex size-8 items-center justify-center rounded-full text-fg-2 hover:text-fg"
+        className="flex size-8 items-center justify-center rounded-[3px] text-fg-2 hover:text-fg"
       >
         {open ? <Close className="size-[18px]" /> : <Menu className="size-[18px]" />}
       </button>

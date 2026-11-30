@@ -1,10 +1,10 @@
-import { Geist_Mono, Inter } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 
-/** Inter variable avec l'axe optique, comme Linear ; Geist Mono remplace Berkeley Mono (payante). */
-export const inter = Inter({
+/** Archivo variable (graisse + largeur) : titres légèrement élargis, texte en chasse normale. */
+export const sans = Archivo({
   subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
-  variable: "--font-inter",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 

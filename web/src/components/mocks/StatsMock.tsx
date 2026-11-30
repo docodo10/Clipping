@@ -54,7 +54,7 @@ export default function StatsMock({ t }: { t: Dict }) {
         <WindowBar title={m.channel} tag={t.mocks.example} />
         <div className="p-5 pt-8">
           <BotHeader time={m.edited} />
-          <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-hair-soft bg-hair-soft">
+          <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded border border-hair-soft bg-hair-soft">
             {tiles.map((tile) => (
               <div key={tile.label} className="bg-bg-3 p-4">
                 <p className="text-[12px] text-fg-3">{tile.label}</p>

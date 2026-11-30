@@ -29,7 +29,7 @@ export default function Header({ t, path = "" }: { t: Dict; path?: "" | "/terms"
             <ul className="flex items-center">
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="t-small flex h-8 items-center rounded-full px-3 text-fg-3 hover:text-fg">
+                  <a href={l.href} className="t-small flex h-8 items-center rounded-[3px] px-3 text-fg-3 hover:text-fg">
                     {l.label}
                   </a>
                 </li>
@@ -42,7 +42,7 @@ export default function Header({ t, path = "" }: { t: Dict; path?: "" | "/terms"
                   href={otherHref}
                   hrefLang={other}
                   lang={other}
-                  className="t-small flex h-8 items-center rounded-full px-3 text-fg-3 hover:text-fg"
+                  className="t-small flex h-8 items-center rounded-[3px] px-3 text-fg-3 hover:text-fg"
                 >
                   {t.nav.otherLanguage}
                 </Link>

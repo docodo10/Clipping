@@ -23,7 +23,7 @@ export const fr: Dict = {
   },
   cta: { primary: "Ajouter à Discord", secondary: "Voir comment ça marche", contact: "Nous contacter" },
   hero: {
-    titleLines: ["Pilotez votre jeu Roblox", "depuis votre serveur Discord"],
+    titleLines: ["Pilotez votre jeu {roblox}", "depuis votre serveur {discord}"],
     sub: "Codes, événements, stats et modération en commandes slash. Sans toucher au code du jeu.",
     srDemo:
       "Démonstration : quelqu’un tape /code create NOEL 500 gems 48h dans un salon Discord. Le bot confirme, le code NOEL passe à « actif » dans le panneau du jeu et son compteur d’utilisations monte.",

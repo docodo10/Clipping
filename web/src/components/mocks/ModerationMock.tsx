@@ -49,7 +49,7 @@ export default function ModerationMock({ t }: { t: Dict }) {
         <div className="flex flex-col gap-6 p-5 pt-8 md:px-8">
           <div>
             <BotHeader time={fr ? "14\u00a0h\u00a011" : "2:11 PM"} />
-            <div className="mt-3 rounded-lg border border-hair-soft bg-bg-3 p-4">
+            <div className="mt-3 rounded border border-hair-soft bg-bg-3 p-4">
               <p className="text-[14px] font-[510] text-fg">{m.newReport}</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
                 {fields.map(([k, v]) => (
@@ -71,7 +71,7 @@ export default function ModerationMock({ t }: { t: Dict }) {
               <p className="mt-0.5 text-[14px] leading-[21px] text-fg-2">{m.modReply}</p>
             </div>
           </div>
-          <p className="flex items-start gap-2.5 rounded-lg border border-hair-soft px-4 py-3 text-[13px] leading-5 text-fg-2">
+          <p className="flex items-start gap-2.5 rounded border border-hair-soft px-4 py-3 text-[13px] leading-5 text-fg-2">
             <Flag className="mt-0.5 size-4 shrink-0 text-red" />
             {m.banned}
           </p>

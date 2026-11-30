@@ -18,7 +18,7 @@ export default function Statement({ t }: { t: Dict }) {
             return (
               <li
                 key={p.title}
-                className="flex w-[328px] shrink-0 snap-start flex-col rounded-xl border border-hair bg-bg-1 px-6 pt-6 pb-7 md:h-[468px] md:w-auto md:rounded-none md:border-0 md:border-r md:bg-transparent md:p-0 md:pr-8 md:last:border-r-0 md:[&:not(:first-child)]:pl-8"
+                className="flex w-[328px] shrink-0 snap-start flex-col rounded-md border border-hair bg-bg-1 px-6 pt-6 pb-7 md:h-[468px] md:w-auto md:rounded-none md:border-0 md:border-r md:bg-transparent md:p-0 md:pr-8 md:last:border-r-0 md:[&:not(:first-child)]:pl-8"
               >
                 <span className="t-mono hidden text-fg-4 md:block">Fig 0.{i + 1}</span>
                 <div className="flex flex-1 items-center justify-center py-8 md:py-0">

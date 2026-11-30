@@ -41,7 +41,7 @@ export default function CodesMock({ t }: { t: Dict }) {
                   <span className="text-fg-3">{col.cards.length}</span>
                 </p>
                 {col.cards.map((c) => (
-                  <div key={c.code} className={`rounded-lg border border-hair-soft bg-bg-2 p-3.5 ${c.faded ? "opacity-60" : ""}`}>
+                  <div key={c.code} className={`rounded border border-hair-soft bg-bg-2 p-3.5 ${c.faded ? "opacity-60" : ""}`}>
                     <p className="font-mono text-[13px] font-semibold tracking-wide text-fg">{c.code}</p>
                     <p className="mt-1 text-[13px] text-fg-2">{c.reward}</p>
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -63,13 +63,13 @@ export default function CodesMock({ t }: { t: Dict }) {
           <div className="flex flex-col gap-6 pt-4">
             <div>
               <BotHeader time={fr ? "à l’instant" : "just now"} />
-              <div className="mt-3 rounded-lg border border-hair-soft bg-bg-3 p-4">
+              <div className="mt-3 rounded border border-hair-soft bg-bg-3 p-4">
                 <p className="text-[15px] leading-6 text-fg">{m.announceText}</p>
                 <p className="mt-1 text-[13px] text-fg-3">{m.announceHint}</p>
               </div>
             </div>
           </div>
-          <div className="rounded-xl border border-hair bg-bg-1 px-3.5 pt-3 pb-2.5">
+          <div className="rounded-md border border-hair bg-bg-1 px-3.5 pt-3 pb-2.5">
             <p className="min-h-10 text-[14px] text-fg-4">{m.composer}</p>
             <div className="flex items-center justify-between text-fg-3">
               <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ export default function CodesMock({ t }: { t: Dict }) {
                 <At className="size-4" />
                 <SlashBox className="size-4" />
               </div>
-              <span className="grid size-7 place-items-center rounded-full bg-white/5">
+              <span className="grid size-7 place-items-center rounded-[3px] bg-white/5">
                 <SendUp className="size-3.5" />
               </span>
             </div>

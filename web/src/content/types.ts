@@ -42,6 +42,7 @@ export type Dict = {
   };
   cta: { primary: string; secondary: string; contact: string };
   hero: {
+    /** {roblox} et {discord} sont remplacés par les logos. */
     titleLines: [string, string];
     sub: string;
     srDemo: string;

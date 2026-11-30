@@ -5,6 +5,6 @@ export const alt = fr.meta.ogTitle;
 export const size = ogSize;
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
   return renderOg(fr);
 }

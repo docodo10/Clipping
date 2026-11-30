@@ -10,7 +10,7 @@ export default function LegalPage({ t, path, title, sections }: { t: Dict; path:
       <main id="content" className="pt-16 md:pt-[72px]">
         <article className="shell pt-20 pb-28 md:pt-[136px] md:pb-[160px]">
           <div className="inset mx-auto max-w-[688px]">
-            <p role="note" className="t-small flex items-start gap-2.5 rounded-lg border border-hair bg-bg-1 px-4 py-3 text-fg-2">
+            <p role="note" className="t-small flex items-start gap-2.5 rounded border border-hair bg-bg-1 px-4 py-3 text-fg-2">
               <StatusSquare className="mt-[5px] size-2.5 shrink-0" color="var(--color-yellow)" />
               {t.legal.draft}
             </p>

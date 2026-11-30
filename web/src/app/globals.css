@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Jetons relevés sur linear.app (valeurs calculées, novembre 2026).
+ * Mise en page et mesures relevées sur linear.app (novembre 2026), identité propre au produit.
  * Écart volontaire : --color-fg-4 passe de #62666d à #7c8189 pour tenir le contraste AA.
  */
 @theme {
@@ -19,12 +19,15 @@
   --color-hair: rgb(255 255 255 / 0.08);
   --color-hair-soft: rgb(255 255 255 / 0.05);
   --color-invert: #e5e5e6;
+  /* Vert « plaque de base » : couleur de marque, en aplat. */
+  --color-brand: #4fbf73;
+  --color-brand-hover: #66cc87;
   --color-green: #4cb782;
   --color-yellow: #f0bf00;
   --color-red: #eb5757;
   --color-teal: #00b8cc;
 
-  --font-sans: var(--font-inter), "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -40,8 +43,6 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 24px;
-    font-feature-settings: "cv01", "ss03";
-    font-variation-settings: "opsz" auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -86,7 +87,8 @@
   .t-display {
     font-size: 38px;
     line-height: 41.8px;
-    font-weight: 510;
+    font-weight: 600;
+    font-stretch: 108%;
     letter-spacing: -0.022em;
     color: var(--color-fg);
     text-wrap: balance;
@@ -94,21 +96,23 @@
   .t-title {
     font-size: 24px;
     line-height: 31.92px;
-    font-weight: 510;
+    font-weight: 600;
+    font-stretch: 108%;
     letter-spacing: -0.012em;
     color: var(--color-fg);
   }
   .t-cta {
     font-size: 38px;
     line-height: 41.8px;
-    font-weight: 510;
+    font-weight: 600;
+    font-stretch: 108%;
     letter-spacing: -0.022em;
     color: var(--color-fg);
   }
   .t-lead {
     font-size: 15px;
     line-height: 24px;
-    letter-spacing: -0.011em;
+    letter-spacing: 0;
     color: var(--color-fg-2);
   }
   @media (min-width: 768px) {
@@ -128,18 +132,18 @@
     .t-lead {
       font-size: 24px;
       line-height: 31.92px;
-      letter-spacing: -0.012em;
+      letter-spacing: -0.005em;
     }
   }
   .t-regular {
     font-size: 15px;
     line-height: 24px;
-    letter-spacing: -0.011em;
+    letter-spacing: 0;
   }
   .t-small {
     font-size: 13px;
     line-height: 19.5px;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.005em;
   }
   .t-mono {
     font-family: var(--font-mono);
@@ -155,7 +159,7 @@
     justify-content: center;
     gap: 6px;
     max-width: 100%;
-    border-radius: 9999px;
+    border-radius: 4px;
     font-weight: 510;
     white-space: nowrap;
   }
@@ -175,9 +179,9 @@
     font-size: 16px;
   }
   .btn-light {
-    background: var(--color-invert);
+    background: var(--color-brand);
     color: var(--color-bg);
-    border: 1px solid var(--color-invert);
+    border: 1px solid var(--color-brand);
     box-shadow:
       0 8px 2px 0 #0000,
       0 5px 2px 0 #00000003,
@@ -186,8 +190,8 @@
       0 0 1px 0 #00000014;
   }
   .btn-light:hover {
-    background: #fff;
-    border-color: #fff;
+    background: var(--color-brand-hover);
+    border-color: var(--color-brand-hover);
   }
   .btn-dark {
     background: rgb(255 255 255 / 0.05);
@@ -212,7 +216,7 @@
   .window {
     background: var(--color-bg-1);
     border: 1px solid var(--color-hair);
-    border-radius: 12px;
+    border-radius: 6px;
     box-shadow: 0 7px 32px #00000059;
   }
   .chip {
@@ -221,7 +225,7 @@
     gap: 6px;
     height: 22px;
     padding-inline: 8px;
-    border-radius: 9999px;
+    border-radius: 3px;
     border: 1px solid var(--color-hair);
     font-size: 12px;
     line-height: 1;
@@ -231,12 +235,41 @@
   .kbd-cmd {
     display: inline-block;
     padding: 1px 6px;
-    border-radius: 0.35em;
+    border-radius: 3px;
     border: 1px solid #37393e;
     background: rgb(255 255 255 / 0.075);
     font-family: var(--font-mono);
     font-size: 0.9em;
     color: var(--color-fg);
+  }
+  /* Logos Roblox et Discord dans le titre : calés sur la hauteur des capitales, posés sur la ligne de base. */
+  .brand-word {
+    white-space: nowrap;
+  }
+  .brand-mark {
+    display: inline-block;
+    vertical-align: -0.08em;
+  }
+  .brand-mark-roblox {
+    width: 0.8em;
+    height: 0.8em;
+    margin-inline: 0.04em;
+    color: var(--color-fg);
+  }
+  .brand-mark-discord {
+    width: 0.96em;
+    height: 0.73em;
+    margin-inline: 0.02em;
+    color: #5865f2;
+  }
+  /* Plaque de base : aplat vert et grille discrète de 24px. */
+  .baseplate {
+    background-color: var(--color-brand);
+    background-image:
+      linear-gradient(rgb(8 9 10 / 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(8 9 10 / 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
   }
   .fade-x {
     mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);

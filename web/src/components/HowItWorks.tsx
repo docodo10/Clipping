@@ -14,9 +14,9 @@ export default function HowItWorks({ t }: { t: Dict }) {
             <li key={s.title} className="relative pl-10 md:px-8">
               <span
                 aria-hidden="true"
-                className="absolute top-1 left-[7px] grid size-[11px] place-items-center rounded-full bg-bg ring-1 ring-[#3e3e44] md:top-0 md:left-8"
+                className="absolute top-1 left-[7px] grid size-[11px] place-items-center rounded-[2px] bg-bg ring-1 ring-[#3e3e44] md:top-0 md:left-8"
               >
-                <span className="size-[5px] rounded-full bg-fg-3" />
+                <span className="size-[5px] bg-fg-3" />
               </span>
               <div className="md:pt-[64px]">
                 <h3 className="t-regular font-[510] text-fg-2">{s.title}</h3>
