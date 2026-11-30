@@ -24,7 +24,7 @@ import {
   type ChannelType,
   SelectMenuDefaultValueType,
 } from "discord.js";
-import { e, emojiRef } from "./emoji";
+import { emojiRef } from "./emoji";
 import type { EmojiName } from "./emoji-manifest";
 
 export type Block = APIComponentInContainer;
@@ -130,21 +130,23 @@ export function stringSelect(
   };
 }
 
-/** Carte : un conteneur avec la couleur de la fonction en barre d'accent. */
-export function card(accent: number, blocks: Maybe<Block>[]): APIContainerComponent {
-  return { type: ComponentType.Container, accent_color: accent, components: blocks.filter((b): b is Block => Boolean(b)) };
+/** Carte : un conteneur, avec une barre de couleur pour l'état (en direct, danger…) ou sans. */
+export function card(accent: number | null, blocks: Maybe<Block>[]): APIContainerComponent {
+  return {
+    type: ComponentType.Container,
+    ...(accent === null ? {} : { accent_color: accent }),
+    components: blocks.filter((b): b is Block => Boolean(b)),
+  };
 }
 
-/** En-tête de carte : tuile + titre, sous-titre discret, bouton optionnel à droite. */
-export function header(tile: EmojiName, title: string, subtitle?: string, accessory?: APIButtonComponent): Block {
-  const content = [`### ${e(tile)} ${title}`.replace("###  ", "### "), subtitle ? `-# ${subtitle}` : null].filter(Boolean).join("\n");
+/** Titre de carte, et ce qui le suit directement (une ligne d'infos). Bouton optionnel à droite. */
+export function title(heading: string, body?: Maybe<string>, accessory?: APIButtonComponent): Block {
+  const content = [`## ${heading}`, body || null].filter(Boolean).join("\n");
   return accessory ? section(content, accessory) : text(content);
 }
 
-/** Lignes « icône + texte ». */
-export function facts(lines: Maybe<[EmojiName, string]>[]): APITextDisplayComponent {
-  return text(...lines.filter((l): l is [EmojiName, string] => Boolean(l)).map(([icon, line]) => `${e(icon)} ${line}`.trimStart()));
-}
+/** Une ligne d'infos : « 500 gems · ends in 2 days · 128 uses ». */
+export const line = (...parts: Maybe<string>[]) => parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(" · ");
 
 export type OutFile = { attachment: Buffer; name: string };
 export type MessagePayload = {

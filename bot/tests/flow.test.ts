@@ -229,7 +229,7 @@ test("parcours complet d'un studio", async (t) => {
     const reply = find(calls, "reply")!;
     assert.ok(isEphemeral(reply.payload));
     assert.match(text(reply.payload), /Setup/);
-    assert.match(text(reply.payload), /1 of 4 steps done/);
+    assert.match(text(reply.payload), /Connect your game/);
     assert.equal(guild(GUILD).config.timezone, "Europe/Paris", "fuseau proposé d'après la langue de Discord");
   });
 
@@ -264,7 +264,7 @@ test("parcours complet d'un studio", async (t) => {
     const panel = sent.find((s) => s.channelId === "903");
     assert.ok(panel, "panneau publié");
     assert.equal(panel.payload.files?.[0]?.name, "stats.png");
-    assert.match(text(panel.payload), /Live stats/);
+    assert.match(text(panel.payload), /stats:refresh/);
     assert.deepEqual(cfg.statsMessage, { channelId: "903", messageId: panel.id });
   });
 
@@ -281,11 +281,12 @@ test("parcours complet d'un studio", async (t) => {
     assert.equal(lastCloud("/data-stores/LiveOps_CodeUses/entries/XMAS", "PATCH")!.body.value, 0);
     assert.equal(JSON.parse(lastCloud(":publishMessage")!.body.message).code, "XMAS");
     const ann = sent.find((s) => s.channelId === "901");
-    assert.ok(ann && /New code/.test(text(ann.payload)), "annonce publiée");
+    assert.ok(ann && /Redeem in game/.test(text(ann.payload)), "annonce publiée");
+    assert.equal(ann.payload.files?.[0]?.name, "code-xmas.png");
     const card = find(calls, "editReply")!.payload;
-    assert.match(text(card), /Code created/);
-    assert.match(text(card), /Announced in/);
-    assert.equal(card.files[0].name, "code-xmas.png");
+    assert.match(text(card), /`XMAS` is live/);
+    assert.match(text(card), /Posted in/);
+    assert.doesNotMatch(text(card), /"-# /, "pas de sous-titre");
     assert.deepEqual(guild(GUILD).codes.XMAS.message, { channelId: "902", messageId: "reply-1" });
   });
 
@@ -338,15 +339,15 @@ test("parcours complet d'un studio", async (t) => {
     const ev = Object.values(guild(GUILD).events)[0];
     const firstAnnouncement = ev.announcement!.messageId;
     const start = await run("button", { customId: `event:start:${ev.id}`, messageId: ev.message!.messageId });
-    assert.match(text(find(start, "editReply")?.payload), /Event live/);
+    assert.match(text(find(start, "editReply")?.payload), /\*\*Live\*\*/);
     assert.ok(deletes.some((d) => d.messageId === firstAnnouncement), "ancienne annonce retirée");
     assert.notEqual(ev.announcement!.messageId, firstAnnouncement);
     const live = lastCloud("/data-stores/LiveOps_Events/entries/schedule", "PATCH")!.body.value.events[0];
     assert.ok(Math.abs(live.startsAt - Date.now() / 1000) < 5);
     const end = await run("button", { customId: `event:end:${ev.id}`, messageId: ev.message!.messageId });
-    assert.match(text(find(end, "editReply")?.payload), /Event ended/);
+    assert.match(text(find(end, "editReply")?.payload), /Ended/);
     assert.equal(lastCloud("/data-stores/LiveOps_Events/entries/schedule", "PATCH")!.body.value.events.length, 0);
-    assert.match(text(edits.at(-1)?.payload), /has ended/);
+    assert.match(text(edits.at(-1)?.payload), /Ended/);
   });
 
   await t.test("/ban : joueur retrouvé, confirmation, ban Open Cloud, journal avec Unban", async () => {
@@ -356,7 +357,7 @@ test("parcours complet d'un studio", async (t) => {
     assert.match(text(find(badDuration, "editReply")?.payload), /Write the duration like `1d`/);
     const draft = await run("command", { command: "ban", options: { player: "player_4821", duration: "7d", reason: "Exploiting" } });
     const confirm = find(draft, "editReply")!.payload;
-    assert.match(text(confirm), /Ban this player/);
+    assert.match(text(confirm), /Ban Player.*4821\?/);
     const calls = await run("button", { customId: `ban:confirm:${draftFrom(confirm, "ban:confirm")}` });
     const ban = lastCloud("/user-restrictions/4821133", "PATCH")!;
     assert.match(ban.url, /updateMask=gameJoinRestriction/);
@@ -365,7 +366,7 @@ test("parcours complet d'un studio", async (t) => {
     assert.equal(ban.body.gameJoinRestriction.displayReason, "Exploiting");
     assert.ok(find(calls, "deleteReply"));
     const log = sent.at(-1)!;
-    assert.match(text(log.payload), /Player banned/);
+    assert.match(text(log.payload), /4821 banned/);
     assert.match(text(log.payload), /ban:unban:4821133/);
     assert.equal(guild(GUILD).bans["4821133"].message?.messageId, log.id);
   });
@@ -376,8 +377,8 @@ test("parcours complet d'un studio", async (t) => {
     const banLog = guild(GUILD).bans["4821133"].message!;
     const calls = await run("command", { command: "unban", options: { player: "4821133" } });
     assert.equal(lastCloud("/user-restrictions/4821133", "PATCH")!.body.gameJoinRestriction.active, false);
-    assert.match(text(find(calls, "editReply")?.payload), /Player unbanned/);
-    assert.ok(edits.some((e) => e.messageId === banLog.messageId && /Player unbanned/.test(text(e.payload))));
+    assert.match(text(find(calls, "editReply")?.payload), /4821 unbanned/);
+    assert.ok(edits.some((e) => e.messageId === banLog.messageId && /4821 unbanned/.test(text(e.payload))));
     assert.equal(guild(GUILD).bans["4821133"].active, false);
   });
 
@@ -422,7 +423,7 @@ test("parcours complet d'un studio", async (t) => {
       assert.equal(first.status, 200);
       const { id } = (await first.json()) as { id: number };
       const posted = sent.find((s) => s.channelId === "904")!;
-      assert.match(text(posted.payload), new RegExp(`Report #${id}`));
+      assert.match(text(posted.payload), new RegExp(`#${id} · `));
       assert.match(text(posted.payload), /Join server/);
       assert.ok(text(posted.payload).includes(String.raw`\\[click](https`), "lien déguisé neutralisé : l'adresse reste visible");
       const thread = threads.find((th) => th.parent === "904")!;
@@ -431,7 +432,7 @@ test("parcours complet d'un studio", async (t) => {
 
       const again = await call("/v1/report", { ...report, reporterId: 777, reporterName: "Player_777", reason: "Speed" });
       assert.equal(((await again.json()) as { id: number }).id, id, "même fil pour le même joueur");
-      assert.match(text(sent.at(-1)!.payload), /Also reported by/);
+      assert.match(text(sent.at(-1)!.payload), /also reported this player/);
       assert.equal(sent.at(-1)!.channelId, thread.id);
 
       assert.equal((await call("/v1/report", { ...report, reportedName: "bad name!" })).status, 400);
@@ -453,7 +454,7 @@ test("parcours complet d'un studio", async (t) => {
     const xmas = guild(GUILD).codes.XMAS;
     const calls = await run("button", { customId: "code:end:XMAS", messageId: xmas.message!.messageId });
     assert.equal(lastCloud("/data-stores/LiveOps_Codes/entries/XMAS", "PATCH")!.body.value.active, false);
-    assert.match(text(find(calls, "editReply")?.payload), /Code ended/);
+    assert.match(text(find(calls, "editReply")?.payload), /`XMAS` ended/);
     assert.ok(edits.some((e) => e.messageId === xmas.announcement!.messageId && /Ended/.test(text(e.payload))));
   });
 
@@ -463,7 +464,7 @@ test("parcours complet d'un studio", async (t) => {
     snow.expiresAt = Date.now() - 1000;
     await expireCodes(client, GUILD);
     assert.equal(snow.status, "ended");
-    assert.ok(edits.some((e) => e.messageId === snow.message!.messageId && /Expired/.test(text(e.payload))));
+    assert.ok(edits.some((e) => e.messageId === snow.message!.messageId && /`SNOW` expired/.test(text(e.payload))));
 
     const g = guild(GUILD);
     g.events.soon = { id: "soon", kind: "x2-coins", name: "X2 Coins", startsAt: Date.now() - 1000, durationSec: 3600, status: "scheduled", createdBy: "111" };
@@ -487,6 +488,11 @@ test("parcours complet d'un studio", async (t) => {
     assert.match(text(find(calls, "editReply")?.payload), /Live stats posted in/);
     assert.ok(deletes.some((d) => d.messageId === old.messageId));
     assert.notEqual(guild(GUILD).config.statsMessage!.messageId, old.messageId);
+  });
+
+  await t.test("aucun message n'a de sous-titre", () => {
+    const withSubtitle = payloads.filter(({ payload }) => /"-# |\\n-# /.test(JSON.stringify(payload.components ?? [])));
+    assert.deepEqual(withSubtitle.map((p) => p.where), []);
   });
 
   await t.test("tous les messages envoyés respectent les limites de Discord", () => {

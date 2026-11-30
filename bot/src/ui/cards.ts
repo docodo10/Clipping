@@ -126,7 +126,7 @@ export async function codeCard(o: { code: string; reward: string; duration: stri
       "#f5c518",
       1200,
       460,
-      "ic_coupon",
+      null,
       topRow("tile_codes", o.s.label, chip(o.active ? o.s.active : o.s.ended, { dot: o.active ? "#23a55a" : "#80848e" })),
       h("div", { fontFamily: "Geist Mono", fontWeight: 700, fontSize: size, letterSpacing: size * 0.04, lineHeight: 1, color: o.active ? TEXT : MUTED }, o.code),
       h(
@@ -153,7 +153,7 @@ export async function eventCard(o: { name: string; duration: string; status: "sc
       "#2f7cf6",
       1200,
       460,
-      "ic_calendar",
+      null,
       topRow("tile_events", o.s.label, chip(label, { dot })),
       h("div", { fontWeight: 800, fontSize: size, letterSpacing: -size * 0.02, lineHeight: 1 }, o.name),
       h("div", { gap: 16 }, chip(o.duration, { icon: "ic_alarm", strong: true }), chip(o.s.servers, { icon: "ic_flow" })),
