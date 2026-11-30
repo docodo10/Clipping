@@ -33,7 +33,7 @@ function Line({ text }: { text: string }) {
 }
 
 export async function renderOg(t: Dict) {
-  const [inter, mono] = await Promise.all([font("inter-700.ttf"), font("geist-mono-400.ttf")]);
+  const [inter, mono, logo] = await Promise.all([font("inter-700.ttf"), font("geist-mono-400.ttf"), font("logo-lockup.png")]);
   return new ImageResponse(
     (
       <div
@@ -50,12 +50,9 @@ export async function renderOg(t: Dict) {
           fontFamily: "Inter",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, letterSpacing: 1.5 }}>
-          <svg width="40" height="40" viewBox="0 0 18 18">
-            <rect x="0.75" y="0.75" width="16.5" height="16.5" rx="3.5" fill="#ffffff" />
-            <path d="M11.4 4.2 6.6 13.8" stroke="#05060c" strokeWidth="2.2" strokeLinecap="round" />
-          </svg>
-          {SITE_NAME.toUpperCase()}
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- satori n'accepte que <img> */}
+          <img src={`data:image/png;base64,${logo.toString("base64")}`} alt={SITE_NAME} width={238} height={66} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 80, lineHeight: 1.08, letterSpacing: -2.4 }}>
           <Line text={t.hero.titleLines[0]} />

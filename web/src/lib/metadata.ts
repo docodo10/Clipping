@@ -11,7 +11,7 @@ export function pageMetadata(t: Dict, path: "" | "/terms" | "/privacy" = "", tit
     title: title ? `${title} · ${SITE_NAME}` : t.meta.title,
     description: t.meta.description,
     applicationName: SITE_NAME,
-    icons: { icon: "/icon.svg" },
+    icons: { icon: "/icon.png", apple: "/apple-icon.png" },
     alternates: {
       canonical: url,
       languages: { en: localePath("en", path), fr: localePath("fr", path), "x-default": localePath("en", path) },

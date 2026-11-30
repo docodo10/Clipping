@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Dict } from "@/content/types";
 import { SITE_NAME, localePath } from "@/lib/site";
-import { LogoMark } from "./icons";
+import { BrandLogo } from "./icons";
 
 export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms" | "/privacy" }) {
   const home = localePath(t.lang);
@@ -36,9 +36,9 @@ export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms"
     <footer className="bg-bg-2">
       <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
-          <Link href={home} aria-label={t.nav.home} className="inline-flex items-center gap-2.5 rounded-md text-white">
-            <LogoMark className="size-[26px]" cut="var(--color-bg-2)" />
-            <span className="text-[15px] font-extrabold tracking-[0.05em] uppercase">{SITE_NAME}</span>
+          <Link href={home} aria-label={t.nav.home} className="inline-flex items-center rounded-md">
+            <BrandLogo className="h-8 w-auto" />
+            <span className="sr-only">{SITE_NAME}</span>
           </Link>
           <p className="mt-4 max-w-[250px] text-[14px] leading-[1.6] text-fg-3">{t.footer.tagline}</p>
         </div>

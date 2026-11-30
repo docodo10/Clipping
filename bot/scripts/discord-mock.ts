@@ -3,7 +3,10 @@
  * Rend le JSON exact envoyé à Discord : conteneurs, sections, textes, séparateurs, galeries, boutons, menus.
  * C'est une approximation : la police réelle de Discord (gg sans) n'est pas libre, Inter la remplace.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ButtonStyle, ComponentType } from "discord.js";
+import { ROOT } from "../src/env";
 import type { MessagePayload } from "../src/ui/kit";
 
 export type MockContext = {
@@ -158,9 +161,8 @@ export type MockMessage = {
   channel?: string;
 };
 
-const BOT_AVATAR = `data:image/svg+xml;base64,${Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#2f7cf6"/><rect x="11" y="11" width="18" height="18" rx="4.5" fill="#fff"/><path d="M22.6 14.6 17.4 25.4" stroke="#2f7cf6" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-).toString("base64")}`;
+/** Avatar du bot : la brique qui parle, sur fond bleu nuit (assets/brand/avatar.png en 128 px). */
+const BOT_AVATAR = `data:image/png;base64,${readFileSync(join(ROOT, "assets/brand/avatar-128.png")).toString("base64")}`;
 
 function avatar(name: string) {
   const colors = ["#e67e22", "#1abc9c", "#9b59b6", "#e91e63", "#3498db"];

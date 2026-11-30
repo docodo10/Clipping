@@ -1,3 +1,5 @@
+<p><img src="assets/brand/logo-dark.png" alt="brickops" width="360"></p>
+
 # Bot Discord pour studios Roblox
 
 Le bot pilote un jeu Roblox depuis Discord, sans toucher au code du jeu, une fois un module posé :
@@ -20,7 +22,7 @@ Une date tapée en français (« samedi 15h ») est quand même comprise.
 Il faut Node 22 ou plus récent.
 
 1. **Application Discord.** Sur <https://discord.com/developers/applications>, créez une application, puis notez son *Application ID* et le *token* du bot.
-   Aucun privilège n'est nécessaire (pas de *Message Content*).
+   Aucun privilège n'est nécessaire (pas de *Message Content*). Avatar de l'application : `assets/brand/avatar.png` (1024 px).
    Lien d'invitation : `https://discord.com/oauth2/authorize?client_id=<APP_ID>&scope=bot+applications.commands&permissions=309237746688`.
    Ce lien donne les permissions *View Channels*, *Send Messages*, *Send Messages in Threads*, *Create Public Threads*, *Attach Files* et *Read Message History*.
 2. **Configuration.** `cp .env.example .env` puis remplissez :

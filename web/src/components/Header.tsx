@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Dict } from "@/content/types";
 import { INVITE_URL, SITE_NAME, localePath } from "@/lib/site";
-import { Icon, LogoMark } from "./icons";
+import { BrandLogo, Icon } from "./icons";
 import MobileMenu from "./MobileMenu";
 
 export default function Header({ t, path = "" }: { t: Dict; path?: "" | "/terms" | "/privacy" }) {
@@ -19,9 +19,9 @@ export default function Header({ t, path = "" }: { t: Dict; path?: "" | "/terms"
   return (
     <header data-header="" className="site-header sticky top-0 z-50">
       <nav aria-label="Main" className="shell relative flex h-16 items-center justify-between md:h-[72px]">
-        <Link href={home} aria-label={t.nav.home} className="flex items-center gap-2.5 rounded-md text-white">
-          <LogoMark className="size-[26px]" />
-          <span className="text-[15px] font-extrabold tracking-[0.05em] uppercase">{SITE_NAME}</span>
+        <Link href={home} aria-label={t.nav.home} className="flex items-center rounded-md">
+          <BrandLogo className="h-[30px] w-auto md:h-8" />
+          <span className="sr-only">{SITE_NAME}</span>
         </Link>
 
         <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">

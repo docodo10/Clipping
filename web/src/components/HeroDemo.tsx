@@ -5,7 +5,7 @@ import { en } from "@/content/en";
 import { fr } from "@/content/fr";
 import type { Lang } from "@/content/types";
 import { SITE_NAME } from "@/lib/site";
-import { Icon, LogoMark } from "./icons";
+import { BrandMark, Icon } from "./icons";
 
 const COMMAND = "/code create NOEL 500 gems 48h";
 const COMMAND_HEAD = "/code create";
@@ -81,7 +81,7 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
         <span className="orb-ring" />
         <span className="orb-ring orb-ring-2" />
         <div className="orb grid size-full place-items-center rounded-full">
-          <LogoMark className="size-[40%] text-white" cut="#0a5bd6" />
+          <BrandMark className="size-[62%] translate-y-[2%]" />
         </div>
         <span className="orb-status hidden md:block" />
       </div>
@@ -119,8 +119,8 @@ export default function HeroDemo({ lang }: { lang: Lang }) {
           <div data-demo="bot" hidden={!created} className="demo-in shrink-0">
             <Line
               avatar={
-                <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-blue">
-                  <LogoMark className="size-3 text-white" cut="#0668e6" />
+                <span className="bot-avatar grid size-[22px] shrink-0 place-items-center rounded-full">
+                  <BrandMark className="size-[17px]" />
                 </span>
               }
               author={SITE_NAME}

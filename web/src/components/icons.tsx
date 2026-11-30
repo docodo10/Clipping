@@ -42,14 +42,19 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
 }
 
 /** Marque : une brique pleine barrée d'une oblique, comme une commande slash. `cut` : couleur de l'oblique. */
-export function LogoMark({ cut = "var(--color-bg)", ...props }: SVGProps<SVGSVGElement> & { cut?: string }) {
-  return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false" {...props}>
-      <rect x="0.75" y="0.75" width="16.5" height="16.5" rx="3.5" fill="currentColor" />
-      <path d="M11.4 4.2 6.6 13.8" stroke={cut} strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
+/* eslint-disable @next/next/no-img-element -- petits PNG fixes, sans passer par l'optimiseur d'images */
+
+/** La brique qui parle : l'icône seule (PNG 256 px tiré du logo fourni, transparent). */
+export function BrandMark({ className = "" }: { className?: string }) {
+  return <img src="/brand/mark.png" alt="" aria-hidden="true" width={256} height={256} decoding="async" className={className} />;
 }
+
+/** Le logo complet (icône + « brickops »), mot en blanc : pour les fonds sombres. */
+export function BrandLogo({ className = "" }: { className?: string }) {
+  return <img src="/brand/logo.png" alt="" aria-hidden="true" width={519} height={144} decoding="async" className={className} />;
+}
+
+/* eslint-enable @next/next/no-img-element */
 
 /** *mot* → mot en bleu. */
 export function Highlight({ text }: { text: string }) {

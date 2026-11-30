@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 import type { Dict } from "@/content/types";
 import { INVITE_URL } from "@/lib/site";
-import { Highlight, Icon, LogoMark, type IconName } from "./icons";
+import { BrandMark, Highlight, Icon, type IconName } from "./icons";
 
 const ART: { icon: IconName | "logo"; a: string; b: string; tone: string }[] = [
-  { icon: "logo", a: "#123a8a", b: "#0b1130", tone: "tile-blue" },
+  { icon: "logo", a: "#123a8a", b: "#0b1130", tone: "tile-dark" },
   { icon: "link", a: "#3a1f86", b: "#110b30", tone: "tile-violet" },
   { icon: "cube", a: "#0d5a52", b: "#07181f", tone: "tile-teal" },
   { icon: "terminal", a: "#7a4a0a", b: "#1a1008", tone: "tile-amber" },
@@ -26,7 +26,7 @@ export default function HowItWorks({ t }: { t: Dict }) {
             <li key={s.title} data-reveal="" style={{ "--d": `${i * 90}ms` } as CSSProperties} className="card spot lift flex flex-col p-3">
               <div aria-hidden="true" className="step-art" style={{ "--a": art.a, "--b": art.b } as CSSProperties}>
                 <span className={`tile ${art.tone} size-14`}>
-                  {art.icon === "logo" ? <LogoMark className="size-6 text-white" cut="#0668e6" /> : <Icon name={art.icon} className="size-6" />}
+                  {art.icon === "logo" ? <BrandMark className="size-10" /> : <Icon name={art.icon} className="size-6" />}
                 </span>
               </div>
               <div className="flex flex-1 flex-col px-1.5 pt-4 pb-1.5">

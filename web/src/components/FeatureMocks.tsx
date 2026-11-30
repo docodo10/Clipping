@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Dict, FeatureId } from "@/content/types";
 import { SITE_NAME } from "@/lib/site";
-import { Icon, LogoMark, type IconName } from "./icons";
+import { BrandMark, Icon, type IconName } from "./icons";
 
 const float = (dur: string, delay: string, r = "0deg") => ({ "--dur": dur, "--delay": delay, "--r": r }) as CSSProperties;
 
@@ -29,8 +29,8 @@ function CardHead({ title, hash, tag }: { title: string; hash?: boolean; tag: st
 function BotRow({ bot, time }: { bot: string; time: string }) {
   return (
     <p className="flex items-center gap-2 text-[13px] leading-5">
-      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-blue">
-        <LogoMark className="size-3.5 text-white" cut="#0668e6" />
+      <span className="bot-avatar grid size-7 shrink-0 place-items-center rounded-full">
+        <BrandMark className="size-[21px]" />
       </span>
       <span className="font-semibold text-white">{SITE_NAME}</span>
       <span className="bot-tag">{bot}</span>
