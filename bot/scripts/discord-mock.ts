@@ -21,6 +21,7 @@ export type MockContext = {
   images: Record<string, string>;
   /** Pièce jointe non image → taille en octets (composant « fichier ») */
   files?: Record<string, number>;
+  roles?: Record<string, string>;
 };
 
 type C = { type: number; [key: string]: any };
@@ -62,6 +63,7 @@ function inline(src: string, ctx: MockContext) {
   s = s.replace(/&lt;a?:([a-zA-Z0-9_]+):(\d+)&gt;/g, (_, name: string) => `<img class="emoji" src="${ctx.emojiDir}/${name}.png" alt=":${name}:">`);
   s = s.replace(/&lt;t:(\d+)(?::([tTdDfFR]))?&gt;/g, (_, sec: string, style?: string) => `<span class="ts">${esc(timestamp(Number(sec) * 1000, style ?? "f", ctx))}</span>`);
   s = s.replace(/&lt;#(\d+)&gt;/g, (_, id: string) => `<span class="mention">#${esc(ctx.channels[id] ?? "salon")}</span>`);
+  s = s.replace(/&lt;@&amp;(\d+)&gt;/g, (_, id: string) => `<span class="mention">@${esc(ctx.roles?.[id] ?? "role")}</span>`);
   s = s.replace(/&lt;@!?(\d+)&gt;/g, (_, id: string) => `<span class="mention">@${esc(ctx.users[id] ?? "user")}</span>`);
   s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, "$1<em>$2</em>");

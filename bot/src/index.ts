@@ -26,7 +26,13 @@ if (!emojis) console.warn("Emojis pas encore envoyés : lancez `npm run emojis:s
 if (!env.PUBLIC_URL) console.warn("PUBLIC_URL absent : le bouton « Obtenir le module » de /setup restera indisponible.");
 
 // Le bot n'a besoin que des événements de serveur : pas de lecture des messages.
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds],
+  rest: {
+    // Discord limite les renommages de salon (2 par 10 minutes) : plutôt que d'attendre, on renonce et on le dit.
+    rejectOnRateLimit: (limit) => limit.method === "PATCH" && limit.route === "/channels/:id" && Math.max(limit.timeToReset, limit.sublimitTimeout) > 15_000,
+  },
+});
 
 client.once(Events.ClientReady, (c) => {
   console.log(`Connecté : ${c.user.tag} · ${c.guilds.cache.size} serveur(s) · ${configured} configuré(s) · ${emojis} emojis`);

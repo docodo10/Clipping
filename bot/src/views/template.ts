@@ -1,0 +1,54 @@
+import { t } from "../i18n";
+import { STYLES, TEMPLATE, categoryName, channelName, type TemplateResult } from "../features/template";
+import type { TemplateStyle } from "../types";
+import { accent } from "../ui/theme";
+import { btn, card, line, message, row, stringSelect, text, title } from "../ui/kit";
+
+/** Le serveur tel qu'il sera créé, dans le style choisi. */
+function preview(style: TemplateStyle) {
+  return TEMPLATE.map((group) => [categoryName(group), ...group.items.map((item) => `  ${channelName(item, style)}`)].join("\n")).join("\n\n");
+}
+
+/** /template : l'aperçu du serveur, le style des noms, et le bouton pour tout créer. */
+export function templateView(style: TemplateStyle, exists: boolean) {
+  const sample = TEMPLATE[0].items[1];
+  return message(
+    [
+      card(null, [
+        title(t.templateTitle),
+        text("```", preview(style), "```"),
+        stringSelect(
+          "template:style",
+          t.templateStylePh,
+          STYLES.map((s) => ({ value: s, label: channelName(sample, s), selected: s === style })),
+        ),
+        row(btn.go({ id: `template:create:${style}`, label: exists ? t.templateUpdate : t.templateCreate, emoji: "w_check" })),
+      ]),
+    ],
+    { ephemeral: true },
+  );
+}
+
+/** Ce qui a été fait, et où le bot publie désormais. */
+export function templateDoneView(r: TemplateResult) {
+  const done = line(
+    r.created ? t.templateCreated(r.created) : null,
+    r.renamed ? t.templateRenamed(r.renamed) : null,
+    r.roleCreated && r.roleId ? t.templateRole(`<@&${r.roleId}>`) : null,
+  );
+  return message(
+    [
+      card(accent.success, [
+        title(t.templateDoneTitle, done || t.templateUpToDate),
+        text(t.templateWired(`<#${r.channels.announcements}>`, `<#${r.channels.stats}>`, `<#${r.channels.reports}>`)),
+        r.pending ? text(t.templateRenameLater(r.pending)) : null,
+      ]),
+    ],
+    { ephemeral: true },
+  );
+}
+
+/** Il manque au bot le droit de créer salons et rôles : un bouton pour le lui donner. */
+export function templatePermsView(grantUrl: string) {
+  return message([card(accent.danger, [text(t.templateNeedsPerms), row(btn.link(grantUrl, t.templateGrant))])], { ephemeral: true });
+}

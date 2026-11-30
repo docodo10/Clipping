@@ -10,7 +10,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { ChannelType } from "discord.js";
+import { ChannelType, PermissionFlagsBits } from "discord.js";
 
 // L'environnement doit être prêt avant de charger le stockage (son dossier est lu au chargement).
 const dataDir = mkdtempSync(join(tmpdir(), "liveops-test-"));
@@ -110,6 +110,50 @@ function fakeChannel(id: string) {
 
 const client: any = { user: { id: "999" }, channels: { fetch: async (id: string) => fakeChannel(id) } };
 
+// Faux serveur pour /template : salons, rôles et permissions du bot.
+const guildChannels = new Map<string, any>();
+const guildRoles = new Map<string, any>();
+const roleAdds: { user: string; role: string }[] = [];
+let botCanManage = false;
+let renamesBlocked = false;
+const fakeGuild: any = {
+  id: GUILD,
+  client,
+  features: [],
+  members: {
+    me: {
+      id: "999",
+      permissions: { has: (flag: bigint) => botCanManage || (flag !== PermissionFlagsBits.ManageChannels && flag !== PermissionFlagsBits.ManageRoles) },
+    },
+    addRole: async (o: { user: string; role: string }) => {
+      roleAdds.push({ user: o.user, role: o.role });
+    },
+  },
+  roles: {
+    cache: guildRoles,
+    create: async (o: any) => {
+      const role = { id: `r${++seq}`, ...o };
+      guildRoles.set(role.id, role);
+      return role;
+    },
+  },
+  channels: {
+    cache: guildChannels,
+    create: async (o: any) => {
+      const channel: any = {
+        id: `c${++seq}`,
+        ...o,
+        setName: async (name: string) => {
+          if (renamesBlocked) throw new Error("rate limited");
+          channel.name = name;
+        },
+      };
+      guildChannels.set(channel.id, channel);
+      return channel;
+    },
+  },
+};
+
 type Kind = "command" | "autocomplete" | "button" | "channelSelect" | "stringSelect" | "modal";
 type Opts = {
   command?: string;
@@ -132,6 +176,8 @@ async function run(kind: Kind, o: Opts) {
   const i: any = {
     id: `i${++seq}`,
     guildId: GUILD,
+    guild: fakeGuild,
+    applicationId: "999",
     channelId: "902",
     locale: "fr",
     guildLocale: "en-US",
@@ -488,6 +534,80 @@ test("parcours complet d'un studio", async (t) => {
     assert.match(text(find(calls, "editReply")?.payload), /Live stats posted in/);
     assert.ok(deletes.some((d) => d.messageId === old.messageId));
     assert.notEqual(guild(GUILD).config.statsMessage!.messageId, old.messageId);
+  });
+
+  await t.test("/template : aperçu, choix du style, permissions manquantes", async () => {
+    const open = await run("command", { command: "template" });
+    const view = find(open, "reply")!.payload;
+    assert.ok(isEphemeral(view));
+    assert.match(text(view), /INFORMATION/);
+    assert.match(text(view), /📢｜announcements/);
+    assert.match(text(view), /template:create:bar/);
+    const plain = await run("stringSelect", { customId: "template:style", values: ["plain"] });
+    assert.match(text(find(plain, "update")?.payload), /template:create:plain/);
+    assert.doesNotMatch(text(find(plain, "update")?.payload).split("template:style")[0], /📢｜/);
+
+    const refused = await run("button", { customId: "template:create:bar" });
+    const perms = find(refused, "editReply")!.payload;
+    assert.match(text(perms), /Manage Channels and Manage Roles/);
+    assert.match(text(perms), new RegExp(`permissions=\\d+&guild_id=${GUILD}`));
+    assert.equal(guildChannels.size, 0, "rien n'est créé sans les permissions");
+  });
+
+  await t.test("/template : le bot crée le serveur, le rôle Staff, et se branche sur ses salons", async () => {
+    botCanManage = true;
+    const before = sent.length;
+    const calls = await run("button", { customId: "template:create:bar" });
+    const all = [...guildChannels.values()];
+    const byName = (name: string) => all.find((c) => c.name === name);
+    assert.equal(all.filter((c) => c.type === ChannelType.GuildCategory).length, 4);
+    assert.equal(all.filter((c) => c.type !== ChannelType.GuildCategory).length, 11);
+    for (const name of ["INFORMATION", "COMMUNITY", "STAFF", "VOICE", "📜｜rules", "📢｜announcements", "📊｜live-stats", "💬｜general", "🔧｜game-ops", "🚩｜reports", "🔊｜Lounge"]) {
+      assert.ok(byName(name), `salon « ${name} »`);
+    }
+    assert.equal(byName("🔊｜Lounge").type, ChannelType.GuildVoice);
+    assert.equal(byName("📢｜announcements").parent, byName("INFORMATION").id);
+
+    const role = [...guildRoles.values()][0];
+    assert.equal(role.name, "Staff");
+    assert.deepEqual(roleAdds, [{ user: "111", role: role.id }]);
+    const denied = (channel: any, id: string) => channel.permissionOverwrites.find((o: any) => o.id === id)?.deny ?? [];
+    const allowed = (channel: any, id: string) => channel.permissionOverwrites.find((o: any) => o.id === id)?.allow ?? [];
+    assert.ok(denied(byName("🚩｜reports"), GUILD).includes(PermissionFlagsBits.ViewChannel), "staff : caché à @everyone");
+    assert.ok(allowed(byName("🚩｜reports"), role.id).includes(PermissionFlagsBits.ViewChannel), "staff : visible par le rôle");
+    assert.ok(allowed(byName("🚩｜reports"), "999").includes(PermissionFlagsBits.SendMessages), "le bot peut y écrire");
+    assert.ok(denied(byName("📢｜announcements"), GUILD).includes(PermissionFlagsBits.SendMessages), "annonces en lecture seule");
+    assert.equal(byName("💬｜general").permissionOverwrites, undefined, "salons ouverts sans réglage particulier");
+
+    const cfg = guild(GUILD).config;
+    assert.deepEqual(
+      { announcements: cfg.channels.announcements, stats: cfg.channels.stats, reports: cfg.channels.reports },
+      { announcements: byName("📢｜announcements").id, stats: byName("📊｜live-stats").id, reports: byName("🚩｜reports").id },
+    );
+    const posted = sent.slice(before);
+    assert.ok(posted.some((m) => m.channelId === byName("🔧｜game-ops").id && /\/code create/.test(text(m.payload))), "commandes affichées dans game-ops");
+    assert.ok(posted.some((m) => m.channelId === byName("📊｜live-stats").id && m.payload.files?.[0]?.name === "stats.png"), "panneau de stats déplacé");
+    const done = find(calls, "editReply")!.payload;
+    assert.match(text(done), /Server ready/);
+    assert.match(text(done), /11 channels created/);
+
+    await run("command", { command: "code", sub: "create", options: { code: "WINTER", reward: "100 coins" } });
+    assert.equal(sent.at(-1)!.channelId, byName("📢｜announcements").id, "les codes s'annoncent dans le nouveau salon");
+  });
+
+  await t.test("/template relancé : renomme ses salons dans le nouveau style, sans doublon", async () => {
+    const count = guildChannels.size;
+    const dot = await run("button", { customId: "template:create:dot" });
+    assert.equal(guildChannels.size, count, "aucun salon en double");
+    assert.ok([...guildChannels.values()].some((c) => c.name === "📢・announcements"));
+    assert.match(text(find(dot, "editReply")?.payload), /11 renamed/);
+    assert.equal(guild(GUILD).config.layout?.style, "dot");
+    const same = await run("button", { customId: "template:create:dot" });
+    assert.match(text(find(same, "editReply")?.payload), /already in place/);
+    renamesBlocked = true;
+    const blocked = await run("button", { customId: "template:create:plain" });
+    assert.match(text(find(blocked, "editReply")?.payload), /11 channels couldn't be renamed yet/);
+    renamesBlocked = false;
   });
 
   await t.test("aucun message n'a de sous-titre", () => {

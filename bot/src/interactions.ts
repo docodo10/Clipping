@@ -17,7 +17,7 @@ import {
 import { t } from "./i18n";
 import { lookupPlayer } from "./roblox/openCloud";
 import { guild, save } from "./store";
-import type { MessageRef } from "./types";
+import type { MessageRef, TemplateStyle } from "./types";
 import type { MessagePayload } from "./ui/kit";
 import { asEdit, asReply, editRef, post } from "./discord";
 import { NotConnected, UserError, explainCloudError, initGuild, isConnected } from "./features/common";
@@ -37,10 +37,12 @@ import {
 } from "./features/moderation";
 import { connectGame, missingPermissions, moduleFile } from "./features/setup";
 import { panelView, pollOne, postPanel } from "./features/stats";
+import { MissingTemplatePermissions, STYLES, buildTemplate, grantUrl } from "./features/template";
 import { codeAnnouncementView, codeCopyView, codeEndedView, codeListView } from "./views/codes";
 import { eventConfirmView, eventStatusView } from "./views/events";
 import { banConfirmView, banDoneView, banModal, reportView } from "./views/moderation";
 import { TIMEZONES, connectModal, doneView, errorView, helpView, moduleView, setupView } from "./views/setup";
+import { templateDoneView, templatePermsView, templateView } from "./views/template";
 
 type GuildInteraction<T> = T & { guildId: string };
 
@@ -199,6 +201,10 @@ async function onCommand(i: GuildInteraction<ChatInputCommandInteraction>) {
       await i.reply(asReply(setupView(g.config)));
       return;
 
+    case "template":
+      await i.reply(asReply(templateView(g.config.layout?.style ?? "bar", Boolean(g.config.layout))));
+      return;
+
     case "help":
       await i.reply(asReply(helpView()));
       return;
@@ -343,6 +349,20 @@ async function onButton(i: GuildInteraction<ButtonInteraction>) {
     return;
   }
 
+  if (scope === "template" && action === "create") {
+    need(i, MANAGE);
+    const style = STYLES.find((s) => s === arg) ?? "bar";
+    await i.deferUpdate();
+    try {
+      const server = i.guild ?? (await i.client.guilds.fetch(guildId));
+      await i.editReply(asEdit(templateDoneView(await buildTemplate(server, style, i.user.id))));
+    } catch (err) {
+      if (!(err instanceof MissingTemplatePermissions)) throw err;
+      await i.editReply(asEdit(templatePermsView(grantUrl(i.applicationId, guildId))));
+    }
+    return;
+  }
+
   if (scope === "help" && action === "setup") {
     need(i, MANAGE);
     await i.reply(asReply(setupView(g.config)));
@@ -374,6 +394,12 @@ async function onChannelSelect(i: GuildInteraction<ChannelSelectMenuInteraction>
 }
 
 async function onStringSelect(i: GuildInteraction<StringSelectMenuInteraction>) {
+  if (i.customId === "template:style") {
+    need(i, MANAGE);
+    const style: TemplateStyle = STYLES.find((s) => s === i.values[0]) ?? "bar";
+    await i.update(asEdit(templateView(style, Boolean(guild(i.guildId).config.layout))));
+    return;
+  }
   if (i.customId !== "setup:tz") return;
   need(i, MANAGE);
   const tz = i.values[0];

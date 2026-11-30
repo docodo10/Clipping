@@ -16,6 +16,7 @@ import { codeAnnouncementView, codeCopyView, codeCreatedView, codeEndedView, cod
 import { eventAnnouncementView, eventConfirmView, eventStatusView } from "../src/views/events";
 import { banConfirmView, banDoneView, reportView, statsPanelView } from "../src/views/moderation";
 import { helpView, moduleView, setupView } from "../src/views/setup";
+import { templateDoneView, templateView } from "../src/views/template";
 import { page, type MockMessage } from "./discord-mock";
 
 usePreviewEmojis();
@@ -24,7 +25,8 @@ const NOW = Date.UTC(2026, 11, 1, 15, 21); // Tuesday, December 1, 2026, 10:21 A
 const H = 3600_000;
 const TZ = "America/New_York";
 const USERS = { "111": "theo", "222": "maya" };
-const CHANNELS = { "901": "announcements", "902": "game-ops", "903": "live-stats", "904": "reports", "905": "mod-log" };
+const CHANNELS = { "901": "announcements", "902": "game-ops", "903": "live-stats", "904": "reports", "905": "mod-log", "911": "📢｜announcements", "912": "📊｜live-stats", "913": "🚩｜reports" };
+const ROLES = { "777": "Staff" };
 
 const xmas: PromoCode = { code: "XMAS", rewardAmount: 500, reward: "500 gems", createdBy: "111", createdAt: NOW, expiresAt: NOW + 48 * H, uses: 128, status: "active" };
 const codes: PromoCode[] = [
@@ -76,6 +78,16 @@ async function scenes(): Promise<Scene[]> {
     { name: "13-setup", messages: [{ command: { user: "theo", name: "setup" }, payload: setupView(cfg) }] },
     { name: "14-module", messages: [{ command: { user: "theo", name: "setup" }, payload: moduleView("LiveOps.server.luau", moduleSource) }] },
     { name: "15-help", messages: [{ command: { user: "theo", name: "help" }, payload: helpView() }] },
+    { name: "16-template", messages: [{ command: { user: "theo", name: "template" }, payload: templateView("bar", false) }] },
+    {
+      name: "17-template-done",
+      messages: [
+        {
+          command: { user: "theo", name: "template" },
+          payload: templateDoneView({ created: 11, renamed: 0, pending: 0, roleId: "777", roleCreated: true, channels: { announcements: "911", stats: "912", reports: "913" } }),
+        },
+      ],
+    },
   ];
 }
 
@@ -112,7 +124,7 @@ async function main() {
         images[f.name] = `img/${file}`;
       }
     }
-    const html = page(scene.messages, { locale: "en", now: NOW, timeZone: TZ, users: USERS, channels: CHANNELS, emojiDir: "emojis", images, files }, SITE_NAME);
+    const html = page(scene.messages, { locale: "en", now: NOW, timeZone: TZ, users: USERS, channels: CHANNELS, emojiDir: "emojis", images, files, roles: ROLES }, SITE_NAME);
     const htmlPath = join(out, `${scene.name}.html`);
     writeFileSync(htmlPath, html);
     if (browser) {

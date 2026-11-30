@@ -87,5 +87,6 @@ export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
     options: [str("player", "Roblox username or user ID", { required: true, max: 40, autocomplete: true })],
   },
   { ...base("setup", "Connect your game and pick channels", MANAGE) },
+  { ...base("template", "Build the server for you: channels, roles and permissions", MANAGE) },
   { ...base("help", "How the bot works", null) },
 ];

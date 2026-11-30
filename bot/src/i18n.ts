@@ -134,9 +134,25 @@ export const t = {
   errUniverseHint: "Copy the ID from the experience's page on the Creator Dashboard.",
   errBadUniverse: "The experience ID is a number, like 1234567890.",
 
+  // Server template
+  templateTitle: "Server template",
+  templateStylePh: "Channel name style",
+  templateCreate: "Create channels",
+  templateUpdate: "Update channels",
+  templateDoneTitle: "Server ready",
+  templateCreated: (n: number) => `${n} ${plural(n, "channel", "channels")} created`,
+  templateRenamed: (n: number) => `${n} renamed`,
+  templateRole: (role: string) => `${role} role added`,
+  templateUpToDate: "Everything was already in place",
+  templateWired: (ann: string, stats: string, reports: string) => `Codes and events post in ${ann} · stats in ${stats} · reports in ${reports}`,
+  templateRenameLater: (n: number) => `${n} ${plural(n, "channel", "channels")} couldn't be renamed yet: Discord allows two renames per channel every 10 minutes.`,
+  templateNeedsPerms: "I need the Manage Channels and Manage Roles permissions to build the server.",
+  templateGrant: "Grant permissions",
+
   // Help
   helpTitle: "Commands",
   helpLines: [
+    "`/template` Channels, roles and permissions, built for you",
     "`/code create` A promo code, live in game right away",
     "`/event create` An event that starts on schedule",
     "`/stats panel` Live player stats in a channel",

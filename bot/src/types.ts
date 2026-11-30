@@ -91,4 +91,17 @@ export type GuildConfig = {
   moduleSeenAt?: number;
   channels: { announcements?: string; stats?: string; reports?: string; modlog?: string };
   statsMessage?: MessageRef;
+  /** Salons et rôle créés par /template : on les retrouve pour les renommer ou recréer ceux qui manquent */
+  layout?: ServerLayout;
+};
+
+/** Style des noms de salons : « 📢｜announcements », « 📢・announcements », « ┃announcements », « announcements ». */
+export type TemplateStyle = "bar" | "dot" | "line" | "plain";
+
+export type ServerLayout = {
+  style: TemplateStyle;
+  roleId?: string;
+  /** clé du modèle → identifiant Discord */
+  categories: Record<string, string>;
+  channels: Record<string, string>;
 };

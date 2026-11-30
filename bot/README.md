@@ -12,7 +12,8 @@ Le bot pilote un jeu Roblox depuis Discord, sans toucher au code du jeu, une foi
 | `/stats panel` | Panneau de stats en direct (joueurs connectés, pic du jour, record, 24 h), mis à jour chaque minute. |
 | Signalement en jeu (`/report Pseudo motif`) | Un message dans le salon des signalements, avec un fil pour en discuter et les boutons *Ban*, *Dismiss*, *Roblox profile* et *Join server*. |
 | `/ban player duration reason`, `/unban` | Ban dans toute l'expérience (Open Cloud, User Restrictions), journal avec bouton *Unban*. |
-| `/setup`, `/help` | Installation en 4 étapes, mode d'emploi. |
+| `/template` | Le bot construit le serveur tout seul : 4 catégories, 11 salons, un rôle Staff et les permissions. Il se branche ensuite sur ses salons (annonces, stats, signalements). |
+| `/setup`, `/help` | Connexion du jeu, choix des salons, liste des commandes. |
 
 L'interface est en anglais : messages, commandes, cartes et textes en jeu.
 Une date tapée en français (« samedi 15h ») est quand même comprise.
@@ -23,8 +24,9 @@ Il faut Node 22 ou plus récent.
 
 1. **Application Discord.** Sur <https://discord.com/developers/applications>, créez une application, puis notez son *Application ID* et le *token* du bot.
    Aucun privilège n'est nécessaire (pas de *Message Content*). Avatar de l'application : `assets/brand/avatar.png` (1024 px).
-   Lien d'invitation : `https://discord.com/oauth2/authorize?client_id=<APP_ID>&scope=bot+applications.commands&permissions=309237746688`.
+   Lien d'invitation : `https://discord.com/oauth2/authorize?client_id=<APP_ID>&scope=bot+applications.commands&permissions=309506182160`.
    Ce lien donne les permissions *View Channels*, *Send Messages*, *Send Messages in Threads*, *Create Public Threads*, *Attach Files* et *Read Message History*.
+   Il donne aussi *Manage Channels* et *Manage Roles*, qui ne servent qu'à `/template`.
 2. **Configuration.** `cp .env.example .env` puis remplissez :
    - `DISCORD_TOKEN`, `DISCORD_APP_ID` ;
    - `BOT_SECRET` (32 caractères ou plus, par exemple `openssl rand -base64 48`) ;
@@ -87,6 +89,27 @@ Au démarrage, le journal doit afficher `Connecté : … · 77 emojis`.
    L'étape se valide au démarrage d'un serveur. *New key* change la clé si le fichier a circulé.
 3. **Salons.** Annonces, stats en direct, signalements (texte ou forum), puis le fuseau horaire des événements.
 
+### Le modèle de serveur (`/template`)
+
+`/template` montre le serveur tel qu'il sera créé, avec le style des noms au choix :
+`📢｜announcements`, `📢・announcements`, `┃announcements` ou `announcements`.
+Les salons textuels de Discord refusent le `|` du clavier : le bot utilise ses équivalents larges.
+Les noms de salons n'acceptent que les emojis standards, pas les emojis du bot.
+
+- **INFORMATION** (lecture seule) : `rules`, `announcements` (codes et événements), `live-stats` (panneau de stats).
+- **COMMUNITY** : `general`, `media`, `suggestions`, `bug-reports`.
+- **STAFF** (visible par le rôle Staff seulement) : `staff-chat`, `game-ops` (pour lancer les commandes), `reports` (signalements du jeu).
+- **VOICE** : `Lounge`.
+
+Ce que fait le bot :
+
+- Il crée le rôle **Staff** et le donne à la personne qui lance la commande.
+- Il ne touche qu'aux salons qu'il a créés. Relancer `/template` recrée ceux qui manquent et renomme les siens dans le nouveau style.
+- Discord limite les renommages à deux par salon toutes les 10 minutes. Au-delà, le bot le signale et il suffit de relancer plus tard.
+- S'il lui manque *Manage Channels* ou *Manage Roles*, il affiche un bouton qui les lui donne sur ce serveur.
+
+Le rôle Staff ouvre les salons privés, pas les commandes : celles-ci restent réservées à *Manage Server* et *Ban Members*, sauf réglage dans *Server Settings › Integrations*.
+
 ### Le module en jeu (`roblox/LiveOps.server.luau`)
 
 - **Codes.** Le joueur tape `/code XMAS` dans le chat. Un menu *Codes* existant peut appeler `ReplicatedStorage.LiveOps.Redeem:InvokeServer("XMAS")`.
@@ -115,7 +138,7 @@ Les noms partagés avec le bot (data stores `LiveOps_*`, sujets `liveops.*`) ne 
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # parcours complet simulé : Discord et Roblox factices, 19 étapes
+npm test            # parcours complet simulé : Discord et Roblox factices, 23 étapes
 npm run preview     # aperçu de chaque message dans une maquette de Discord → previews/out/*.png
 npm run emojis:build  # régénère les emojis à partir de assets/icons (SVG Streamline)
 ```
