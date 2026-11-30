@@ -1,10 +1,9 @@
-import { Archivo, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 
-/** Archivo variable (graisse + largeur) : titres légèrement élargis, texte en chasse normale. */
-export const sans = Archivo({
+/** Inter, la police de la référence ; Geist Mono pour les commandes et les chiffres. */
+export const sans = Inter({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-inter",
   display: "swap",
 });
 

@@ -8,7 +8,7 @@ export default function RootShell({ t, children }: { t: Dict; children: React.Re
       <body>
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-[3px] focus:bg-invert focus:px-4 focus:py-2 focus:text-[13px] focus:text-bg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[#05060c]"
         >
           {t.nav.skip}
         </a>

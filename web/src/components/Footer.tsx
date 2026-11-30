@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Dict } from "@/content/types";
-import { localePath } from "@/lib/site";
+import { SITE_NAME, localePath } from "@/lib/site";
 import { LogoMark } from "./icons";
 
 export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms" | "/privacy" }) {
   const home = localePath(t.lang);
-  const anchor = (id: string) => (home === "/" ? `/#${id}` : `${home}#${id}`);
+  const anchor = (id: string) => (path ? (home === "/" ? `/#${id}` : `${home}#${id}`) : `#${id}`);
   const cols = [
     {
       head: t.footer.product,
@@ -33,17 +33,19 @@ export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms"
   ];
 
   return (
-    <footer className="border-t border-line bg-bg">
-      <div className="shell grid grid-cols-2 gap-x-4 gap-y-12 py-14 md:grid-cols-6 md:gap-0">
-        <div className="col-span-2 inset md:col-span-1">
-          <Link href={home} aria-label={t.nav.home} className="inline-flex rounded text-fg">
-            <LogoMark className="size-5" />
+    <footer className="bg-bg-2">
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1">
+          <Link href={home} aria-label={t.nav.home} className="inline-flex items-center gap-2.5 rounded-md text-white">
+            <LogoMark className="size-[26px]" cut="var(--color-bg-2)" />
+            <span className="text-[15px] font-extrabold tracking-[0.05em] uppercase">{SITE_NAME}</span>
           </Link>
+          <p className="mt-4 max-w-[250px] text-[14px] leading-[1.6] text-fg-3">{t.footer.tagline}</p>
         </div>
         {cols.map((c) => (
-          <nav key={c.head} aria-label={c.head} className="inset">
-            <h2 className="t-small font-[510] text-fg">{c.head}</h2>
-            <ul className="mt-[22px] flex flex-col gap-0.5">
+          <nav key={c.head} aria-label={c.head}>
+            <h2 className="text-[15px] leading-5 font-bold text-white">{c.head}</h2>
+            <ul className="mt-4 flex flex-col gap-2.5">
               {c.links.map((l) => (
                 <li key={l.href + l.label}>
                   <Link
@@ -51,7 +53,7 @@ export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms"
                     lang={"lang" in l ? l.lang : undefined}
                     hrefLang={"lang" in l ? l.lang : undefined}
                     aria-current={"lang" in l && l.lang === t.lang ? "true" : undefined}
-                    className="t-small flex h-7 items-center text-fg-3 hover:text-fg aria-[current=true]:text-fg-2"
+                    className="rounded text-[14px] leading-5 text-fg-3 transition-colors hover:text-white aria-[current=true]:text-fg-2"
                   >
                     {l.label}
                   </Link>
@@ -60,10 +62,11 @@ export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms"
             </ul>
           </nav>
         ))}
-        <div className="t-small inset col-span-2 flex flex-col gap-1 text-fg-4 md:col-span-5 md:col-start-2 md:mt-10 md:flex-row md:gap-5">
-          <p lang="en">{t.footer.notAffiliated}</p>
-          <p>{t.footer.rights}</p>
-        </div>
+      </div>
+      <div className="shell border-t border-line py-6 text-center text-[13px] leading-5 text-fg-3">
+        <p>
+          {t.footer.rights}. <span lang="en">{t.footer.notAffiliated}</span>
+        </p>
       </div>
     </footer>
   );

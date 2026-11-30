@@ -1,8 +1,11 @@
 export type Lang = "en" | "fr";
 
+export type FeatureId = "codes" | "events" | "stats" | "moderation";
+
 export type Feature = {
-  id: "codes" | "events" | "stats" | "moderation";
-  titleLines: [string, string];
+  id: FeatureId;
+  /** *mot* : affiché en bleu. */
+  title: string;
   body: string;
   /** Exemple de commande tiré du brief ; absent quand le brief n'en donne pas. */
   command?: string;
@@ -17,8 +20,7 @@ export type Plan = {
   items: string[];
   primaryLabel: string;
   primaryHref: "invite" | "contact";
-  primaryStyle: "light" | "dark";
-  secondaryLabel?: string;
+  featured?: boolean;
 };
 
 export type LegalSection = { heading: string; paragraphs: string[] };
@@ -35,111 +37,65 @@ export type Dict = {
     closeMenu: string;
     skip: string;
     otherLanguage: string;
-    otherLanguageShort: string;
     home: string;
+    closeAnnouncement: string;
   };
   cta: { primary: string; secondary: string; contact: string };
+  announce: string;
   hero: {
     /** {roblox} et {discord} sont remplacés par les logos. */
     titleLines: [string, string];
     sub: string;
     srDemo: string;
     demo: {
-      studio: string;
-      channelsLabel: string;
-      channels: [string, string, string, string];
-      appsLabel: string;
-      topic: string;
+      channel: string;
       demoTag: string;
       earlierAuthor: string;
       earlierTime: string;
       earlierText: string;
-      replyAuthor: string;
-      replyTime: string;
-      replyText: string;
       you: string;
       justNow: string;
       bot: string;
       botActive: (code: string) => string;
-      botReward: string;
       botAnnounced: string;
       composerPlaceholder: string;
       panelTitle: string;
-      sectionCodes: string;
+      noCode: string;
       creating: string;
       active: string;
-      expired: string;
       reward: string;
       expires: string;
-      oldCode: string;
-      oldReward: string;
-      oldEnded: string;
       usesLabel: string;
       usesSince: string;
       allServers: string;
     };
   };
-  statement: { lead: string; rest: string };
-  pillars: { title: string; body: string }[];
-  featuresLabel: string;
+  strip: { titleLines: [string, string]; tiles: { id: FeatureId; label: string }[] };
   features: Feature[];
   mocks: {
     example: string;
-    codes: {
-      announceChannel: string;
-      announceText: string;
-      announceHint: string;
-      composer: string;
-      columns: [string, string, string];
-      uses: string;
-      endsIn: string;
-      ended: string;
-      startsIn: string;
-    };
-    events: {
-      title: string;
-      days: string[];
-      eventName: string;
-      eventWhen: string;
-      pastEvent: string;
-      nextEvent: string;
-      serversTitle: string;
-      server: string;
-      on: string;
-    };
-    stats: {
-      channel: string;
-      edited: string;
-      online: string;
-      peak: string;
-      record: string;
-      update: string;
-      updateValue: string;
-      chartTitle: string;
-      hours: string[];
-    };
+    justNow: string;
+    bot: string;
+    codes: { channel: string; text: string; hint: string; uses: string; ends: string };
+    events: { title: string; server: string; on: string };
+    stats: { channel: string; edited: string; tiles: [string, string][] };
     moderation: {
-      reportsTitle: string;
-      open: string;
-      review: string;
-      closed: string;
-      reasons: string[];
-      server: string;
-      threadTitle: string;
+      thread: string;
+      botTime: string;
       newReport: string;
-      reportedPlayer: string;
-      reason: string;
-      reporter: string;
-      serverLabel: string;
+      fields: [string, string][];
+      mod: string;
+      modTime: string;
       modReply: string;
       banned: string;
     };
   };
-  how: { title: string; steps: { label: string; title: string; body: string }[] };
-  pricing: { title: string; plans: Plan[]; footnote: string };
+  how: { title: string; intro: string; steps: { label: string; title: string; body: string }[] };
+  pricing: { title: string; intro: string; plans: Plan[]; footnote: string };
   faq: { title: string; items: { q: string; a: string }[] };
-  closing: { titleLines: [string, string] };
+  closing: { title: string; body: string };
   footer: {
+    tagline: string;
     product: string;
     legal: string;
     language: string;

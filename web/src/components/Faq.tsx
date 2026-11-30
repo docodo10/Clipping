@@ -1,29 +1,28 @@
+import type { CSSProperties } from "react";
 import type { Dict } from "@/content/types";
-import { Plus } from "./icons";
+import { Highlight, Icon } from "./icons";
 
 export default function Faq({ t }: { t: Dict }) {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="border-t border-line">
-      <div className="shell grid gap-8 pt-12 pb-16 md:grid-cols-2 md:gap-0 md:pt-[160px] md:pb-[136px]">
-        <h2 id="faq-title" className="t-title inset">
-          {t.faq.title}
-        </h2>
-        <div className="inset">
-          <ul className="border-t border-hair-soft">
-            {t.faq.items.map((item) => (
-              <li key={item.q} className="border-b border-hair-soft">
-                <details className="group">
-                  <summary className="flex cursor-pointer items-start justify-between gap-6 py-4 text-[17px] leading-[27.2px] text-fg-2 hover:text-fg">
-                    {item.q}
-                    <Plus className="mt-2 size-3 shrink-0 text-fg-3 group-open:rotate-45" />
-                  </summary>
-                  <p className="t-regular max-w-[566px] pb-5 text-fg-3">{item.a}</p>
-                </details>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+    <section id="faq" aria-labelledby="faq-title" className="shell scroll-mt-24 py-16 md:py-24">
+      <h2 id="faq-title" data-reveal="" className="h-center text-center">
+        <Highlight text={t.faq.title} />
+      </h2>
+      <ul className="mx-auto mt-10 flex max-w-[760px] flex-col gap-3">
+        {t.faq.items.map((item, i) => (
+          <li key={item.q} data-reveal="" style={{ "--d": `${Math.min(i, 4) * 60}ms` } as CSSProperties}>
+            <details className="faq card transition-colors open:border-line-2">
+              <summary className="flex cursor-pointer items-center justify-between gap-5 rounded-2xl px-5 py-4 text-[16px] leading-6 font-medium text-white">
+                {item.q}
+                <span className="faq-icon">
+                  <Icon name="plus" className="size-4" />
+                </span>
+              </summary>
+              <p className="px-5 pb-5 text-[15px] leading-[1.65] text-fg-2">{item.a}</p>
+            </details>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

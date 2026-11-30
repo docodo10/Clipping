@@ -29,42 +29,44 @@ Chaque langue a sa mise en page racine (`src/app/(en)` et `src/app/(fr)`) pour q
 
 ## Design
 
-La mise en page reprend la grille et les mesures de linear.app (conteneur 1344 px + 46 px, marges 32 px, tailles
-et interlignages des titres), relevées en novembre 2026. Aucun fichier, texte, logo ni illustration de Linear n'est
-repris. Après l'audit, l'identité a été rendue au produit (direction B) :
+Le design suit une référence fournie par capture (site d'un autre bot Discord) : fond bleu nuit avec lueurs
+latérales et faisceaux diagonaux, bandeau d'annonce en dégradé, mots-clés en bleu dans les titres, sections
+alternées avec une carte entourée de tuiles flottantes, rangée de cartes, bandeau bleu plein avant le pied de page.
+Seuls la structure et le style sont repris : ni sa marque, ni ses logos, ni ses images, ni son témoignage,
+ni son chiffre d'audience.
 
-- **Typographie** : Archivo (titres légèrement élargis, texte en chasse normale) et Geist Mono pour les commandes.
-- **Formes** : coins carrés de brique (4 px pour les boutons, 6 px pour les fenêtres), plus de pilules.
-- **Couleur** : vert « plaque de base » `#4fbf73` en aplat, avec une grille discrète de 24 px derrière la démo
-  du héros ; même vert pour le bouton principal. Pas de dégradé ni de halo.
-- **Titre du héros** : les logos Roblox et Discord remplacent les deux noms (tracés officiels du paquet
-  `simple-icons`, CC0). Ils désignent les plateformes, ils ne sont pas l'identité du site. Le nom reste lisible par
-  les lecteurs d'écran. Vérifier les règles d'usage avant la mise en ligne :
+- **Couleurs** : fond `#05060c`, bleu `#0668e6` (boutons et bandeau), bouton secondaire violet sombre,
+  cartes `#17171d`. Tout est vérifié pour le contraste AA.
+- **Typographie** : Inter (celle de la référence) et Geist Mono pour les commandes et les chiffres.
+- **Héros** : le titre porte les logos Roblox et Discord (tracés du paquet `simple-icons`, CC0) ; à droite, l'orbe
+  du bot et deux cartes flottantes jouent la démo : la commande se tape dans le salon, le code passe à « Active »
+  dans le panneau du jeu et le compteur monte. Vérifier les règles d'usage des deux marques avant la mise en ligne :
   https://discord.com/branding et https://en.help.roblox.com/hc/en-us/articles/115001708126
-- **Rythme** : sections de fonctions alternées (empilée, deux colonnes, deux colonnes inversées, empilée), fenêtres
-  à plat sans ombre commune, plus de libellés en capitales, étapes numérotées dans des briques.
-- **Accessibilité** : `#62666d` de Linear remplacé par `#7c8189` (contraste AA) ; focus en contour blanc de 2 px.
-- **Animation** : seule la démo du héros bouge ; `prefers-reduced-motion` affiche son état final.
+- **Carte sous le héros** : la référence y met un chiffre d'audience et des logos de serveurs. Ici, elle présente
+  les quatre fonctions, sans aucun chiffre inventé. La vraie preuve sociale reste masquée (voir plus bas).
+- **Animations** : entrée du héros, apparition des sections au défilement, tuiles flottantes, lueur des cartes sous
+  le pointeur, survol des boutons, ouverture douce de la FAQ. Avec `prefers-reduced-motion`, tout est coupé et la
+  démo affiche son état final. Sans JavaScript, tout le contenu reste visible.
 - **Images de partage** : générées avec les mêmes polices (`src/assets/*.ttf`, licence OFL).
 
 ## Structure
 
 ```
 src/app/(en)/…, src/app/(fr)/fr/…   pages, métadonnées et image Open Graph par langue
-src/app/globals.css                 jetons de design et classes de base
-src/components/                     sections de la page (Hero, Statement, FeatureSection, Pricing…)
-src/components/HeroDemo.tsx         la seule animation (commande tapée → code actif → compteur)
-src/components/mocks/               maquettes des 4 fonctions (données d'exemple, marquées « Example »)
-src/components/IsoFigures.tsx       figures isométriques calculées en SVG
+src/app/globals.css                 couleurs, boutons, cartes, fond et animations
+src/components/                     sections de la page (Hero, Strip, FeatureSection, HowItWorks, Pricing…)
+src/components/HeroDemo.tsx         la démo animée (commande tapée → code actif → compteur)
+src/components/FeatureMocks.tsx     cartes d'exemple des 4 fonctions (données marquées « Example »)
+src/components/Effects.tsx          apparition au défilement, lueur des cartes, lien de navigation actif
 src/components/brand-marks.tsx      logos Roblox et Discord du titre
-src/assets/                         polices des images de partage (Archivo, Geist Mono)
+src/assets/                         polices des images de partage (Inter, Geist Mono)
 src/content/en.ts, fr.ts            tous les textes
 src/content/social-proof.ts         preuve sociale : vide, donc section masquée
 ```
 
 ## Preuve sociale
 
-`src/content/social-proof.ts` est vide : la rangée de logos sous le héros n'est pas rendue. N'y ajouter que des
+`src/content/social-proof.ts` est vide : la carte de preuve sociale sous le héros n'est pas rendue. N'y ajouter que des
 studios réels, avec leur accord.
 
 ## À valider avant la mise en ligne

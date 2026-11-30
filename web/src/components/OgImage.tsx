@@ -9,22 +9,20 @@ export const ogSize = { width: 1200, height: 630 };
 
 const font = (file: string) => readFile(join(process.cwd(), "src/assets", file));
 
-const TITLE = 84;
-
 function Line({ text }: { text: string }) {
   const parts = text.split(/(\{roblox\}|\{discord\})/).filter(Boolean);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
       {parts.map((p, i) => {
         if (p === "{roblox}")
           return (
-            <svg key={i} width={66} height={66} viewBox="0 0 24 24" style={{ marginTop: 6 }}>
-              <path fill="#f7f8f8" fillRule="evenodd" d={ROBLOX_PATH} />
+            <svg key={i} width={64} height={64} viewBox="0 0 24 24" style={{ marginTop: 6 }}>
+              <path fill="#ffffff" fillRule="evenodd" d={ROBLOX_PATH} />
             </svg>
           );
         if (p === "{discord}")
           return (
-            <svg key={i} width={80} height={61} viewBox={DISCORD_VIEWBOX} style={{ marginTop: 8 }}>
+            <svg key={i} width={78} height={59} viewBox={DISCORD_VIEWBOX} style={{ marginTop: 8 }}>
               <path fill={DISCORD_BLURPLE} d={DISCORD_PATH} />
             </svg>
           );
@@ -35,7 +33,7 @@ function Line({ text }: { text: string }) {
 }
 
 export async function renderOg(t: Dict) {
-  const [title, text, mono] = await Promise.all([font("archivo-600-semiexpanded.ttf"), font("archivo-600.ttf"), font("geist-mono-400.ttf")]);
+  const [inter, mono] = await Promise.all([font("inter-700.ttf"), font("geist-mono-400.ttf")]);
   return new ImageResponse(
     (
       <div
@@ -45,33 +43,38 @@ export async function renderOg(t: Dict) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#08090a",
-          color: "#f7f8f8",
-          padding: "76px 84px 80px",
-          fontFamily: "Archivo",
+          backgroundColor: "#05060c",
+          backgroundImage: "radial-gradient(circle at 0% 0%, rgba(40, 66, 170, 0.75) 0%, rgba(5, 6, 12, 0) 55%), radial-gradient(circle at 100% 100%, rgba(84, 30, 141, 0.45) 0%, rgba(5, 6, 12, 0) 50%)",
+          color: "#ffffff",
+          padding: "72px 84px 78px",
+          fontFamily: "Inter",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32 }}>
-          <svg width="38" height="38" viewBox="0 0 18 18">
-            <rect x="0.75" y="0.75" width="16.5" height="16.5" rx="3.5" fill="#f7f8f8" />
-            <path d="M11.4 4.2 6.6 13.8" stroke="#08090a" strokeWidth="2.2" strokeLinecap="round" />
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, letterSpacing: 1.5 }}>
+          <svg width="40" height="40" viewBox="0 0 18 18">
+            <rect x="0.75" y="0.75" width="16.5" height="16.5" rx="3.5" fill="#ffffff" />
+            <path d="M11.4 4.2 6.6 13.8" stroke="#05060c" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
-          {SITE_NAME}
+          {SITE_NAME.toUpperCase()}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, fontFamily: "Archivo Title", fontSize: TITLE, lineHeight: 1.08, letterSpacing: -1.8 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 80, lineHeight: 1.08, letterSpacing: -2.4 }}>
           <Line text={t.hero.titleLines[0]} />
           <Line text={t.hero.titleLines[1]} />
         </div>
-        <div style={{ display: "flex" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <span style={{ display: "flex", alignItems: "center", height: 60, padding: "0 26px", borderRadius: 14, background: "#0668e6", fontSize: 26 }}>{t.cta.primary}</span>
           <span
             style={{
+              display: "flex",
+              alignItems: "center",
+              height: 60,
+              padding: "0 22px",
+              borderRadius: 14,
+              border: "1px solid rgba(255, 255, 255, 0.18)",
+              background: "#0c0c10",
               fontFamily: "Geist Mono",
-              fontSize: 28,
-              color: "#d0d6e0",
-              padding: "12px 20px",
-              border: "1px solid #37393e",
-              borderRadius: 4,
-              background: "#141516",
+              fontSize: 24,
+              color: "#e9ebf0",
             }}
           >
             /code create NOEL 500 gems 48h
@@ -82,8 +85,7 @@ export async function renderOg(t: Dict) {
     {
       ...ogSize,
       fonts: [
-        { name: "Archivo Title", data: title, weight: 600, style: "normal" },
-        { name: "Archivo", data: text, weight: 600, style: "normal" },
+        { name: "Inter", data: inter, weight: 700, style: "normal" },
         { name: "Geist Mono", data: mono, weight: 400, style: "normal" },
       ],
     },

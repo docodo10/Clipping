@@ -1,26 +1,27 @@
 import type { Dict, LegalSection } from "@/content/types";
+import Effects from "./Effects";
 import Footer from "./Footer";
 import Header from "./Header";
-import { StatusSquare } from "./icons";
 
 export default function LegalPage({ t, path, title, sections }: { t: Dict; path: "/terms" | "/privacy"; title: string; sections: LegalSection[] }) {
   return (
     <>
       <Header t={t} path={path} />
-      <main id="content" className="pt-16 md:pt-[72px]">
-        <article className="shell pt-20 pb-28 md:pt-[136px] md:pb-[160px]">
-          <div className="inset mx-auto max-w-[688px]">
-            <p role="note" className="t-small flex items-start gap-2.5 rounded border border-hair bg-bg-1 px-4 py-3 text-fg-2">
-              <StatusSquare className="mt-[5px] size-2.5 shrink-0" color="var(--color-yellow)" />
+      <main id="content" className="relative isolate -mt-16 overflow-x-clip pt-16 md:-mt-[72px] md:pt-[72px]">
+        <div aria-hidden="true" className="page-glow" />
+        <article className="shell pt-14 pb-24 md:pt-20 md:pb-32">
+          <div className="mx-auto max-w-[720px]">
+            <p role="note" className="flex items-start gap-3 rounded-xl border border-[rgb(245_197_24/0.4)] bg-[rgb(245_197_24/0.08)] px-4 py-3 text-[14px] leading-[1.55] text-[#ffe58a]">
+              <span aria-hidden="true" className="mt-[7px] size-2 shrink-0 rounded-full bg-yellow" />
               {t.legal.draft}
             </p>
-            <h1 className="t-title mt-12">{title}</h1>
-            <p className="t-small mt-4 text-fg-3">{t.legal.updated}</p>
+            <h1 className="h-center mt-10">{title}</h1>
+            <p className="mt-4 text-[14px] leading-5 text-fg-3">{t.legal.updated}</p>
             {sections.map((s) => (
-              <section key={s.heading} className="mt-12">
-                <h2 className="text-[20px] leading-[26.6px] font-[510] tracking-[-0.012em] text-fg">{s.heading}</h2>
+              <section key={s.heading} className="mt-10">
+                <h2 className="text-[20px] leading-7 font-bold tracking-[-0.01em] text-white">{s.heading}</h2>
                 {s.paragraphs.map((p) => (
-                  <p key={p} className="t-regular mt-3 text-fg-3">
+                  <p key={p} className="mt-3 text-[15.5px] leading-[1.7] text-fg-2">
                     {p}
                   </p>
                 ))}
@@ -30,6 +31,7 @@ export default function LegalPage({ t, path, title, sections }: { t: Dict; path:
         </article>
       </main>
       <Footer t={t} path={path} />
+      <Effects />
     </>
   );
 }

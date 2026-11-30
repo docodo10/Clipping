@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { Close, Menu } from "./icons";
+import { Icon } from "./icons";
 
 type Props = {
   links: { href: string; label: string }[];
@@ -42,31 +42,22 @@ export default function MobileMenu({ links, otherHref, otherLang, otherLabel, op
         data-open-label={openLabel}
         data-close-label={closeLabel}
         onClick={() => setOpen((v) => !v)}
-        className="flex size-8 items-center justify-center rounded-[3px] text-fg-2 hover:text-fg"
+        className="grid size-9 place-items-center rounded-lg border border-line bg-white/5 text-white"
       >
-        {open ? <Close className="size-[18px]" /> : <Menu className="size-[18px]" />}
+        <Icon name={open ? "close" : "menu"} className="size-[18px]" />
       </button>
-      <div
-        id={id}
-        hidden={!open}
-        className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto border-t border-hair bg-bg px-6 pt-6 pb-10"
-      >
+      <div id={id} hidden={!open} className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-[rgb(5_6_12/0.97)] px-5 pt-4 pb-10 backdrop-blur-xl">
         <ul className="flex flex-col">
           {links.map((l) => (
-            <li key={l.href} className="border-b border-hair-soft">
-              <a href={l.href} onClick={() => setOpen(false)} className="flex h-14 items-center text-[17px] text-fg-2 hover:text-fg">
+            <li key={l.href} className="border-b border-line">
+              <a href={l.href} onClick={() => setOpen(false)} className="flex h-14 items-center text-[17px] font-medium text-fg-2 hover:text-white">
                 {l.label}
               </a>
             </li>
           ))}
           <li>
-            <Link
-              href={otherHref}
-              hrefLang={otherLang}
-              lang={otherLang}
-              onClick={() => setOpen(false)}
-              className="flex h-14 items-center text-[17px] text-fg-3 hover:text-fg"
-            >
+            <Link href={otherHref} hrefLang={otherLang} lang={otherLang} onClick={() => setOpen(false)} className="flex h-14 items-center gap-2.5 text-[17px] font-medium text-fg-2 hover:text-white">
+              <Icon name="globe" className="size-[18px] text-violet-fg" />
               {otherLabel}
             </Link>
           </li>
