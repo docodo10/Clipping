@@ -1,5 +1,5 @@
 import type { Dict } from "@/content/types";
-import { localePath } from "@/lib/site";
+import { asset, localePath } from "@/lib/site";
 
 export function navLinks(t: Dict) {
   const home = localePath(t.lang, "");
@@ -17,7 +17,7 @@ export function Logo({ t, className }: { t: Dict; className: string }) {
   return (
     <a href={localePath(t.lang, "")} aria-label={t.nav.home} className="select-none">
       {/* eslint-disable-next-line @next/next/no-img-element -- logo en PNG 3x */}
-      <img src="/brand/lockup.png" alt="" width={408} height={113} className={className} />
+      <img src={asset("/brand/lockup.png")} alt="" width={408} height={113} className={className} />
     </a>
   );
 }

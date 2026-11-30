@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Dict } from "@/content/types";
+import { asset } from "@/lib/site";
 import Glyph, { type GlyphName } from "./Glyph";
 import { frame, frameStyle } from "./template/classes";
 
@@ -148,7 +149,7 @@ export default function HeroDemo({ t }: { t: Dict }) {
               <div className={frame.sideHead}>
                 <div className={frame.sideHeadLeft}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- icône décorative */}
-                  <img src="/brand/tile-96.png" alt="" width={20} height={20} className="size-5 shrink-0 rounded-full object-cover" />
+                  <img src={asset("/brand/tile-96.png")} alt="" width={20} height={20} className="size-5 shrink-0 rounded-full object-cover" />
                   <span className="truncate">{d.server}</span>
                   <Caret />
                 </div>
@@ -248,7 +249,7 @@ export default function HeroDemo({ t }: { t: Dict }) {
                         <div className={`bx-msg${sent ? "" : " is-hidden"}`}>
                           <div className="bx-avatar">
                             {/* eslint-disable-next-line @next/next/no-img-element -- avatar décoratif */}
-                            <img src="/brand/tile-96.png" alt="" width={40} height={40} />
+                            <img src={asset("/brand/tile-96.png")} alt="" width={40} height={40} />
                           </div>
                           <div className="min-w-0">
                             <div className="bx-used">

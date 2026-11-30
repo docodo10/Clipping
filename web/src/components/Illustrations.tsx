@@ -1,4 +1,5 @@
 import type { Dict } from "@/content/types";
+import { asset } from "@/lib/site";
 import Glyph, { type GlyphName } from "./Glyph";
 
 /** Illustrations des cartes : en CSS, elles ne tournent que lorsqu'elles sont à l'écran (bx-loop + data-observe="toggle"). */
@@ -209,7 +210,7 @@ export function StepIll({ step, t }: { step: number; t: Dict }) {
           <>
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element -- vignette décorative */}
-              <img src="/brand/tile-96.png" alt="" width={36} height={36} style={{ borderRadius: 10 }} />
+              <img src={asset("/brand/tile-96.png")} alt="" width={36} height={36} style={{ borderRadius: 10 }} />
               <div>
                 <b>{d.botName}</b>
                 <div className="bx-step-sub">{d.server}</div>

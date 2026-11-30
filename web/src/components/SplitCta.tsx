@@ -68,15 +68,17 @@ export default function SplitCta({ t, size, label }: { t: Dict; size: keyof type
             <small>{t.cta.inviteHint}</small>
           </span>
         </a>
-        <a role="menuitem" href={CONTACT_URL} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
-          <span className="bx-tile">
-            <Glyph name="chat" />
-          </span>
-          <span>
-            {t.cta.contact}
-            <small>{t.cta.contactHint}</small>
-          </span>
-        </a>
+        {CONTACT_URL && (
+          <a role="menuitem" href={CONTACT_URL} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+            <span className="bx-tile">
+              <Glyph name="chat" />
+            </span>
+            <span>
+              {t.cta.contact}
+              <small>{t.cta.contactHint}</small>
+            </span>
+          </a>
+        )}
       </div>
     </div>
   );

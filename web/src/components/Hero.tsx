@@ -1,4 +1,5 @@
 import type { Dict } from "@/content/types";
+import { asset } from "@/lib/site";
 import HeroDemo from "./HeroDemo";
 import NavBar from "./NavBar";
 import SplitCta from "./SplitCta";
@@ -9,7 +10,7 @@ export default function Hero({ t }: { t: Dict }) {
   return (
     <div className={ui.heroOuter}>
       {/* Fond d'origine du template : ciel et nuages (public/template/background.webp). */}
-      <div className={ui.heroCard} style={{ backgroundImage: "url(/template/background.webp)" }}>
+      <div className={ui.heroCard} style={{ backgroundImage: `url(${asset("/template/background.webp")})` }}>
         <NavBar t={t} variant="hero" path="" />
         <header className={ui.heroHeader}>
           <a className={`${ui.badge} bx-enter`} style={{ "--d": 1 } as React.CSSProperties} href="#features">

@@ -11,14 +11,18 @@ cd web
 npm install
 cp .env.example .env.local   # puis remplir les valeurs
 npm run dev                  # http://localhost:3000
-npm run build && npm start   # version de production
+npm run build                # site statique complet dans out/
+./deploy-pages.sh            # publie out/ sur GitHub Pages (dossier brickops/ de la branche gh-pages)
 ```
+
+En ligne : https://docodo10.github.io/Clipping/brickops/ (la racine de gh-pages garde l'autre site).
 
 | Variable | Rôle |
 | --- | --- |
-| `NEXT_PUBLIC_DISCORD_INVITE_URL` | Lien de tous les boutons « Add to Discord ». Sans valeur, ils pointent vers `#add-to-discord`. |
-| `NEXT_PUBLIC_SITE_URL` | Adresse publique, pour l'URL canonique, `hreflang`, Open Graph et le sitemap. |
-| `NEXT_PUBLIC_CONTACT_URL` | Lien « Contact us » (menu des boutons, offre Sur mesure, pied de page). |
+| `NEXT_PUBLIC_DISCORD_INVITE_URL` | Lien des boutons « Add to Discord ». Par défaut : l'invitation du bot (application 1577030864968089620). |
+| `NEXT_PUBLIC_SITE_URL` | Adresse publique, sous-dossier compris, pour l'URL canonique, `hreflang`, Open Graph et le sitemap. |
+| `NEXT_PUBLIC_BASE_PATH` | Sous-dossier où le site est servi (`/Clipping/brickops` sur GitHub Pages). Vide à la racine d'un domaine. |
+| `NEXT_PUBLIC_CONTACT_URL` | Lien « Contact us ». Sans valeur, les liens de contact sont masqués. |
 
 ## Pages
 
@@ -63,7 +67,7 @@ Une classe utilisée dans un composant doit exister dans `aside.css` ou `site.cs
   compteur d'utilisations, point non lu sur #announcements), apparitions au défilement, lettres une à une,
   onglets, prix, FAQ. Les boucles s'arrêtent hors écran. Avec `prefers-reduced-motion`, tout s'arrête et la démo
   affiche son état final. Sans JavaScript, tout le contenu reste visible.
-- **Images de partage** : générées avec Inter et Geist Mono (`src/assets/*.ttf`, licence OFL).
+- **Images de partage** : `public/og/en.png` et `fr.png`, générées une fois avec `next/og` (voir l'historique git pour les refaire).
 
 ## Structure
 

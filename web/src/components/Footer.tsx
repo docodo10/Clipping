@@ -12,7 +12,7 @@ export default function Footer({ t, path }: { t: Dict; path: PagePath }) {
     { title: t.footer.product, links: [features, commands, setup, pricing] },
     {
       title: t.footer.resources,
-      links: [faq, { href: INVITE_URL, label: t.cta.primary }, { href: CONTACT_URL, label: t.footer.support, external: true }],
+      links: [faq, { href: INVITE_URL, label: t.cta.primary }, ...(CONTACT_URL ? [{ href: CONTACT_URL, label: t.footer.support, external: true }] : [])],
     },
     {
       title: t.footer.legal,

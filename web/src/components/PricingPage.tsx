@@ -91,9 +91,11 @@ export default function PricingPage({ t }: { t: Dict }) {
                   <p className="text-muted-foreground text-sm xl:text-base mb-3">{p.custom.kicker}</p>
                   <h3 className={`${ui.h3} mb-1`}>{p.custom.title}</h3>
                   <p className={`${ui.lead} mb-6`}>{p.custom.body}</p>
-                  <a href={CONTACT_URL} data-slot="button" className={tpl.btnSolid}>
-                    {t.cta.contact}
-                  </a>
+                  {CONTACT_URL && (
+                    <a href={CONTACT_URL} data-slot="button" className={tpl.btnSolid}>
+                      {t.cta.contact}
+                    </a>
+                  )}
                 </div>
                 <ul className="space-y-3">
                   {p.custom.items.map((it) => (
