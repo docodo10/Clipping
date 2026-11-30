@@ -12,7 +12,7 @@ let ids: Partial<Record<EmojiName, string>> = {};
 let previewMode = false;
 
 export function loadEmojiIds(appId: string) {
-  const file = join(ROOT, "data/emojis.json");
+  const file = join(ROOT, "assets/emoji-ids.json");
   if (!existsSync(file)) return 0;
   const all = JSON.parse(readFileSync(file, "utf8")) as Record<string, Record<string, { id: string }>>;
   ids = Object.fromEntries(Object.entries(all[appId] ?? {}).map(([name, v]) => [name, v.id])) as typeof ids;

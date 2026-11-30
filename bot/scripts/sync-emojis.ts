@@ -3,7 +3,8 @@
  *   npm run emojis:sync            ajoute les nouveaux, remplace ceux dont l'image a changé
  *   npm run emojis:sync -- --prune supprime aussi ceux qui ne sont plus dans la liste
  * Lit DISCORD_TOKEN et DISCORD_APP_ID dans l'environnement (fichier .env).
- * Écrit data/emojis.json : { [idApplication]: { [nom]: { id, sha } } }, lu par le bot au démarrage.
+ * Écrit assets/emoji-ids.json : { [idApplication]: { [nom]: { id, sha } } }, lu par le bot au démarrage.
+ * Ce fichier est versionné (des identifiants publics, rien de secret) : le bot hébergé a ses emojis sans refaire l'envoi.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import { EMOJIS } from "../src/ui/emoji-manifest";
 import { loadEnv } from "../src/env";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const STORE = join(ROOT, "data/emojis.json");
+const STORE = join(ROOT, "assets/emoji-ids.json");
 const API = "https://discord.com/api/v10";
 
 type Remote = { id: string; name: string };

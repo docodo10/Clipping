@@ -35,7 +35,7 @@ client.once(Events.ClientReady, (c) => {
 client.on(Events.InteractionCreate, (i) => void handleInteraction(i));
 client.on(Events.Error, (err) => console.error("Discord :", err));
 
-startHttp(client, Number(env.HTTP_PORT) || 8080);
+startHttp(client, Number(env.HTTP_PORT) || Number(process.env.PORT) || 8080);
 
 const stop = () => {
   flushStore();

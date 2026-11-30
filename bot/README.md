@@ -51,6 +51,23 @@ Il faut Node 22 ou plus récent.
   Ce stockage suffit pour lancer et tester. Au-delà de quelques centaines de serveurs, passez à une vraie base de données (Postgres, par exemple) : tout l'accès passe par `src/store.ts`.
 - **Une seule instance à la fois.** Le planificateur et le stockage sont en mémoire.
 
+### En ligne 24 h/24 sur Railway
+
+Les emojis et les commandes slash sont déjà enregistrés chez Discord. Les identifiants d'emojis sont dans `assets/emoji-ids.json` : il n'y a rien à relancer.
+
+1. **Projet.** Sur [railway.com](https://railway.com) : *New Project › Deploy from GitHub repo*, puis ce dépôt.
+   Dans le service, réglez *Settings › Root Directory* sur `bot`. Railway détecte `npm start`.
+2. **Volume.** *Add Volume*, monté sur `/data`. Sans volume, les réglages des serveurs disparaissent à chaque déploiement.
+3. **Adresse publique.** *Settings › Networking › Generate Domain*. Le bot écoute sur le port que fournit Railway (`PORT`).
+4. **Variables** (*Variables*) :
+   - `DISCORD_TOKEN` : le token du bot (portail développeur › *Bot* › *Reset Token*) ;
+   - `DISCORD_APP_ID` : `1577030864968089620` ;
+   - `BOT_SECRET` : 32 caractères ou plus, à ne plus jamais changer ;
+   - `DATA_DIR` : `/data` ;
+   - `PUBLIC_URL` : l'adresse donnée à l'étape 3, en `https://…`.
+
+Au démarrage, le journal doit afficher `Connecté : … · 77 emojis`.
+
 ## Ce que fait un studio
 
 1. **`/setup` › Connect.**
