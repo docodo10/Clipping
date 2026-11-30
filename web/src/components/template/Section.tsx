@@ -23,12 +23,12 @@ export function Label({ href, children }: Children & { href: string }) {
   );
 }
 
-/** Titre avec un mot aux couleurs du logo. */
+/** Titre avec un mot mis en avant : gris clair comme « SOTA » et « Memory » dans le template, ou lettres animées. */
 export function AccentText({ a, letters = false }: { a: Accent; letters?: boolean }) {
   return (
     <>
       {a[0]}
-      {letters ? <Letters text={a[1]} gradient /> : <span className="bx-grad-text">{a[1]}</span>}
+      {letters ? <Letters text={a[1]} /> : <span style={{ color: "rgb(208, 214, 216)" }}>{a[1]}</span>}
       {a[2]}
     </>
   );

@@ -64,3 +64,40 @@ export const ui = {
   footerCol: "min-w-0 space-y-3 text-sm font-medium xl:max-w-60 xl:min-w-40 xl:shrink-0 xl:grow xl:last:grow-0",
   footerLink: "decoration-muted-foreground hover:text-muted-foreground decoration-dotted underline-offset-2 hover:underline",
 } as const;
+
+/** Fenêtre de navigateur du hero du template (cadre en verre, barre latérale, panneau). Extraites automatiquement. */
+export const frame = {
+  stage: "@container/hero-illustration pointer-events-none relative h-[832px] overflow-hidden select-none max-[1441px]:h-[720px] max-[1281px]:h-[700px] max-[1241px]:h-[620px] max-[641px]:h-[460px]",
+  shadow: "absolute bottom-0 left-1/2 z-[9] aspect-[7584/3520] w-[1820px] -translate-x-[calc(50%+5px)] max-[1441px]:hidden max-[1281px]:block max-[1025px]:hidden",
+  frameWrap: "absolute inset-x-0 top-0 h-[722px] max-[641px]:top-2.5 max-[641px]:h-[362px]",
+  frame: "text-foreground border-glass bg-web-content-background/80 @container/browser-frame mx-auto flex w-full overflow-hidden shadow-xl rounded-[8px] absolute top-px h-[720px] max-w-none aspect-auto [--browser-frame-buffer:60px] [--browser-frame-horizontal-inset:120px] [--browser-frame-max-width:1320px] [--browser-frame-min-width:1200px] [--browser-frame-transform:none] [--browser-frame-transform-origin-x:left] [--browser-frame-transform-origin-y:top] max-[1441px]:[--browser-frame-left:calc(66.666667px_-_5.555556%)] max-[1441px]:[--browser-frame-width:calc(111.111111%_-_133.333333px)] max-[1441px]:[--browser-frame-transform:scale(0.9)] max-[1441px]:[--browser-frame-transform-origin-x:center] max-[1281px]:[--browser-frame-buffer:32px] max-[1241px]:[--browser-frame-left:calc(75px_-_12.5%)] max-[1241px]:[--browser-frame-width:calc(125%_-_150px)] max-[1241px]:[--browser-frame-transform:scale(0.8)] max-[1060px]:[--browser-frame-left:calc(85.714286px_-_21.428571%)] max-[1060px]:[--browser-frame-width:calc(142.857143%_-_171.428571px)] max-[1060px]:[--browser-frame-transform:scale(0.7)] max-[968px]:[--browser-frame-left:60px] max-[968px]:[--browser-frame-width:1211.428571px] max-[968px]:[--browser-frame-transform-origin-x:left] max-[1025px]:[--browser-frame-buffer:28px] max-[641px]:[--browser-frame-buffer:36px] max-[641px]:[--browser-frame-left:max(var(--browser-frame-buffer),calc((100%_-_clamp(var(--browser-frame-min-width),calc(100%_-_var(--browser-frame-horizontal-inset)),var(--browser-frame-max-width)))/2))] max-[641px]:[--browser-frame-width:clamp(var(--browser-frame-min-width),calc(100%_-_var(--browser-frame-horizontal-inset)),var(--browser-frame-max-width))] max-[641px]:[--browser-frame-transform:scale(0.5)] z-10",
+  sidebar: "@max-browser-lg/browser-frame:w-52 @max-browser-md/browser-frame:w-40 @max-browser-sm/browser-frame:w-40 flex h-full w-64 shrink-0 flex-col pb-px max-sm:w-64",
+  sideHead: "@max-browser-sm/browser-frame:px-2 flex h-[42px] shrink-0 items-center justify-between pr-1.5 pl-4",
+  sideHeadLeft: "flex min-w-0 items-center gap-2 text-sm",
+  sideHeadBtn: "text-muted-foreground hover:bg-secondary @max-browser-sm/browser-frame:hidden flex size-7 shrink-0 items-center justify-center rounded-lg",
+  tileGrid: "grid shrink-0 grid-cols-3 gap-1.5 px-2.5 py-1",
+  tile: "ring-border-surface flex h-10 items-center justify-center rounded-lg bg-black/8 shadow-[inset_0_3px_5px_rgba(0,0,0,0.05)] ring-[0.5px]",
+  section: "@max-browser-sm/browser-frame:p-1.5 flex shrink-0 flex-col gap-1 p-2 pt-1",
+  sectionRule: "@max-browser-sm/browser-frame:p-1.5 flex shrink-0 flex-col gap-1 p-2 pt-1 border-black/10 dark:border-white/10",
+  sectionLast: "@max-browser-sm/browser-frame:p-1.5 flex flex-col gap-1 p-2 pt-1 min-h-0 flex-1 shrink! overflow-hidden border-black/10 dark:border-white/10",
+  sectionHead: "text-muted-foreground text-compact @max-browser-sm/browser-frame:h-5 @max-browser-sm/browser-frame:px-1 flex h-7 items-center px-2 font-medium",
+  item: "@max-browser-sm/browser-frame:gap-1.5 @max-browser-sm/browser-frame:pl-1.5 flex h-8 min-h-8 min-w-0 items-center gap-2 overflow-hidden rounded-md py-1 pr-1 pl-2 text-muted-foreground",
+  itemStrong: "text-foreground @max-browser-sm/browser-frame:gap-1.5 @max-browser-sm/browser-frame:pl-1.5 flex h-8 min-h-8 min-w-0 items-center gap-2 overflow-hidden rounded-md py-1 pr-1 pl-2",
+  itemActive: "@max-browser-sm/browser-frame:gap-1.5 @max-browser-sm/browser-frame:pl-1.5 flex min-w-0 items-center gap-2 overflow-hidden py-1 pr-1 pl-2 text-foreground ring-border-surface-strong bg-surface-secondary h-8 min-h-8 rounded-lg shadow-md ring-[0.5px] shadow-black/5",
+  itemIcon: "flex size-4 min-h-4 min-w-4 shrink-0 items-center justify-center [&_img]:size-full [&_img]:shrink-0 [&_svg]:aspect-square [&_svg]:size-full [&_svg]:shrink-0",
+  itemIconSvg: "text-muted-foreground size-full shrink-0",
+  itemLabel: "font-semimedium min-w-0 flex-1 truncate text-sm",
+  spinner: "block size-3 rounded-full border border-current border-t-transparent motion-safe:animate-spin",
+  dot: "block size-2 rounded-full bg-sky-500",
+  pane: "ring-border-surface-strong bg-web-content-background relative flex h-full min-w-0 flex-1 flex-col overflow-hidden shadow-[0_0_4px_0_rgba(0,0,0,0.05)] ring-[0.5px] rounded-[8px]",
+  toolbar: "text-foreground flex h-[42px] items-center px-1.5",
+  toolBtn: "text-foreground/50 flex size-8 items-center justify-center rounded-md",
+  address: "text-muted-foreground ml-1.5 flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md",
+  addressRule: "bg-surface-tertiary-foreground w-hairline h-4",
+  windowBtns: "-mr-1.5 ml-1 flex h-8 shrink-0 text-black",
+  windowBtn: "flex h-8 w-[46px] items-center justify-center",
+  paneBody: "flex h-full flex-col overflow-hidden text-neutral-950",
+} as const;
+
+/** Style en ligne du cadre dans le template (position et échelle selon la largeur). */
+export const frameStyle = {left: "var(--browser-frame-left, max(var(--browser-frame-buffer), calc((100% - clamp(var(--browser-frame-min-width), calc(100% - var(--browser-frame-horizontal-inset)), var(--browser-frame-max-width))) / 2)))", transform: "var(--browser-frame-transform)", transformOrigin: "var(--browser-frame-transform-origin-x) var(--browser-frame-transform-origin-y)", width: "var(--browser-frame-width, clamp(var(--browser-frame-min-width), calc(100% - var(--browser-frame-horizontal-inset)), var(--browser-frame-max-width)))"} as React.CSSProperties;

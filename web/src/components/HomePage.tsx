@@ -65,7 +65,7 @@ function Jobs({ t }: { t: Dict }) {
             <h2 className={ui.h2} data-reveal="" style={d(1)}>
               {j.titleLines[0]}
               <br />
-              <span className="bx-grad-text">{j.titleLines[1]}</span>
+              {j.titleLines[1]}
             </h2>
           </div>
         </div>

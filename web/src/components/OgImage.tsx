@@ -31,7 +31,7 @@ export async function renderOg(t: Dict) {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- satori n'accepte que <img> */}
-        <img src={`data:image/png;base64,${logo.toString("base64")}`} alt={SITE_NAME} width={267} height={70} />
+        <img src={`data:image/png;base64,${logo.toString("base64")}`} alt={SITE_NAME} width={270} height={75} />
         <div style={{ display: "flex", flexDirection: "column", fontSize: 76, lineHeight: 1.08, letterSpacing: -2.2 }}>
           <span>{t.hero.titleLines[0]}</span>
           <span style={{ color: "#3d6cff" }}>{t.hero.titleLines[1]}</span>

@@ -104,7 +104,7 @@ export default function CommandTabs({ t }: { t: Dict }) {
                 <span className="bx-kbd min-w-0 truncate">{r.example}</span>
               </div>
               <div className="text-primary flex h-full w-16 items-center justify-end text-sm font-medium tabular-nums md:w-22 md:text-base xl:w-26">
-                <span className="bx-grad-text">{r.result}</span>
+                {r.result}
               </div>
             </div>
           ))}

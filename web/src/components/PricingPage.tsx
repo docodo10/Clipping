@@ -36,7 +36,7 @@ export default function PricingPage({ t }: { t: Dict }) {
                 </span>
                 <br />
                 <span className="bx-enter inline-block" style={{ "--d": 1 } as React.CSSProperties}>
-                  <span className="bx-grad-text">{p.titleLines[1]}</span>
+                  {p.titleLines[1]}
                 </span>
               </h1>
               <p className={`${ui.lead} bx-enter`} style={{ "--d": 2 } as React.CSSProperties}>
@@ -56,7 +56,7 @@ export default function PricingPage({ t }: { t: Dict }) {
                 {p.plans.map((plan, i) => (
                   <section
                     key={plan.name}
-                    className={`flex h-full min-h-125 w-80 shrink-0 snap-start flex-col px-8 pt-px text-left lg:w-auto xl:px-10${plan.featured ? " bx-featured" : ""}`}
+                    className={`flex h-full min-h-125 w-80 shrink-0 snap-start flex-col px-8 pt-px text-left lg:w-auto xl:px-10`}
                     data-reveal=""
                     style={{ "--d": i } as React.CSSProperties}
                   >
@@ -76,7 +76,7 @@ export default function PricingPage({ t }: { t: Dict }) {
                       ))}
                     </ul>
                     <div className="-mx-1">
-                      <SplitCta t={t} size="plan" brand={Boolean(plan.featured)} />
+                      <SplitCta t={t} size="plan" />
                     </div>
                   </section>
                 ))}

@@ -199,7 +199,7 @@ export function StepIll({ step, t }: { step: number; t: Dict }) {
   return (
     <div className="bx-step" data-observe="" aria-hidden="true">
       <div className="flex items-start justify-between">
-        <span className="bx-step-num bx-grad-text">{step + 1}</span>
+        <span className="bx-step-num">{step + 1}</span>
         <span className="bx-step-icon">
           <Glyph name={icons[step]} />
         </span>

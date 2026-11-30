@@ -5,25 +5,6 @@ import SplitCta from "./SplitCta";
 import { ui } from "./template/classes";
 import { Chevron } from "./template/icons";
 
-type CloudSpec = { x: string; y: string; w: string; t: string; delay: string; o?: number };
-
-/** Nuages en dégradés radiaux (pas d'image) : ils dérivent lentement, en transform seulement. */
-export function Clouds({ specs }: { specs: CloudSpec[] }) {
-  return (
-    <div className="bx-clouds" aria-hidden="true">
-      {specs.map((c, i) => (
-        <div
-          key={i}
-          className="bx-cloud"
-          style={{ "--x": c.x, "--y": c.y, "--w": c.w, "--t": c.t, "--delay": c.delay, "--o": c.o ?? 0.9 } as React.CSSProperties}
-        >
-          <i />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function Hero({ t }: { t: Dict }) {
   return (
     <div className={ui.heroOuter}>
@@ -41,7 +22,7 @@ export default function Hero({ t }: { t: Dict }) {
             </span>
             <br />
             <span className="bx-enter inline-block" style={{ "--d": 3 } as React.CSSProperties}>
-              <span className="bx-grad-text">{t.hero.titleLines[1]}</span>
+              {t.hero.titleLines[1]}
             </span>
           </h1>
           <div className="bx-enter" style={{ "--d": 4 } as React.CSSProperties}>

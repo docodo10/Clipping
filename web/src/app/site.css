@@ -11,40 +11,15 @@ html:root {
   --bx-cyan: #00c8ff;
   --bx-blue: #3d6cff;
   --bx-violet: #5a33fb;
-  --bx-ink: #0b0d1f;
+  --bx-ink: #090b0c;
   --bx-ink-2: #151938;
   --bx-green: #1fb877;
   --bx-red: #e5484d;
   --bx-grad: linear-gradient(110deg, var(--bx-cyan) 0%, var(--bx-blue) 50%, var(--bx-violet) 100%);
   --bx-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: var(--font-inter), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-
-  --background: #fff;
-  --card: #fff;
-  --foreground: var(--bx-ink);
-  --primary: var(--bx-ink);
-  --primary-foreground: #fff;
-  --secondary: #eef1fa;
-  --secondary-foreground: var(--bx-ink);
-  --muted: #f1f3fa;
-  --muted-foreground: #5c6079;
-  --accent: #eef1fa;
-  --accent-foreground: var(--bx-ink);
-  --border: #e3e6f0;
-  --input: #e3e6f0;
-  --ring: #8ea2ff;
   --brand: var(--bx-blue);
   --brand-content: #3a4ff5;
-  --color-black: var(--bx-ink);
-  --color-mist-950: var(--bx-ink);
-  --color-mist-800: var(--bx-ink-2);
-  --color-neutral-50: #f6f7fc;
-  --color-neutral-100: #eff1f8;
-  --color-neutral-200: #e1e4ef;
-  --color-neutral-400: #9da2b9;
   scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;
 }
@@ -75,23 +50,6 @@ html:root {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-/* Bouton principal aux couleurs du logo (sur le groupe de boutons du template). */
-.bx-grad-btn {
-  position: relative;
-  isolation: isolate;
-  background-image: var(--bx-grad);
-  background-size: 160% 100%;
-  background-position: 0% 50%;
-  box-shadow: 0 8px 24px -10px rgb(61 108 255 / 0.65);
-  transition:
-    background-position 0.6s var(--bx-ease),
-    box-shadow 0.3s ease;
-}
-.bx-grad-btn:hover {
-  background-position: 100% 50%;
-  box-shadow: 0 12px 30px -10px rgb(90 51 251 / 0.7);
 }
 
 /* ---------- 2. Apparitions au défilement ---------- */
@@ -140,51 +98,6 @@ html:root {
   animation-play-state: running !important;
 }
 
-/* ---------- 3. Nuages en dégradés (bandeau final) ---------- */
-
-.bx-clouds {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.bx-cloud {
-  position: absolute;
-  width: var(--w);
-  height: calc(var(--w) * 0.42);
-  left: var(--x);
-  top: var(--y);
-  opacity: var(--o, 0.9);
-  will-change: transform;
-  animation: bx-drift var(--t, 70s) ease-in-out infinite alternate;
-  animation-delay: var(--delay, 0s);
-}
-.bx-cloud::before,
-.bx-cloud::after,
-.bx-cloud > i {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55) 55%, rgb(255 255 255 / 0));
-}
-.bx-cloud::before {
-  inset: 18% 0 0 0;
-}
-.bx-cloud::after {
-  inset: 0 22% 26% 18%;
-}
-.bx-cloud > i {
-  inset: 28% 55% 6% -8%;
-}
-@keyframes bx-drift {
-  from {
-    transform: translate3d(-6vw, 0, 0);
-  }
-  to {
-    transform: translate3d(6vw, -10px, 0);
-  }
-}
-
 /* Entrée du hero au chargement. */
 .js .bx-enter {
   animation: bx-enter 1.1s var(--bx-ease) both;
@@ -202,175 +115,29 @@ html:root {
     filter: none;
   }
 }
-.js .bx-enter-window {
-  animation: bx-enter-window 1.4s var(--bx-ease) 0.45s both;
+.js .bx-enter-frame {
+  animation: bx-enter-frame 1.4s var(--bx-ease) 0.45s both;
 }
-@keyframes bx-enter-window {
+@keyframes bx-enter-frame {
   from {
     opacity: 0;
-    transform: translate3d(-50%, 70px, 0) scale(0.97);
+    transform: translate3d(0, 70px, 0);
   }
-  to {
-    opacity: 1;
-    transform: translate3d(-50%, 0, 0);
+}
+.bx-hairline {
+  width: 1px;
+}
+.bx-pop {
+  animation: bx-pop 0.5s var(--bx-ease) both;
+}
+@keyframes bx-pop {
+  from {
+    transform: scale(0);
   }
 }
 
 /* ---------- 4. Démo Discord du hero ---------- */
 
-.bx-stage {
-  position: relative;
-  height: 700px;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-@media (max-width: 1240px) {
-  .bx-stage {
-    height: 640px;
-  }
-}
-@media (max-width: 640px) {
-  .bx-stage {
-    height: 540px;
-  }
-}
-
-.bx-window {
-  position: absolute;
-  top: 1px;
-  bottom: -24px;
-  left: 50%;
-  transform: translate3d(-50%, 0, 0);
-  width: min(1180px, calc(100% - 64px));
-  display: grid;
-  grid-template-columns: 64px 236px minmax(0, 1fr);
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgb(255 255 255 / 0.82);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.8),
-    0 0 0 1px rgb(11 13 31 / 0.06),
-    0 30px 60px -20px rgb(31 40 110 / 0.35),
-    0 12px 24px -12px rgb(31 40 110 / 0.18);
-  font-family: var(--font-sans);
-  color: var(--bx-ink);
-}
-@media (max-width: 1024px) {
-  .bx-window {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  .bx-side {
-    display: none !important;
-  }
-}
-@media (max-width: 640px) {
-  .bx-window {
-    width: calc(100% - 24px);
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .bx-rail {
-    display: none !important;
-  }
-}
-
-.bx-rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 0;
-  background: rgb(233 236 248 / 0.75);
-  border-right: 1px solid rgb(11 13 31 / 0.05);
-}
-.bx-rail-item {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgb(11 13 31 / 0.06);
-  display: grid;
-  place-items: center;
-  font: 600 13px/1 var(--font-sans);
-  color: #6b7090;
-}
-.bx-rail-item img {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-}
-.bx-rail-item.is-active::before {
-  content: "";
-  position: absolute;
-  left: -11px;
-  width: 4px;
-  height: 28px;
-  border-radius: 0 4px 4px 0;
-  background: var(--bx-ink);
-}
-.bx-rail-sep {
-  width: 24px;
-  height: 1px;
-  background: rgb(11 13 31 / 0.1);
-}
-
-.bx-side {
-  display: flex;
-  flex-direction: column;
-  background: rgb(244 246 252 / 0.8);
-  border-right: 1px solid rgb(11 13 31 / 0.05);
-  font-size: 14px;
-}
-.bx-side-head {
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  font-weight: 600;
-  border-bottom: 1px solid rgb(11 13 31 / 0.06);
-}
-.bx-side-cat {
-  margin: 18px 0 4px;
-  padding: 0 16px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #8a8ea8;
-}
-.bx-side-ch {
-  margin: 1px 8px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #6b7090;
-}
-.bx-side-ch b {
-  font-weight: 400;
-  color: #a1a5bd;
-}
-.bx-side-ch.is-active {
-  background: rgb(61 108 255 / 0.1);
-  color: var(--bx-ink);
-  font-weight: 500;
-}
-
-.bx-chat {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding-bottom: 150px;
-}
-@media (max-width: 640px) {
-  .bx-chat {
-    padding-bottom: 152px;
-  }
-}
 .bx-chat-head {
   height: 52px;
   flex: none;
@@ -388,14 +155,16 @@ html:root {
   font-size: 13px;
 }
 .bx-feed {
-  flex: 1;
-  min-height: 0;
+  height: 440px;
+  flex: none;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 14px;
-  padding: 16px 20px 8px;
+  padding: 16px 24px 8px;
   overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--bx-ink);
 }
 .bx-msg {
   display: grid;
@@ -667,35 +436,7 @@ html:root {
     box-shadow: 0 0 0 4px rgb(75 227 164 / 0.18);
   }
 }
-@media (max-width: 640px) {
-  .bx-feed {
-    padding: 12px 14px 6px;
-  }
-  .bx-composer {
-    margin: 6px 14px 0;
-  }
-  .bx-card {
-    padding: 12px 12px 12px 16px;
-  }
-  .bx-card-title {
-    font-size: 15px;
-  }
-  .bx-card-title code {
-    font-size: 14px;
-  }
-  .bx-card-fields {
-    font-size: 13px;
-  }
-  .bx-card-btns span {
-    height: 28px;
-    padding: 0 9px;
-    font-size: 12px;
-  }
-  .bx-card hr {
-    margin: 9px 0;
-  }
-}
-.bx-window .is-fading {
+.bx-feed.is-fading {
   opacity: 0;
   transition: opacity 0.5s ease;
 }
@@ -1204,9 +945,9 @@ html:root {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--bx-grad);
+  background: var(--bx-ink);
   color: #fff;
-  box-shadow: 0 10px 20px -10px rgb(61 108 255 / 0.7);
+  box-shadow: 0 10px 20px -10px rgb(9 11 12 / 0.5);
 }
 .bx-step-icon svg {
   width: 20px;
@@ -1232,7 +973,7 @@ html:root {
   justify-content: center;
   height: 34px;
   border-radius: 9px;
-  background: var(--bx-grad);
+  background: var(--bx-ink);
   color: #fff;
   font-weight: 500;
 }
@@ -1282,35 +1023,6 @@ html:root {
 .bx-step-ok svg {
   width: 15px;
   height: 15px;
-}
-
-/* ---------- 10. Bandeau final ---------- */
-
-html .bg-landing-banner {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background-image:
-    radial-gradient(60% 80% at 10% 0%, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0) 60%),
-    linear-gradient(115deg, #00b8f5 0%, #3d6cff 45%, #5a33fb 80%, #7a3cff 100%);
-  background-size: 100% 100%, 180% 180%;
-  animation: bx-pan 18s ease-in-out infinite alternate;
-}
-@keyframes bx-pan {
-  from {
-    background-position: 0 0, 0% 50%;
-  }
-  to {
-    background-position: 0 0, 100% 50%;
-  }
-}
-.bx-invert {
-  --primary: #fff;
-  --primary-foreground: var(--bx-ink);
-  --foreground: #fff;
-}
-.bx-invert .bx-cloud {
-  --o: 0.32;
 }
 
 /* ---------- 11. Menus ---------- */
@@ -1455,7 +1167,6 @@ html .bg-landing-banner {
     transition-duration: 0.001ms !important;
     transition-delay: 0s !important;
   }
-  .bx-cloud,
   .bx-float,
   .bx-line,
   .bx-area,

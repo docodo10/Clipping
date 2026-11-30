@@ -5,7 +5,7 @@ import type { Dict } from "@/content/types";
 import { CONTACT_URL, INVITE_URL } from "@/lib/site";
 import Glyph from "./Glyph";
 import { tpl } from "./template/classes";
-import { ChevronDown, Plus } from "./template/icons";
+import { ChevronDown, DiscordMark } from "./template/icons";
 
 const sizes = {
   nav: { group: tpl.groupNav, btn: tpl.btnNav },
@@ -14,8 +14,8 @@ const sizes = {
   plan: { group: tpl.groupPlan, btn: tpl.btnLarge },
 } as const;
 
-/** Groupe de boutons du template (bouton + séparateur + menu), avec un menu à deux entrées. */
-export default function SplitCta({ t, size, label, brand = true }: { t: Dict; size: keyof typeof sizes; label?: string; brand?: boolean }) {
+/** Groupe de boutons noir du template (bouton + séparateur + menu), logo Discord à gauche, menu à deux entrées. */
+export default function SplitCta({ t, size, label }: { t: Dict; size: keyof typeof sizes; label?: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -39,9 +39,9 @@ export default function SplitCta({ t, size, label, brand = true }: { t: Dict; si
 
   return (
     <div ref={root} className={size === "plan" ? "relative w-full" : "relative inline-block"}>
-      <div role="group" data-slot="button-group" className={`${group}${brand ? " bx-grad-btn" : ""}`}>
+      <div role="group" data-slot="button-group" className={group}>
         <a href={INVITE_URL} data-slot="button" className={btn}>
-          {size !== "nav" && <Plus />}
+          {size !== "nav" && <DiscordMark />}
           <span className="font-[450]">{label ?? t.cta.primary}</span>
         </a>
         <div data-orientation="vertical" role="separator" aria-orientation="vertical" data-slot="button-group-separator" className={tpl.separator} />

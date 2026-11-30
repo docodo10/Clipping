@@ -6,7 +6,7 @@ import { INVITE_URL, type PagePath, localePath } from "@/lib/site";
 import { Logo, navLinks } from "./nav";
 import SplitCta from "./SplitCta";
 import { tpl, ui } from "./template/classes";
-import { Close, Menu } from "./template/icons";
+import { Close, DiscordMark, Menu } from "./template/icons";
 
 function Sheet({ t, path, open, onClose }: { t: Dict; path: PagePath; open: boolean; onClose: () => void }) {
   useEffect(() => {
@@ -41,8 +41,9 @@ function Sheet({ t, path, open, onClose }: { t: Dict; path: PagePath; open: bool
         </a>
       </nav>
       <div className="bx-sheet-foot p-6">
-        <div role="group" data-slot="button-group" className={`${tpl.groupPlan} bx-grad-btn`}>
+        <div role="group" data-slot="button-group" className={tpl.groupPlan}>
           <a href={INVITE_URL} data-slot="button" className={tpl.btnLarge} onClick={onClose}>
+            <DiscordMark />
             {t.cta.primary}
           </a>
         </div>
@@ -83,7 +84,7 @@ export default function NavBar({ t, variant, path }: { t: Dict; variant: "hero" 
   const right = (
     <>
       <div className="hidden md:block">
-        <SplitCta t={t} size="nav" brand={false} />
+        <SplitCta t={t} size="nav" />
       </div>
       <button type="button" className={ui.menuButton} aria-label={t.nav.openMenu} aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu className="size-5" />
