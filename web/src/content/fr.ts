@@ -1,17 +1,19 @@
 import { SITE_NAME as N } from "@/lib/site";
+import { en } from "./en";
 import type { Dict } from "./types";
 
-// Les espaces insécables (avant « : », « ? », dans « 48 h », « 29 $ ») sont saisis tels quels.
+/** Le bot parle anglais : la démo et les noms de commandes restent en anglais. */
 export const fr: Dict = {
   lang: "fr",
   meta: {
-    title: `${N} : pilotez votre jeu Roblox depuis Discord`,
-    description: `${N} est un bot Discord pour les studios Roblox. Créez des codes, programmez des événements, publiez des stats en direct et traitez les signalements par commandes slash, sans modifier le code du jeu.`,
-    ogTitle: "Pilotez votre jeu Roblox depuis votre serveur Discord",
+    title: `${N} : pilotez votre jeu Roblox depuis Discord`,
+    description: `${N} est un bot Discord pour les studios Roblox. Créez des codes, programmez des événements, publiez les stats en direct et traitez signalements et bans par commandes, sans retoucher le code du jeu à chaque fois.`,
+    ogTitle: "Pilotez votre jeu Roblox depuis Discord",
   },
   nav: {
     features: "Fonctions",
-    howItWorks: "Fonctionnement",
+    commands: "Commandes",
+    setup: "Installation",
     pricing: "Tarifs",
     faq: "FAQ",
     openMenu: "Ouvrir le menu",
@@ -19,223 +21,217 @@ export const fr: Dict = {
     skip: "Aller au contenu",
     otherLanguage: "English",
     home: `Accueil ${N}`,
-    closeAnnouncement: "Fermer le bandeau",
   },
-  cta: { primary: "Ajouter à Discord", secondary: "Voir comment ça marche", contact: "Nous contacter" },
-  announce: "Codes, événements, stats et bans, directement depuis Discord.",
+  cta: {
+    primary: "Ajouter à Discord",
+    short: "Ajouter",
+    more: "Autres façons de commencer",
+    inviteHint: "Inviter le bot sur votre serveur",
+    contact: "Nous écrire",
+    contactHint: "Questions, offres, aide à l’installation",
+    learnMore: "Voir l’installation",
+  },
   hero: {
-    titleLines: ["Pilotez votre jeu {roblox}", "depuis votre serveur {discord}"],
-    sub: "Codes, événements, stats et modération en commandes slash. Sans toucher au code du jeu.",
+    badge: "Nouveau : /template construit votre serveur",
+    titleLines: ["Pilotez votre jeu Roblox", "depuis Discord."],
     srDemo:
-      "Démonstration : quelqu’un tape /code create NOEL 500 gems 48h dans un salon Discord. Le bot confirme, le code NOEL passe à « actif » dans le panneau du jeu et son compteur d’utilisations monte.",
-    demo: {
-      channel: "game-ops",
-      demoTag: "Démo",
-      earlierAuthor: "maya",
-      earlierTime: "il y a 4 min",
-      earlierText: "La mise à jour est sortie. Des gemmes pour tous ce soir ?",
-      you: "theo",
-      justNow: "à l’instant",
-      bot: "Bot",
-      botActive: (code) => `Le code ${code} est actif en jeu.`,
-      botAnnounced: "Annoncé dans #annonces.",
-      composerPlaceholder: "Message dans #game-ops",
-      panelTitle: "En jeu · Codes",
-      noCode: "Aucun code actif",
-      creating: "Création",
-      active: "Actif",
-      reward: "500 gemmes",
-      expires: "reste 48 h",
-      usesLabel: "Utilisations de NOEL",
-      usesSince: "depuis sa mise en ligne",
-      allServers: "Actif dans tous les serveurs",
-    },
+      "Démo : dans un salon Discord, theo lance /code create pour le code XMAS, 500 gemmes pendant 48 heures. Le bot répond par une carte indiquant que XMAS est en ligne. En jeu, le code devient actif dans tous les serveurs et son compteur d’utilisations grimpe.",
+    demo: en.hero.demo,
   },
-  strip: {
-    titleLines: ["Un seul bot,", "quatre fonctions"],
-    tiles: [
-      { id: "codes", label: "Codes" },
-      { id: "events", label: "Événements" },
-      { id: "stats", label: "Stats" },
-      { id: "moderation", label: "Signalements" },
-    ],
-  },
-  features: [
-    {
-      id: "codes",
-      title: "Des codes *actifs* aussitôt",
-      body: "Créez un code depuis Discord et les joueurs l’utilisent tout de suite. L’annonce part seule et vous voyez combien de fois il a servi.",
-      command: "/code create NOEL 500 gems 48h",
-      items: ["Actif tout de suite", "Annonce automatique", "Compteur d’utilisations", "Expiration"],
-    },
-    {
-      id: "events",
-      title: "Des événements *à l’heure* dite",
-      body: "Programmez un événement en toutes lettres. Il s’active à l’heure prévue dans tous les serveurs du jeu, même si personne de l’équipe n’est connecté.",
-      command: "/event double-xp saturday 3pm",
-      items: ["Heure en toutes lettres", "Départ à l’heure", "Tous les serveurs"],
-    },
-    {
-      id: "stats",
-      title: "Des *stats en direct* dans un salon",
-      body: "Choisissez un salon et le bot le tient à jour : joueurs connectés, records et mises à jour du jeu, sans que personne ne poste à la main.",
-      items: ["Joueurs connectés", "Records", "Mises à jour"],
-    },
-    {
-      id: "moderation",
-      title: "Signalements et *bans* depuis Discord",
-      body: "Un signalement fait en jeu ouvre un fil Discord avec les détails. Vos modérateurs en discutent sur place, et un ban lancé depuis Discord s’applique dans le jeu.",
-      items: ["Signalements depuis le jeu", "Un fil par signalement", "Ban depuis Discord"],
-    },
-  ],
-  mocks: {
-    example: "Exemple",
-    justNow: "à l’instant",
-    bot: "Bot",
-    codes: {
-      channel: "annonces",
-      text: "Nouveau code : NOEL. 500 gemmes pour chaque joueur, valable 48 heures.",
-      hint: "À utiliser dans le menu Codes du jeu.",
-      uses: "128 utilisations",
-      ends: "Fin dans 47 h",
-    },
-    events: { title: "Serveurs à 15 h", server: "Serveur", on: "Double XP actif" },
-    stats: {
-      channel: "stats-live",
-      edited: "mis à jour à l’instant",
-      tiles: [
-        ["Joueurs connectés", "1 204"],
-        ["Pic du jour", "2 310"],
-        ["Record absolu", "8 512"],
-        ["Dernière mise à jour", "v1.4"],
-      ],
-    },
-    moderation: {
-      thread: "Fil · RPT-214",
-      botTime: "14 h 11",
-      newReport: "Nouveau signalement venu du jeu",
-      fields: [
-        ["Signalé", "Player_4821"],
-        ["Motif", "Triche"],
-        ["Serveur", "07"],
-        ["Auteur", "Player_1290"],
-      ],
-      mod: "maya",
-      modTime: "14 h 14",
-      modReply: "J’ai vu le replay. Je bannis.",
-      banned: "maya a banni Player_4821 depuis Discord. Le ban s’applique en jeu.",
-    },
-  },
-  how: {
-    title: "En place en *quatre étapes*",
-    intro: "Vous le faites une seule fois. Ensuite, votre équipe pilote le jeu depuis Discord.",
-    steps: [
-      { label: "Étape 1", title: "Ajoutez le bot", body: "Invitez le bot sur votre serveur Discord avec le bouton Ajouter à Discord." },
-      { label: "Étape 2", title: "Connectez le jeu", body: "Reliez votre jeu par Roblox Open Cloud, l’API officielle de Roblox." },
-      { label: "Étape 3", title: "Posez le module", body: "Placez le module dans le jeu avec Roblox Studio, puis publiez." },
-      { label: "Étape 4", title: "Lancez une commande", body: "Tapez /code create dans Discord et utilisez le code dans votre jeu." },
-    ],
-  },
-  pricing: {
-    title: "Choisissez une *offre*",
-    intro: "Commencez gratuitement avec un jeu. Passez à l’offre supérieure quand votre équipe a besoin des codes, des événements et de la modération.",
-    plans: [
+  intro: {
+    label: `Pourquoi ${N}`,
+    paragraphs: [
       {
-        name: "Free",
-        price: "0 $",
-        note: "Pour un jeu",
-        items: ["1 jeu", "Stats en direct"],
-        primaryLabel: "Ajouter à Discord",
-        primaryHref: "invite",
+        lead: "Le live ops ne devrait pas exiger une mise à jour du jeu.",
+        body: "Un code promo, un événement du week-end, un ban : de petites tâches qui obligent encore à ouvrir Studio, modifier un script et republier.",
       },
+      {
+        lead: `${N} en fait des commandes slash.`,
+        body: "Ajoutez un module au jeu, une seule fois. Ensuite, votre équipe crée des codes, programme des événements, suit le nombre de joueurs et traite les signalements depuis votre serveur Discord.",
+      },
+    ],
+  },
+  jobs: {
+    label: "Tout le live ops",
+    titleLines: ["Codes, événements, stats et bans,", "une commande chacun."],
+    iconsLabel: "Icônes des tâches gérées par le bot : codes, événements, stats, signalements, bans et plus",
+    body: "Aucune intégration à développer, aucun tableau de bord à apprendre. Le bot rejoint votre jeu par Roblox Open Cloud, l’API officielle, et publie tout dans les salons que votre équipe lit déjà.",
+    cards: [
+      { title: "Codes promo", body: "Un code marche dans tous les serveurs dès sa création. L’annonce se publie seule et le compteur d’utilisations se tient à jour." },
+      { title: "Événements", body: "Écrivez l’heure en toutes lettres. Chaque serveur allume puis éteint l’événement lui-même, même si le bot est hors ligne à ce moment-là." },
+      { title: "Stats en direct", body: "Un panneau mis à jour chaque minute : joueurs connectés, pic du jour et record depuis que le bot suit votre jeu." },
+    ],
+    ill: {
+      ...en.jobs.ill,
+      reward: "500 gems",
+      events: [
+        { name: "Double XP", state: "sam. 15 h", live: "En cours" },
+        { name: "Soldes du week-end", state: "dim. 18 h", live: "En cours" },
+        { name: "Boss rush", state: "lun. 20 h", live: "En cours" },
+      ],
+      ends: "Fin dans 2 jours",
+      uses: "Utilisations",
+      statsLabel: "Joueurs connectés",
+      statsNote: "Exemple",
+    },
+  },
+  commands: {
+    title: ["Chaque commande ", "tient en une ligne", "."],
+    body: "Tapez-les dans n’importe quel salon visible par votre équipe. Les commandes sont réservées aux membres ayant Gérer le serveur, et les bans à ceux qui ont Bannir des membres.",
+    tabsLabel: "Commandes par fonction",
+    tabs: [
+      {
+        id: "codes",
+        label: "Codes",
+        rows: [
+          { name: "/code create", example: "code:XMAS reward:500 gems duration:48h", result: "Immédiat" },
+          { name: "/code list", example: "Codes actifs, puis terminés avec leurs utilisations", result: "En direct" },
+          { name: "/code end", example: "code:XMAS · refusé en jeu aussitôt", result: "Immédiat" },
+        ],
+      },
+      {
+        id: "events",
+        label: "Événements",
+        rows: [
+          { name: "/event create", example: "name:Double XP when:samedi 15h duration:2h", result: "À l’heure" },
+          { name: "Start now", example: "Bouton sur la carte de l’événement", result: "1 clic" },
+          { name: "End now", example: "Ou Cancel avant le début", result: "1 clic" },
+        ],
+      },
+      {
+        id: "players",
+        label: "Joueurs",
+        rows: [
+          { name: "/stats panel", example: "Connectés, pic du jour, record, dernières 24 h", result: "1 min" },
+          { name: "/ban", example: "player:Speedy_8 duration:7d reason:Exploiting", result: "Partout" },
+          { name: "/unban", example: "player:Speedy_8 · noté avec qui et quand", result: "Immédiat" },
+        ],
+      },
+      {
+        id: "server",
+        label: "Serveur",
+        rows: [
+          { name: "/template", example: "4 catégories, 11 salons et un rôle Staff", result: "Une fois" },
+          { name: "/setup", example: "Connecter le jeu, choisir les salons", result: "Une fois" },
+          { name: "/help", example: "Toutes les commandes dans une carte", result: "Toujours" },
+        ],
+      },
+    ],
+  },
+  reports: {
+    title: ["Les ", "signalements", " arrivent là où sont vos modérateurs."],
+    body: "Un joueur tape /report dans le chat du jeu. Roblox filtre le texte, le bot ouvre un fil dans votre salon des signalements, et vos modérateurs agissent avec les boutons de la carte.",
+    inGame: "En jeu · chat",
+    chat: en.reports.chat,
+    thread: en.reports.thread,
+    threadTitle: en.reports.threadTitle,
+    threadFields: en.reports.threadFields,
+    buttons: en.reports.buttons,
+  },
+  moderation: {
+    label: "Modération",
+    title: ["Des bans qui touchent ", "tous les serveurs", "."],
+    body: "Bannissez depuis Discord et le ban s’applique à toute l’expérience par l’API de bans officielle de Roblox. Le joueur voit le motif que vous avez écrit, et chaque ban est noté avec un bouton Unban.",
+    cards: [
+      { title: "Des signalements avec le contexte", body: "Chaque signalement ouvre un fil. Ceux qui visent le même joueur en moins de 30 minutes vont dans le même fil." },
+      { title: "Bannir depuis le signalement", body: "Le bouton Ban du signalement, ou /ban avec une durée comme 1d, 7d ou perm." },
+      { title: "Débannir en un clic", body: "Le journal garde qui a banni qui, pourquoi et jusqu’à quand. Débannissez depuis le journal ou avec /unban." },
+    ],
+    ill: en.moderation.ill,
+    module: {
+      title: "Le module en jeu",
+      muted: "Un script. Collez-le, publiez, c’est fait.",
+      items: [
+        {
+          title: "Il marche même quand le bot est hors ligne",
+          body: "Les événements sont enregistrés dans les data stores du jeu. Chaque serveur les lance et les arrête à l’heure lui-même.",
+        },
+        {
+          title: "Vos clés restent privées",
+          body: "Votre clé Open Cloud est stockée chiffrée. Le module porte une clé propre à votre serveur, et vous pouvez la remplacer quand vous voulez.",
+        },
+      ],
+      file: en.moderation.module.file,
+    },
+  },
+  setup: {
+    label: "Installation",
+    title: ["", "Installez", " une fois. Ensuite, tapez."],
+    body: "Quatre étapes, faites une seule fois par la personne qui gère le serveur et le jeu.",
+    steps: [
+      { title: "Ajoutez le bot", body: "Invitez-le sur votre serveur Discord avec le bouton Ajouter à Discord." },
+      { title: "Lancez /template", body: "Le bot crée les salons, le rôle Staff et les permissions, puis s’y branche." },
+      { title: "Connectez le jeu", body: "Dans /setup, collez l’identifiant de l’expérience et une clé Open Cloud limitée à cette expérience." },
+      { title: "Ajoutez le module", body: "Collez un script dans ServerScriptService, autorisez les requêtes HTTP et publiez." },
+    ],
+  },
+  banner: { titleLines: ["Votre jeu, piloté depuis Discord.", "Commencez par une commande."] },
+  pricing: {
+    titleLines: ["Commencez gratuitement.", "Évoluez avec votre équipe."],
+    intro: "Commencez gratuitement avec un jeu. Passez à l’offre au-dessus quand votre équipe a besoin des codes, des événements et de la modération.",
+    plans: [
+      { name: "Free", tagline: "Pour un jeu", price: "0 $", per: "/toujours", items: ["1 jeu", "Stats en direct"] },
       {
         name: "Pro",
+        tagline: "Pour un jeu en ligne",
+        price: "29 $",
+        per: "/mois",
         featured: true,
-        price: "29 $",
-        per: "par mois",
-        note: "Facturé chaque mois",
         items: ["Tout Free", "Codes", "Événements", "Signalements et modération"],
-        primaryLabel: "Ajouter à Discord",
-        primaryHref: "invite",
       },
-      {
-        name: "Studio",
-        price: "99 $",
-        per: "par mois",
-        note: "Facturé chaque mois",
-        items: ["Tout Pro", "Bot au nom de votre studio"],
-        primaryLabel: "Ajouter à Discord",
-        primaryHref: "invite",
-      },
-      {
-        name: "Sur mesure",
-        price: "Sur devis",
-        note: "Parlons-en",
-        items: ["Tout Studio"],
-        primaryLabel: "Nous contacter",
-        primaryHref: "contact",
-      },
+      { name: "Studio", tagline: "Pour un studio", price: "99 $", per: "/mois", items: ["Tout Pro", "Le bot au nom de votre studio"] },
     ],
-    footnote: "Prix en dollars américains, hors taxes.",
+    custom: {
+      kicker: "Sur mesure",
+      title: "Plusieurs jeux ou une équipe plus grande ?",
+      body: "Dites-nous ce que vous faites tourner, on prépare une offre adaptée.",
+      items: ["Tout Studio", "Prix sur demande"],
+    },
+    footnote: "Prix en dollars américains, hors taxes. Les offres payantes sont facturées chaque mois.",
   },
   faq: {
-    title: "Questions *fréquentes*",
+    label: "FAQ",
+    title: "Questions fréquentes",
     items: [
       {
-        q: "Faut-il modifier le code de mon jeu ?",
+        q: "Faut-il modifier le code de mon jeu ?",
         a: `Vous ajoutez le module ${N} au jeu une seule fois, dans Roblox Studio. Ensuite, codes, événements et bans partent de Discord, sans autre modification du code.`,
       },
       {
-        q: `Comment ${N} se connecte-t-il à mon jeu ?`,
+        q: `Comment ${N} se connecte-t-il à mon jeu ?`,
         a: "Par Roblox Open Cloud, l’API officielle que Roblox fournit aux outils qui agissent sur un jeu depuis l’extérieur.",
       },
       {
-        q: "De quoi ai-je besoin pour démarrer ?",
+        q: "De quoi ai-je besoin pour démarrer ?",
         a: "Un serveur Discord où vous pouvez ajouter des bots, et un jeu Roblox que vous pouvez modifier dans Roblox Studio. Vous créez vous-même la clé Open Cloud sur Roblox, avec seulement les droits que vous choisissez.",
       },
-      {
-        q: "Puis-je l’enlever ensuite ?",
-        a: "Oui. Retirez le bot de votre serveur, supprimez la clé sur Roblox et enlevez le module du jeu.",
-      },
-      {
-        q: "Que comprend l’offre Free ?",
-        a: "Un jeu et les stats en direct, gratuitement.",
-      },
-      {
-        q: "Le bot peut-il porter le nom de mon studio ?",
-        a: "Oui. Avec l’offre Studio, le bot fonctionne au nom de votre studio.",
-      },
-      {
-        q: `${N} est-il fait par Roblox ou Discord ?`,
-        a: `Non. ${N} est un produit indépendant, sans lien avec Roblox Corporation ni Discord Inc.`,
-      },
+      { q: "Puis-je l’enlever ensuite ?", a: "Oui. Retirez le bot de votre serveur, supprimez la clé sur Roblox et enlevez le module du jeu." },
+      { q: "Que comprend l’offre Free ?", a: "Un jeu et les stats en direct, gratuitement." },
+      { q: "Le bot peut-il porter le nom de mon studio ?", a: "Oui. Avec l’offre Studio, le bot fonctionne au nom de votre studio." },
+      { q: `${N} est-il fait par Roblox ou Discord ?`, a: `Non. ${N} est un produit indépendant, sans lien avec Roblox Corporation ni Discord Inc.` },
     ],
   },
-  closing: {
-    title: "Prêt à piloter votre jeu depuis Discord ?",
-    body: "Ajoutez le bot, connectez votre jeu et lancez votre première commande. L’offre Free couvre un jeu.",
-  },
   footer: {
-    tagline: "Un bot Discord qui permet aux studios Roblox de piloter leur jeu depuis Discord.",
     product: "Produit",
+    resources: "Aide",
     legal: "Mentions",
     language: "Langue",
-    terms: "Conditions",
-    privacy: "Confidentialité",
-    notAffiliated: "Not affiliated with Roblox Corporation or Discord Inc.",
+    support: "Nous écrire",
+    terms: "Conditions d’utilisation",
+    privacy: "Politique de confidentialité",
+    notAffiliated: "Sans lien avec Roblox Corporation ni Discord Inc.",
+    credits: "Icônes Streamline, CC BY 4.0",
     rights: `© 2026 ${N}`,
   },
   legal: {
     draft: "Gabarit provisoire. À faire relire par un juriste avant publication.",
-    updated: "Dernière mise à jour : [date]",
+    updated: "Dernière mise à jour : [date]",
     terms: {
       title: "Conditions d’utilisation",
       sections: [
         {
           heading: "1. Qui sommes-nous",
-          paragraphs: [
-            `Ces conditions encadrent l’utilisation de ${N}, un bot Discord et un site exploités par [raison sociale], [adresse] (« nous »).`,
-          ],
+          paragraphs: [`Ces conditions encadrent l’utilisation de ${N}, un bot Discord et un site exploités par [raison sociale], [adresse] (« nous »).`],
         },
         {
           heading: "2. Le service",
@@ -261,10 +257,7 @@ export const fr: Dict = {
             "Vous ne pouvez pas utiliser le service pour enfreindre les règles de Roblox ou de Discord, harceler des joueurs ou collecter des données sans autorisation.",
           ],
         },
-        {
-          heading: "6. Disponibilité et responsabilité",
-          paragraphs: ["[Niveau de service, limites de responsabilité et garanties à définir.]"],
-        },
+        { heading: "6. Disponibilité et responsabilité", paragraphs: ["[Niveau de service, limites de responsabilité et garanties à définir.]"] },
         {
           heading: "7. Modifications et résiliation",
           paragraphs: ["[Comment nous annonçons les modifications de ces conditions, et comment chaque partie peut mettre fin au contrat.]"],
@@ -276,15 +269,12 @@ export const fr: Dict = {
     privacy: {
       title: "Politique de confidentialité",
       sections: [
-        {
-          heading: "1. Responsable du traitement",
-          paragraphs: [`[Raison sociale], [adresse], est responsable des données traitées par ${N}.`],
-        },
+        { heading: "1. Responsable du traitement", paragraphs: [`[Raison sociale], [adresse], est responsable des données traitées par ${N}.`] },
         {
           heading: "2. Données traitées",
           paragraphs: [
-            "Données Discord : identifiants de serveur, de salon et d’utilisateur nécessaires aux commandes.",
-            "Données Roblox : identifiants d’expérience, identifiants des joueurs cités dans les signalements et bans, et les statistiques que vous choisissez de publier.",
+            "Données Discord : identifiants de serveur, de salon et d’utilisateur nécessaires aux commandes.",
+            "Données Roblox : identifiants d’expérience, identifiants des joueurs cités dans les signalements et bans, et les statistiques que vous choisissez de publier.",
             "Données de facturation des offres payantes, traitées par [prestataire de paiement].",
           ],
         },
@@ -295,11 +285,15 @@ export const fr: Dict = {
         { heading: "4. Durée de conservation", paragraphs: ["[Durée de conservation de chaque catégorie de données.]"] },
         {
           heading: "5. Partage",
-          paragraphs: ["Nous partageons des données avec Discord et Roblox dans la seule mesure nécessaire à vos commandes, et avec [hébergeur et prestataire de paiement]."],
+          paragraphs: [
+            "Nous partageons des données avec Discord et Roblox dans la seule mesure nécessaire à vos commandes, et avec [hébergeur et prestataire de paiement].",
+          ],
         },
         {
           heading: "6. Vos droits",
-          paragraphs: ["Vous pouvez demander l’accès, la rectification ou la suppression de vos données à [adresse e-mail de contact]. [Droits prévus par la loi applicable à lister.]"],
+          paragraphs: [
+            "Vous pouvez demander l’accès, la rectification ou la suppression de vos données à [adresse e-mail de contact]. [Droits prévus par la loi applicable à lister.]",
+          ],
         },
         {
           heading: "7. Site web",

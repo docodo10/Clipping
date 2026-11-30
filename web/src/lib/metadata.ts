@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { Dict } from "@/content/types";
-import { SITE_NAME, SITE_URL, localePath } from "./site";
+import { type PagePath, SITE_NAME, SITE_URL, localePath } from "./site";
 
-export const viewport: Viewport = { themeColor: "#08090a", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
-export function pageMetadata(t: Dict, path: "" | "/terms" | "/privacy" = "", title?: string): Metadata {
+export function pageMetadata(t: Dict, path: PagePath = "", title?: string): Metadata {
   const url = localePath(t.lang, path);
   return {
     metadataBase: new URL(SITE_URL),
@@ -26,6 +26,6 @@ export function pageMetadata(t: Dict, path: "" | "/terms" | "/privacy" = "", tit
       alternateLocale: t.lang === "fr" ? "en_US" : "fr_FR",
     },
     twitter: { card: "summary_large_image", title: t.meta.ogTitle, description: t.meta.description },
-    robots: path ? { index: false, follow: true } : undefined,
+    robots: path === "/terms" || path === "/privacy" ? { index: false, follow: true } : undefined,
   };
 }

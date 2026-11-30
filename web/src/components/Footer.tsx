@@ -1,72 +1,73 @@
-import Link from "next/link";
 import type { Dict } from "@/content/types";
-import { SITE_NAME, localePath } from "@/lib/site";
-import { BrandLogo } from "./icons";
+import { CONTACT_URL, INVITE_URL, type PagePath, localePath } from "@/lib/site";
+import { navLinks } from "./nav";
+import { ui } from "./template/classes";
+import { External } from "./template/icons";
 
-export default function Footer({ t, path = "" }: { t: Dict; path?: "" | "/terms" | "/privacy" }) {
-  const home = localePath(t.lang);
-  const anchor = (id: string) => (path ? (home === "/" ? `/#${id}` : `${home}#${id}`) : `#${id}`);
-  const cols = [
+/** Pied de page du template : colonnes de liens, filet, copyright. Pas de réseaux sociaux ni de logos tiers. */
+export default function Footer({ t, path }: { t: Dict; path: PagePath }) {
+  const other = t.lang === "en" ? "fr" : "en";
+  const [features, commands, setup, pricing, faq] = navLinks(t);
+  const cols: { title: string; links: { href: string; label: string; external?: boolean; hrefLang?: string }[] }[] = [
+    { title: t.footer.product, links: [features, commands, setup, pricing] },
     {
-      head: t.footer.product,
-      links: [
-        { href: anchor("features"), label: t.nav.features },
-        { href: anchor("how-it-works"), label: t.nav.howItWorks },
-        { href: anchor("pricing"), label: t.nav.pricing },
-        { href: anchor("faq"), label: t.nav.faq },
-      ],
+      title: t.footer.resources,
+      links: [faq, { href: INVITE_URL, label: t.cta.primary }, { href: CONTACT_URL, label: t.footer.support, external: true }],
     },
     {
-      head: t.footer.legal,
+      title: t.footer.legal,
       links: [
         { href: localePath(t.lang, "/terms"), label: t.footer.terms },
         { href: localePath(t.lang, "/privacy"), label: t.footer.privacy },
       ],
     },
-    {
-      head: t.footer.language,
-      links: [
-        { href: localePath("en", path), label: "English", lang: "en" },
-        { href: localePath("fr", path), label: "Français", lang: "fr" },
-      ],
-    },
+    { title: t.footer.language, links: [{ href: localePath(other, path), label: t.nav.otherLanguage, hrefLang: other }] },
   ];
 
   return (
-    <footer className="bg-bg-2">
-      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div className="col-span-2 md:col-span-1">
-          <Link href={home} aria-label={t.nav.home} className="inline-flex items-center rounded-md">
-            <BrandLogo className="h-8 w-auto" />
-            <span className="sr-only">{SITE_NAME}</span>
-          </Link>
-          <p className="mt-4 max-w-[250px] text-[14px] leading-[1.6] text-fg-3">{t.footer.tagline}</p>
+    <footer className="py-14 sm:py-16 xl:py-24">
+      <div className="mx-auto w-full pb-12 sm:pb-16 xl:pb-20">
+        <div className={ui.shell}>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:flex xl:flex-wrap xl:gap-x-3 xl:gap-y-6">
+            {cols.map((c) => (
+              <li key={c.title} className={ui.footerCol}>
+                <p className="text-muted-foreground/80">{c.title}</p>
+                <ul className="space-y-2">
+                  {c.links.map((l) => (
+                    <li key={l.label}>
+                      <a
+                        className={ui.footerLink}
+                        href={l.href}
+                        hrefLang={l.hrefLang}
+                        {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      >
+                        {l.label}
+                        {l.external && <External className="mb-px ml-0.5 inline-block size-3.5 align-middle" />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </div>
-        {cols.map((c) => (
-          <nav key={c.head} aria-label={c.head}>
-            <h2 className="text-[15px] leading-5 font-bold text-white">{c.head}</h2>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {c.links.map((l) => (
-                <li key={l.href + l.label}>
-                  <Link
-                    href={l.href}
-                    lang={"lang" in l ? l.lang : undefined}
-                    hrefLang={"lang" in l ? l.lang : undefined}
-                    aria-current={"lang" in l && l.lang === t.lang ? "true" : undefined}
-                    className="rounded text-[14px] leading-5 text-fg-3 transition-colors hover:text-white aria-[current=true]:text-fg-2"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
       </div>
-      <div className="shell border-t border-line py-6 text-center text-[13px] leading-5 text-fg-3">
-        <p>
-          {t.footer.rights}. <span lang="en">{t.footer.notAffiliated}</span>
-        </p>
+      <div className="mx-auto w-full py-6">
+        <div className={ui.shell}>
+          <hr className="text-neutral-50" />
+        </div>
+      </div>
+      <div className="mx-auto w-full">
+        <div className={`${ui.shell} flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center`}>
+          <p className="text-muted-foreground/80 text-sm">
+            {t.footer.rights} · {t.footer.notAffiliated}
+          </p>
+          <p className="text-muted-foreground/80 text-sm">
+            <a className={ui.footerLink} href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer">
+              {t.footer.credits}
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

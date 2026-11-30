@@ -1,18 +1,23 @@
+import { display, mono, sans } from "@/app/fonts";
+import "@/app/site.css";
 import type { Dict } from "@/content/types";
-import { mono, sans } from "@/app/fonts";
-import "@/app/globals.css";
+import Motion from "./Motion";
 
+/** Même coquille que le template : variables de police et « antialiased » sur <html>, feuille du template chargée telle quelle. */
 export default function RootShell({ t, children }: { t: Dict; children: React.ReactNode }) {
   return (
-    <html lang={t.lang} className={`${sans.variable} ${mono.variable}`}>
+    <html lang={t.lang} className={`${sans.variable} ${mono.variable} ${display.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* eslint-disable-next-line @next/next/no-css-tags -- feuille du template copiée sans modification */}
+        <link rel="stylesheet" href="/template/aside.css" />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body>
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[#05060c]"
-        >
+        <a href="#content" className="bx-skip">
           {t.nav.skip}
         </a>
         {children}
+        <Motion />
       </body>
     </html>
   );

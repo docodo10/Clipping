@@ -1,40 +1,58 @@
-import type { CSSProperties } from "react";
 import type { Dict } from "@/content/types";
-import { INVITE_URL } from "@/lib/site";
-import { TitleWithMarks } from "./brand-marks";
 import HeroDemo from "./HeroDemo";
+import NavBar from "./NavBar";
+import SplitCta from "./SplitCta";
+import { ui } from "./template/classes";
+import { Chevron } from "./template/icons";
 
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+type CloudSpec = { x: string; y: string; w: string; t: string; delay: string; o?: number };
+
+/** Nuages en dégradés radiaux (pas d'image) : ils dérivent lentement, en transform seulement. */
+export function Clouds({ specs }: { specs: CloudSpec[] }) {
+  return (
+    <div className="bx-clouds" aria-hidden="true">
+      {specs.map((c, i) => (
+        <div
+          key={i}
+          className="bx-cloud"
+          style={{ "--x": c.x, "--y": c.y, "--w": c.w, "--t": c.t, "--delay": c.delay, "--o": c.o ?? 0.9 } as React.CSSProperties}
+        >
+          <i />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Hero({ t }: { t: Dict }) {
   return (
-    <section aria-labelledby="hero-title">
-      <div className="shell grid items-center gap-12 pt-12 pb-12 md:pt-16 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-10 lg:pt-20 lg:pb-16">
-        <div>
-          <h1 id="hero-title" className="h-hero rise">
-            <TitleWithMarks text={t.hero.titleLines[0]} /> <br className="hidden sm:inline" />
-            <TitleWithMarks text={t.hero.titleLines[1]} />
+    <div className={ui.heroOuter}>
+      {/* Fond d'origine du template : ciel et nuages (public/template/background.webp). */}
+      <div className={ui.heroCard} style={{ backgroundImage: "url(/template/background.webp)" }}>
+        <NavBar t={t} variant="hero" path="" />
+        <header className={ui.heroHeader}>
+          <a className={`${ui.badge} bx-enter`} style={{ "--d": 1 } as React.CSSProperties} href="#setup">
+            <span>{t.hero.badge}</span>
+            <Chevron className="-mr-1.5 size-3 opacity-50" />
+          </a>
+          <h1 className={`${ui.h1} mb-8 font-normal!`}>
+            <span className="bx-enter inline-block" style={{ "--d": 2 } as React.CSSProperties}>
+              {t.hero.titleLines[0]}
+            </span>
+            <br />
+            <span className="bx-enter inline-block" style={{ "--d": 3 } as React.CSSProperties}>
+              <span className="bx-grad-text">{t.hero.titleLines[1]}</span>
+            </span>
           </h1>
-          <p className="rise mt-5 max-w-[30rem] text-[16px] leading-[1.65] text-fg-2 md:text-[17px]" style={delay(90)}>
-            {t.hero.sub}
-          </p>
-          <div className="rise mt-7 flex flex-wrap gap-3" style={delay(180)}>
-            <a href={INVITE_URL} className="btn btn-primary">
-              {t.cta.primary}
-            </a>
-            <a href="#how-it-works" className="btn btn-violet">
-              {t.cta.secondary}
-            </a>
+          <div className="bx-enter" style={{ "--d": 4 } as React.CSSProperties}>
+            <SplitCta t={t} size="hero" />
           </div>
+        </header>
+        <div className="relative z-1 -mb-32 w-full">
+          <HeroDemo t={t} />
         </div>
-
-        <div className="rise" style={delay(220)}>
-          <p className="sr-only">{t.hero.srDemo}</p>
-          <div aria-hidden="true">
-            <HeroDemo lang={t.lang} />
-          </div>
-        </div>
+        <div className={ui.heroBorder} />
       </div>
-    </section>
+    </div>
   );
 }
