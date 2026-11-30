@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Dict } from "@/content/types";
 import { INVITE_URL, type PagePath, localePath } from "@/lib/site";
 import { Logo, navLinks } from "./nav";
@@ -21,8 +22,12 @@ function Sheet({ t, path, open, onClose }: { t: Dict; path: PagePath; open: bool
     };
   }, [open, onClose]);
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const other = t.lang === "en" ? "fr" : "en";
-  return (
+  if (!mounted) return null;
+  /* Rendu dans <body> : un ancêtre animé (filtre, transform) ne doit pas servir de cadre au menu plein écran. */
+  return createPortal(
     <div className={`bx-sheet${open ? "" : " is-closed"}`} role="dialog" aria-modal="true" aria-label={t.nav.openMenu} inert={!open}>
       <div className="flex h-14 items-center justify-between px-4">
         <Logo t={t} className="h-8 w-auto" />
@@ -48,7 +53,8 @@ function Sheet({ t, path, open, onClose }: { t: Dict; path: PagePath; open: bool
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
