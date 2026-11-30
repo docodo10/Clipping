@@ -1,0 +1,365 @@
+import { SITE_NAME as N } from "@/lib/site";
+import type { Dict } from "./types";
+
+export const en: Dict = {
+  lang: "en",
+  meta: {
+    title: `${N}: run your Roblox game from Discord`,
+    description: `${N} is a Discord bot for Roblox studios. Create codes, schedule live events, post live stats and handle reports with slash commands, without editing your game's code.`,
+    ogTitle: "Run your Roblox game from your Discord server",
+  },
+  nav: {
+    features: "Features",
+    howItWorks: "How it works",
+    pricing: "Pricing",
+    faq: "FAQ",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    skip: "Skip to content",
+    otherLanguage: "Français",
+    otherLanguageShort: "FR",
+    home: `${N} home`,
+  },
+  cta: { primary: "Add to Discord", secondary: "See how it works", contact: "Contact us" },
+  hero: {
+    titleLines: ["Run your Roblox game", "from your Discord server"],
+    sub: "Codes, live events, stats and moderation as slash commands. No changes to your game's code.",
+    srDemo:
+      "Demo: someone types /code create NOEL 500 gems 48h in a Discord channel. The bot confirms, the code NOEL turns active in the game panel, and its use counter starts climbing.",
+    demo: {
+      studio: "Your studio",
+      channelsLabel: "Channels",
+      channels: ["announcements", "game-ops", "live-stats", "reports"],
+      appsLabel: "Apps",
+      topic: "Run the game from here",
+      demoTag: "Demo",
+      earlierAuthor: "maya",
+      earlierTime: "4 min ago",
+      earlierText: "The holiday update is out. Can we give everyone gems tonight?",
+      replyAuthor: "theo",
+      replyTime: "3 min ago",
+      replyText: "On it.",
+      you: "theo",
+      justNow: "just now",
+      bot: "Bot",
+      botActive: (code) => `Code ${code} is active in game.`,
+      botReward: "500 gems · expires in 48 h",
+      botAnnounced: "Announcement posted in #announcements",
+      composerPlaceholder: "Message #game-ops",
+      panelTitle: "In game · Codes",
+      sectionCodes: "Codes",
+      creating: "Creating",
+      active: "Active",
+      expired: "Expired",
+      reward: "500 gems",
+      expires: "48 h left",
+      oldCode: "HALLOWEEN",
+      oldReward: "250 candy",
+      oldEnded: "Ended Nov 1",
+      usesLabel: "Uses of NOEL",
+      usesSince: "since it went live",
+      allServers: "Live in every server",
+    },
+  },
+  statement: {
+    lead: "Your game, run from Discord.",
+    rest: `${N} links your server to your Roblox game, so your team runs codes, events, stats and bans with commands, not new code.`,
+  },
+  pillars: [
+    {
+      title: "No game code to edit",
+      body: "Add the module to your game once. Every change after that starts from a Discord command.",
+    },
+    {
+      title: "Official Roblox API",
+      body: `${N} reaches your game through Roblox Open Cloud, the API Roblox provides for outside tools.`,
+    },
+    {
+      title: "Every server at once",
+      body: "A scheduled event switches on in all running servers of your game at the time you set.",
+    },
+  ],
+  featuresLabel: "Features",
+  features: [
+    {
+      id: "codes",
+      titleLines: ["Codes", "that go live at once"],
+      body: "Create a code from Discord and players can redeem it right away. The announcement posts itself, and you see how many times it was used.",
+      command: "/code create NOEL 500 gems 48h",
+      items: [
+        { title: "Active right away", body: "The code works in game as soon as the command runs." },
+        { title: "Automatic announcement", body: "The bot posts the new code in your announcement channel." },
+        { title: "Use counter", body: "See how many players redeemed each code." },
+        { title: "Expiry", body: "Set a duration such as 48h and the code stops on time." },
+      ],
+    },
+    {
+      id: "events",
+      titleLines: ["Live events", "on a schedule"],
+      body: "Schedule an event in plain words. It switches on at that time in every server of your game, even if nobody from the team is online.",
+      command: "/event double-xp saturday 3pm",
+      items: [
+        { title: "Plain-language time", body: "Write the day and the hour the way you would say them." },
+        { title: "Starts on time", body: "The event begins at the hour you set, with no one at the keyboard." },
+        { title: "Every server", body: "All running servers of the game switch on together." },
+      ],
+    },
+    {
+      id: "stats",
+      titleLines: ["Live stats", "in a channel"],
+      body: "Pick a channel and the bot keeps it current: players online, records and game updates, without anyone posting by hand.",
+      items: [
+        { title: "Players online", body: "The current player count, refreshed in the channel." },
+        { title: "Records", body: "Your best player counts, posted when they happen." },
+        { title: "Update posts", body: "A message in the channel each time you ship an update." },
+      ],
+    },
+    {
+      id: "moderation",
+      titleLines: ["Reports", "and moderation"],
+      body: "A report filed in game opens a Discord thread with the details. Your moderators discuss it there, and a ban sent from Discord applies in the game.",
+      items: [
+        { title: "Reports from the game", body: "Players report from inside the game; nothing to set up per server." },
+        { title: "One thread per report", body: "Each report gets its own thread with the player, the reason and the server." },
+        { title: "Ban from Discord", body: "Moderators ban from Discord and the ban applies in the game." },
+      ],
+    },
+  ],
+  mocks: {
+    example: "Example",
+    codes: {
+      announceChannel: "announcements",
+      announceText: "New code: NOEL. 500 gems for every player, valid for 48 hours.",
+      announceHint: "Redeem it from the Codes menu in game.",
+      composer: "Message #announcements",
+      columns: ["Scheduled", "Active", "Expired"],
+      uses: "uses",
+      endsIn: "Ends in",
+      ended: "Ended",
+      startsIn: "Starts in",
+    },
+    events: {
+      title: "Events",
+      days: ["Thu", "Fri", "Sat", "Sun", "Mon"],
+      eventName: "Double XP",
+      eventWhen: "Sat 3:00 PM",
+      pastEvent: "Halloween hunt",
+      nextEvent: "Weekend drop",
+      serversTitle: "Servers at 3:00 PM",
+      server: "Server",
+      on: "Double XP on",
+    },
+    stats: {
+      channel: "live-stats",
+      edited: "updated just now",
+      online: "Players online",
+      peak: "Peak today",
+      record: "All-time record",
+      update: "Latest update",
+      updateValue: "v1.4 · Winter map",
+      chartTitle: "Players online · last 24 h",
+      hours: ["00:00", "06:00", "12:00", "18:00", "Now"],
+    },
+    moderation: {
+      reportsTitle: "Reports",
+      open: "Open",
+      review: "In review",
+      closed: "Closed",
+      reasons: ["Exploiting", "Harassment", "Scamming", "Spam", "Exploiting", "Bad name"],
+      server: "Server",
+      threadTitle: "Thread",
+      newReport: "New report from the game",
+      reportedPlayer: "Reported",
+      reason: "Reason",
+      reporter: "Reporter",
+      serverLabel: "Server",
+      modReply: "Checked the replay. Banning.",
+      banned: "maya banned Player_4821 from Discord. The ban applies in game.",
+    },
+  },
+  how: {
+    title: "How it works",
+    steps: [
+      { label: "Step 1", title: "Add the bot", body: "Invite the bot to your Discord server with the Add to Discord button." },
+      { label: "Step 2", title: "Connect your game", body: "Link your game through Roblox Open Cloud, the official Roblox API." },
+      { label: "Step 3", title: "Add the module", body: "Place the module in your game in Roblox Studio, then publish. You do this once." },
+      { label: "Step 4", title: "Run a first command", body: "Type /code create in Discord and redeem the code in your game." },
+    ],
+  },
+  pricing: {
+    title: "Pricing",
+    plans: [
+      {
+        name: "Free",
+        price: "$0",
+        note: "For one game",
+        items: ["1 game", "Live stats"],
+        primaryLabel: "Add to Discord",
+        primaryHref: "invite",
+        primaryStyle: "dark",
+      },
+      {
+        name: "Pro",
+        price: "$29",
+        per: "per month",
+        note: "Billed monthly",
+        items: ["Everything in Free", "Codes", "Live events", "Reports and moderation"],
+        primaryLabel: "Add to Discord",
+        primaryHref: "invite",
+        primaryStyle: "dark",
+      },
+      {
+        name: "Studio",
+        price: "$99",
+        per: "per month",
+        note: "Billed monthly",
+        items: ["Everything in Pro", "Bot under your studio's name"],
+        primaryLabel: "Add to Discord",
+        primaryHref: "invite",
+        primaryStyle: "light",
+        secondaryLabel: "Contact us",
+      },
+      {
+        name: "Custom",
+        price: "On request",
+        note: "Plan built with you",
+        items: ["Everything in Studio", "Terms set together"],
+        primaryLabel: "Contact us",
+        primaryHref: "contact",
+        primaryStyle: "dark",
+      },
+    ],
+    footnote: "Prices in US dollars, before tax.",
+  },
+  faq: {
+    title: "Questions",
+    items: [
+      {
+        q: "Do I need to change my game's code?",
+        a: `You add the ${N} module to your game once, in Roblox Studio. After that, codes, events and bans run from Discord, with no further code changes.`,
+      },
+      {
+        q: `How does ${N} connect to my game?`,
+        a: "Through Roblox Open Cloud, the official API Roblox provides for tools that work with your game from outside.",
+      },
+      {
+        q: "How fast does a new code work in game?",
+        a: "Right away. The code is active as soon as the command runs, and the announcement posts itself.",
+      },
+      {
+        q: "Does a scheduled event start in every server?",
+        a: "Yes. At the time you set, the event switches on in all running servers of your game.",
+      },
+      {
+        q: "What does the Free plan include?",
+        a: "One game and live stats, at no cost.",
+      },
+      {
+        q: "Can the bot use my studio's name?",
+        a: "Yes. On the Studio plan, the bot runs under your studio's name.",
+      },
+      {
+        q: `Is ${N} made by Roblox or Discord?`,
+        a: `No. ${N} is an independent product. It is not affiliated with Roblox Corporation or Discord Inc.`,
+      },
+    ],
+  },
+  closing: { titleLines: ["Run your game from Discord.", "Start with one command."] },
+  footer: {
+    product: "Product",
+    legal: "Legal",
+    language: "Language",
+    terms: "Terms",
+    privacy: "Privacy",
+    notAffiliated: "Not affiliated with Roblox Corporation or Discord Inc.",
+    rights: `© 2026 ${N}`,
+  },
+  legal: {
+    draft: "Draft template. Have it reviewed by a lawyer before publishing.",
+    updated: "Last updated: [date]",
+    terms: {
+      title: "Terms of Service",
+      sections: [
+        {
+          heading: "1. Who we are",
+          paragraphs: [
+            `These terms govern your use of ${N}, a Discord bot and website operated by [company name], [address] ("we").`,
+          ],
+        },
+        {
+          heading: "2. The service",
+          paragraphs: [
+            `${N} connects a Discord server to a Roblox game through Roblox Open Cloud. It lets you create codes, schedule events, post statistics and handle reports and bans from Discord.`,
+            `${N} is not affiliated with Roblox Corporation or Discord Inc. Your use of Roblox and Discord stays subject to their own terms.`,
+          ],
+        },
+        {
+          heading: "3. Your account and your game",
+          paragraphs: [
+            "You must have the rights needed to manage the Discord server and the Roblox experience you connect.",
+            "You are responsible for the commands run from your server, including codes, rewards and bans.",
+          ],
+        },
+        {
+          heading: "4. Plans and payment",
+          paragraphs: [
+            "Paid plans are billed in advance for each billing period. [Refund and cancellation terms to define.]",
+          ],
+        },
+        {
+          heading: "5. Acceptable use",
+          paragraphs: [
+            "You may not use the service to break Roblox or Discord rules, to harass players or to collect data without permission.",
+          ],
+        },
+        {
+          heading: "6. Availability and liability",
+          paragraphs: ["[Service level, limits of liability and warranties to define.]"],
+        },
+        {
+          heading: "7. Changes and termination",
+          paragraphs: ["[How we notify changes to these terms, and how either party can end the contract.]"],
+        },
+        { heading: "8. Governing law", paragraphs: ["[Applicable law and competent courts.]"] },
+        { heading: "9. Contact", paragraphs: ["[Contact email address]"] },
+      ],
+    },
+    privacy: {
+      title: "Privacy Policy",
+      sections: [
+        {
+          heading: "1. Controller",
+          paragraphs: [`[Company name], [address], is responsible for the data processed by ${N}.`],
+        },
+        {
+          heading: "2. Data we process",
+          paragraphs: [
+            "Discord data: server, channel and user identifiers needed to run commands.",
+            "Roblox data: experience identifiers, player identifiers named in reports and bans, and the statistics you choose to post.",
+            "Billing data for paid plans, handled by [payment provider].",
+          ],
+        },
+        {
+          heading: "3. Why we process it",
+          paragraphs: ["To provide the service you ask for, to bill paid plans and to keep the service secure. [Legal bases to confirm.]"],
+        },
+        {
+          heading: "4. Retention",
+          paragraphs: ["[How long each category of data is kept.]"],
+        },
+        {
+          heading: "5. Sharing",
+          paragraphs: ["We share data with Discord and Roblox only as needed to run your commands, and with [hosting and payment providers]."],
+        },
+        {
+          heading: "6. Your rights",
+          paragraphs: ["You can ask to access, correct or delete your data at [contact email address]. [Rights under applicable law to list.]"],
+        },
+        {
+          heading: "7. Website",
+          paragraphs: ["This website sets no advertising or analytics cookies. [Update this if analytics are added.]"],
+        },
+      ],
+    },
+  },
+};

@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/*
+ * Jetons relevés sur linear.app (valeurs calculées, novembre 2026).
+ * Écart volontaire : --color-fg-4 passe de #62666d à #7c8189 pour tenir le contraste AA.
+ */
+@theme {
+  --color-bg: #08090a;
+  --color-bg-1: #0f1011;
+  --color-bg-2: #141516;
+  --color-bg-3: #191a1b;
+  --color-frame: #101112;
+  --color-frame-inner: #090a0b;
+  --color-fg: #f7f8f8;
+  --color-fg-2: #d0d6e0;
+  --color-fg-3: #8a8f98;
+  --color-fg-4: #7c8189;
+  --color-line: #23252a;
+  --color-hair: rgb(255 255 255 / 0.08);
+  --color-hair-soft: rgb(255 255 255 / 0.05);
+  --color-invert: #e5e5e6;
+  --color-green: #4cb782;
+  --color-yellow: #f0bf00;
+  --color-red: #eb5757;
+  --color-teal: #00b8cc;
+
+  --font-sans: var(--font-inter), "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color-scheme: dark;
+    scroll-padding-top: 88px;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    font-feature-settings: "cv01", "ss03";
+    font-variation-settings: "opsz" auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in srgb, #9c9da1 36%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Conteneur : 1344px + 46px de marge extérieure, 32px de marge intérieure (16 + 8 sur mobile). */
+  .shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: calc(1344px + 46px * 2);
+    padding-inline: 16px;
+  }
+  .inset {
+    padding-inline: 8px;
+  }
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 46px;
+    }
+    .inset {
+      padding-inline: 32px;
+    }
+  }
+
+  /* Typographie */
+  .t-display {
+    font-size: 38px;
+    line-height: 41.8px;
+    font-weight: 510;
+    letter-spacing: -0.022em;
+    color: var(--color-fg);
+    text-wrap: balance;
+  }
+  .t-title {
+    font-size: 24px;
+    line-height: 31.92px;
+    font-weight: 510;
+    letter-spacing: -0.012em;
+    color: var(--color-fg);
+  }
+  .t-cta {
+    font-size: 38px;
+    line-height: 41.8px;
+    font-weight: 510;
+    letter-spacing: -0.022em;
+    color: var(--color-fg);
+  }
+  .t-lead {
+    font-size: 15px;
+    line-height: 24px;
+    letter-spacing: -0.011em;
+    color: var(--color-fg-2);
+  }
+  @media (min-width: 768px) {
+    .t-display {
+      font-size: 64px;
+      line-height: 64px;
+    }
+    .t-title {
+      font-size: 48px;
+      line-height: 48px;
+      letter-spacing: -0.022em;
+    }
+    .t-cta {
+      font-size: 72px;
+      line-height: 72px;
+    }
+    .t-lead {
+      font-size: 24px;
+      line-height: 31.92px;
+      letter-spacing: -0.012em;
+    }
+  }
+  .t-regular {
+    font-size: 15px;
+    line-height: 24px;
+    letter-spacing: -0.011em;
+  }
+  .t-small {
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: -0.01em;
+  }
+  .t-mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16.8px;
+    text-transform: uppercase;
+  }
+
+  /* Boutons pilule */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    border-radius: 9999px;
+    font-weight: 510;
+    white-space: nowrap;
+  }
+  .btn-sm {
+    height: 32px;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .btn-md {
+    height: 40px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+  .btn-lg {
+    height: 44px;
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+  .btn-light {
+    background: var(--color-invert);
+    color: var(--color-bg);
+    border: 1px solid var(--color-invert);
+    box-shadow:
+      0 8px 2px 0 #0000,
+      0 5px 2px 0 #00000003,
+      0 3px 2px 0 #0000000a,
+      0 1px 1px 0 #00000012,
+      0 0 1px 0 #00000014;
+  }
+  .btn-light:hover {
+    background: #fff;
+    border-color: #fff;
+  }
+  .btn-dark {
+    background: rgb(255 255 255 / 0.05);
+    color: var(--color-fg);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.03),
+      inset 0 1px 0 0 rgb(255 255 255 / 0.04),
+      0 0 0 1px rgb(0 0 0 / 0.6),
+      0 4px 4px 0 rgb(0 0 0 / 0.1);
+  }
+  .btn-dark:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .btn-ghost {
+    color: var(--color-fg-3);
+  }
+  .btn-ghost:hover {
+    color: var(--color-fg);
+  }
+
+  /* Fenêtres des maquettes */
+  .window {
+    background: var(--color-bg-1);
+    border: 1px solid var(--color-hair);
+    border-radius: 12px;
+    box-shadow: 0 7px 32px #00000059;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding-inline: 8px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-hair);
+    font-size: 12px;
+    line-height: 1;
+    color: var(--color-fg-2);
+    white-space: nowrap;
+  }
+  .kbd-cmd {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 0.35em;
+    border: 1px solid #37393e;
+    background: rgb(255 255 255 / 0.075);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--color-fg);
+  }
+  .fade-x {
+    mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+  .fade-b {
+    mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  }
+}
+
+/* Curseur de la saisie du héros : seule animation CSS de la page, coupée si l'utilisateur réduit les animations. */
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret-blink 1s step-end infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
