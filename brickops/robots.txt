@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://docodo10.github.io/Clipping/brickops/sitemap.xml
