@@ -2,13 +2,13 @@ import type { Dict } from "@/content/types";
 import { Calendar, StatusSquare } from "../icons";
 import { WindowBar } from "./parts";
 
-export default function EventsMock({ t }: { t: Dict }) {
+export default function EventsMock({ t, compact = false }: { t: Dict; compact?: boolean }) {
   const m = t.mocks.events;
-  const servers = Array.from({ length: 9 }, (_, i) => i + 1);
+  const servers = Array.from({ length: compact ? 7 : 9 }, (_, i) => i + 1);
   return (
-    <div className="relative md:h-[600px]">
+    <div className={compact ? "relative" : "relative md:h-[600px]"}>
       {/* Frise des événements */}
-      <div className="fade-x absolute top-6 bottom-10 left-0 hidden w-[60%] md:block">
+      <div className={`fade-x absolute top-6 bottom-10 left-0 hidden w-[60%] ${compact ? "" : "md:block"}`}>
         <div className="window relative h-full overflow-hidden bg-bg-1">
           <div className="grid h-12 grid-cols-5 border-b border-hair-soft">
             {m.days.map((d, i) => (
@@ -31,7 +31,7 @@ export default function EventsMock({ t }: { t: Dict }) {
       </div>
 
       {/* Serveurs du jeu */}
-      <div className="window relative flex flex-col bg-bg-2 md:absolute md:top-0 md:right-0 md:h-[560px] md:w-[46%]">
+      <div className={`window relative flex flex-col bg-bg-2 ${compact ? "" : "md:absolute md:top-0 md:right-0 md:h-[560px] md:w-[46%]"}`}>
         <WindowBar title={m.serversTitle} icon="none" tag={t.mocks.example} />
         <ul className="fade-b grid flex-1 content-start gap-px overflow-hidden p-5">
           {servers.map((n) => (

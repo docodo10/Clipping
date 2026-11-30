@@ -9,19 +9,19 @@ export default function HowItWorks({ t }: { t: Dict }) {
         </h2>
         <ol className="relative mt-10 grid gap-10 md:mt-[72px] md:grid-cols-4 md:gap-0">
           {/* Ligne de la frise */}
-          <span aria-hidden="true" className="absolute top-0 bottom-0 left-[12px] w-px bg-line md:top-[5px] md:right-8 md:bottom-auto md:left-[37px] md:h-px md:w-auto" />
-          {t.how.steps.map((s) => (
-            <li key={s.title} className="relative pl-10 md:px-8">
+          <span aria-hidden="true" className="absolute top-0 bottom-0 left-[12px] w-px bg-line md:top-[12px] md:right-8 md:bottom-auto md:left-[44px] md:h-px md:w-auto" />
+          {t.how.steps.map((s, i) => (
+            <li key={s.title} className="relative pl-12 md:px-8">
+              {/* Numéro dans une brique : remplace le libellé « Step 1 » en capitales. */}
               <span
                 aria-hidden="true"
-                className="absolute top-1 left-[7px] grid size-[11px] place-items-center rounded-[2px] bg-bg ring-1 ring-[#3e3e44] md:top-0 md:left-8"
+                className="absolute top-0 left-0 grid size-6 place-items-center rounded-[3px] border border-[#3e3e44] bg-bg-2 font-mono text-[12px] text-fg-2 md:left-8"
               >
-                <span className="size-[5px] bg-fg-3" />
+                {i + 1}
               </span>
-              <div className="md:pt-[64px]">
+              <div className="pt-0.5 md:pt-[64px]">
                 <h3 className="t-regular font-[510] text-fg-2">{s.title}</h3>
-                <p className="t-regular mt-2 text-fg-3">{s.body}</p>
-                <p className="t-mono mt-5 text-fg-4">{s.label}</p>
+                <p className="t-regular mt-2 max-w-[272px] text-fg-3">{s.body}</p>
               </div>
             </li>
           ))}

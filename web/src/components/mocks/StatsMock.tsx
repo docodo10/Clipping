@@ -9,7 +9,7 @@ const CURVE = Array.from({ length: 48 }, (_, i) => {
   return Math.min(1, Math.max(0.12, base + wobble + (h > 18 ? 0.18 : 0)));
 });
 
-export default function StatsMock({ t }: { t: Dict }) {
+export default function StatsMock({ t, compact = false }: { t: Dict; compact?: boolean }) {
   const m = t.mocks.stats;
   const fr = t.lang === "fr";
   const n = (v: number) => new Intl.NumberFormat(fr ? "fr-FR" : "en-US").format(v);
@@ -20,9 +20,9 @@ export default function StatsMock({ t }: { t: Dict }) {
     { label: m.update, value: m.updateValue, small: true },
   ];
   return (
-    <div className="relative md:h-[560px]">
+    <div className={compact ? "relative" : "relative md:h-[560px]"}>
       {/* Graphique */}
-      <div className="fade-x absolute top-8 right-0 bottom-4 left-[38%] hidden md:block">
+      <div className={`fade-x absolute top-8 right-0 bottom-4 left-[38%] hidden ${compact ? "" : "md:block"}`}>
         <div className="window flex h-full flex-col bg-bg-1 py-6 pr-12 pl-28">
           <p className="text-[13px] font-[510] text-fg-2">{m.chartTitle}</p>
           <div className="relative mt-6 flex-1">
@@ -50,7 +50,7 @@ export default function StatsMock({ t }: { t: Dict }) {
       </div>
 
       {/* Salon de stats */}
-      <div className="window relative flex flex-col bg-bg-2 md:absolute md:top-0 md:left-0 md:h-[540px] md:w-[46%]">
+      <div className={`window relative flex flex-col bg-bg-2 ${compact ? "" : "md:absolute md:top-0 md:left-0 md:h-[540px] md:w-[46%]"}`}>
         <WindowBar title={m.channel} tag={t.mocks.example} />
         <div className="p-5 pt-8">
           <BotHeader time={m.edited} />

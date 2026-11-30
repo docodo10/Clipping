@@ -29,23 +29,23 @@ Chaque langue a sa mise en page racine (`src/app/(en)` et `src/app/(fr)`) pour q
 
 ## Design
 
-Clone de la mise en page de linear.app, demandé explicitement. Les valeurs (couleurs, tailles, interlignage,
-interlettrage, largeur du conteneur 1344 px + 46 px, marges 32 px, rayons, ombres des boutons) ont été
-**mesurées** sur le site en novembre 2026 et réécrites dans `src/app/globals.css`. Aucun fichier, texte,
-logo ni illustration de Linear n'est repris : les figures isométriques, les maquettes d'interface et la marque
-sont dessinées pour ce produit.
+La mise en page reprend la grille et les mesures de linear.app (conteneur 1344 px + 46 px, marges 32 px, tailles
+et interlignages des titres), relevées en novembre 2026. Aucun fichier, texte, logo ni illustration de Linear n'est
+repris. Après l'audit, l'identité a été rendue au produit (direction B) :
 
-Correspondance des sections : héros + cadre d'application → démo Discord/jeu ; phrase en deux tons + 3 figures →
-promesse ; 4 sections Intake/Plan/AI/Build → codes, événements, stats, modération ; changelog → « How it works » ;
-page Pricing de Linear → tarifs ; liste « Features + » → FAQ.
-
-Écarts volontaires par rapport à Linear :
-
-- `#62666d` (gris quaternaire, contraste 3,45:1) remplacé par `#7c8189` (5,08:1) pour tenir le niveau AA.
-- Berkeley Mono (payante) remplacée par Geist Mono ; Inter avec l'axe `opsz` comme Linear.
-- Pas de violet (accent et anneau de focus de Linear) : le focus est un contour blanc de 2 px.
-- Pas de flèches après les liens ; « Learn more » remplacé par l'exemple de commande.
-- Aucune animation d'apparition : seule la démo du héros bouge, et `prefers-reduced-motion` affiche son état final.
+- **Typographie** : Archivo (titres légèrement élargis, texte en chasse normale) et Geist Mono pour les commandes.
+- **Formes** : coins carrés de brique (4 px pour les boutons, 6 px pour les fenêtres), plus de pilules.
+- **Couleur** : vert « plaque de base » `#4fbf73` en aplat, avec une grille discrète de 24 px derrière la démo
+  du héros ; même vert pour le bouton principal. Pas de dégradé ni de halo.
+- **Titre du héros** : les logos Roblox et Discord remplacent les deux noms (tracés officiels du paquet
+  `simple-icons`, CC0). Ils désignent les plateformes, ils ne sont pas l'identité du site. Le nom reste lisible par
+  les lecteurs d'écran. Vérifier les règles d'usage avant la mise en ligne :
+  https://discord.com/branding et https://en.help.roblox.com/hc/en-us/articles/115001708126
+- **Rythme** : sections de fonctions alternées (empilée, deux colonnes, deux colonnes inversées, empilée), fenêtres
+  à plat sans ombre commune, plus de libellés en capitales, étapes numérotées dans des briques.
+- **Accessibilité** : `#62666d` de Linear remplacé par `#7c8189` (contraste AA) ; focus en contour blanc de 2 px.
+- **Animation** : seule la démo du héros bouge ; `prefers-reduced-motion` affiche son état final.
+- **Images de partage** : générées avec les mêmes polices (`src/assets/*.ttf`, licence OFL).
 
 ## Structure
 
@@ -56,6 +56,8 @@ src/components/                     sections de la page (Hero, Statement, Featur
 src/components/HeroDemo.tsx         la seule animation (commande tapée → code actif → compteur)
 src/components/mocks/               maquettes des 4 fonctions (données d'exemple, marquées « Example »)
 src/components/IsoFigures.tsx       figures isométriques calculées en SVG
+src/components/brand-marks.tsx      logos Roblox et Discord du titre
+src/assets/                         polices des images de partage (Archivo, Geist Mono)
 src/content/en.ts, fr.ts            tous les textes
 src/content/social-proof.ts         preuve sociale : vide, donc section masquée
 ```

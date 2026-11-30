@@ -87,10 +87,10 @@ export const en: Dict = {
       body: "Create a code from Discord and players can redeem it right away. The announcement posts itself, and you see how many times it was used.",
       command: "/code create NOEL 500 gems 48h",
       items: [
-        { title: "Active right away", body: "The code works in game as soon as the command runs." },
-        { title: "Automatic announcement", body: "The bot posts the new code in your announcement channel." },
-        { title: "Use counter", body: "See how many players redeemed each code." },
-        { title: "Expiry", body: "Set a duration such as 48h and the code stops on time." },
+        "Active right away",
+        "Automatic announcement",
+        "Use counter",
+        "Expiry",
       ],
     },
     {
@@ -99,9 +99,9 @@ export const en: Dict = {
       body: "Schedule an event in plain words. It switches on at that time in every server of your game, even if nobody from the team is online.",
       command: "/event double-xp saturday 3pm",
       items: [
-        { title: "Plain-language time", body: "Write the day and the hour the way you would say them." },
-        { title: "Starts on time", body: "The event begins at the hour you set, with no one at the keyboard." },
-        { title: "Every server", body: "All running servers of the game switch on together." },
+        "Plain-language time",
+        "Starts on time",
+        "Every server",
       ],
     },
     {
@@ -109,9 +109,9 @@ export const en: Dict = {
       titleLines: ["Live stats", "in a channel"],
       body: "Pick a channel and the bot keeps it current: players online, records and game updates, without anyone posting by hand.",
       items: [
-        { title: "Players online", body: "The current player count, refreshed in the channel." },
-        { title: "Records", body: "Your best player counts, posted when they happen." },
-        { title: "Update posts", body: "A message in the channel each time you ship an update." },
+        "Players online",
+        "Records",
+        "Update posts",
       ],
     },
     {
@@ -119,9 +119,9 @@ export const en: Dict = {
       titleLines: ["Reports", "and moderation"],
       body: "A report filed in game opens a Discord thread with the details. Your moderators discuss it there, and a ban sent from Discord applies in the game.",
       items: [
-        { title: "Reports from the game", body: "Players report from inside the game; nothing to set up per server." },
-        { title: "One thread per report", body: "Each report gets its own thread with the player, the reason and the server." },
-        { title: "Ban from Discord", body: "Moderators ban from Discord and the ban applies in the game." },
+        "Reports from the game",
+        "One thread per report",
+        "Ban from Discord",
       ],
     },
   ],
@@ -222,8 +222,8 @@ export const en: Dict = {
       {
         name: "Custom",
         price: "On request",
-        note: "Plan built with you",
-        items: ["Everything in Studio", "Terms set together"],
+        note: "Talk to us",
+        items: ["Everything in Studio"],
         primaryLabel: "Contact us",
         primaryHref: "contact",
         primaryStyle: "dark",
@@ -243,12 +243,12 @@ export const en: Dict = {
         a: "Through Roblox Open Cloud, the official API Roblox provides for tools that work with your game from outside.",
       },
       {
-        q: "How fast does a new code work in game?",
-        a: "Right away. The code is active as soon as the command runs, and the announcement posts itself.",
+        q: "What do I need to get started?",
+        a: "A Discord server where you can add bots, and a Roblox game you can edit in Roblox Studio. You create the Open Cloud key yourself on Roblox, with only the permissions you choose.",
       },
       {
-        q: "Does a scheduled event start in every server?",
-        a: "Yes. At the time you set, the event switches on in all running servers of your game.",
+        q: "Can I remove it later?",
+        a: "Yes. Remove the bot from your server, delete the key on Roblox and take the module out of your game.",
       },
       {
         q: "What does the Free plan include?",

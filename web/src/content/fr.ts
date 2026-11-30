@@ -88,10 +88,10 @@ export const fr: Dict = {
       body: "Créez un code depuis Discord et les joueurs l’utilisent tout de suite. L’annonce part seule et vous voyez combien de fois il a servi.",
       command: "/code create NOEL 500 gems 48h",
       items: [
-        { title: "Actif tout de suite", body: "Le code marche en jeu dès que la commande est lancée." },
-        { title: "Annonce automatique", body: "Le bot publie le nouveau code dans votre salon d’annonces." },
-        { title: "Compteur d’utilisations", body: "Vous voyez combien de joueurs ont utilisé chaque code." },
-        { title: "Expiration", body: "Indiquez une durée, par exemple 48h, et le code s’arrête à l’heure." },
+        "Actif tout de suite",
+        "Annonce automatique",
+        "Compteur d’utilisations",
+        "Expiration",
       ],
     },
     {
@@ -100,9 +100,9 @@ export const fr: Dict = {
       body: "Programmez un événement en toutes lettres. Il s’active à l’heure prévue dans tous les serveurs du jeu, même si personne de l’équipe n’est connecté.",
       command: "/event double-xp saturday 3pm",
       items: [
-        { title: "Heure en toutes lettres", body: "Écrivez le jour et l’heure comme vous les diriez." },
-        { title: "Départ à l’heure", body: "L’événement démarre à l’heure fixée, sans personne au clavier." },
-        { title: "Tous les serveurs", body: "Tous les serveurs ouverts du jeu basculent ensemble." },
+        "Heure en toutes lettres",
+        "Départ à l’heure",
+        "Tous les serveurs",
       ],
     },
     {
@@ -110,9 +110,9 @@ export const fr: Dict = {
       titleLines: ["Des stats", "en direct dans un salon"],
       body: "Choisissez un salon et le bot le tient à jour : joueurs connectés, records et mises à jour du jeu, sans que personne ne poste à la main.",
       items: [
-        { title: "Joueurs connectés", body: "Le nombre de joueurs en ce moment, actualisé dans le salon." },
-        { title: "Records", body: "Vos meilleurs pics de joueurs, publiés quand ils tombent." },
-        { title: "Mises à jour", body: "Un message dans le salon à chaque mise à jour du jeu." },
+        "Joueurs connectés",
+        "Records",
+        "Mises à jour",
       ],
     },
     {
@@ -120,9 +120,9 @@ export const fr: Dict = {
       titleLines: ["Signalements", "et modération"],
       body: "Un signalement fait en jeu ouvre un fil Discord avec les détails. Vos modérateurs en discutent sur place, et un ban lancé depuis Discord s’applique dans le jeu.",
       items: [
-        { title: "Signalements depuis le jeu", body: "Les joueurs signalent depuis le jeu, sans réglage par serveur." },
-        { title: "Un fil par signalement", body: "Chaque signalement a son fil avec le joueur, le motif et le serveur." },
-        { title: "Ban depuis Discord", body: "Les modérateurs bannissent depuis Discord et le ban s’applique en jeu." },
+        "Signalements depuis le jeu",
+        "Un fil par signalement",
+        "Ban depuis Discord",
       ],
     },
   ],
@@ -223,8 +223,8 @@ export const fr: Dict = {
       {
         name: "Sur mesure",
         price: "Sur devis",
-        note: "Offre construite avec vous",
-        items: ["Tout Studio", "Conditions définies ensemble"],
+        note: "Parlons-en",
+        items: ["Tout Studio"],
         primaryLabel: "Nous contacter",
         primaryHref: "contact",
         primaryStyle: "dark",
@@ -244,12 +244,12 @@ export const fr: Dict = {
         a: "Par Roblox Open Cloud, l’API officielle que Roblox fournit aux outils qui agissent sur un jeu depuis l’extérieur.",
       },
       {
-        q: "En combien de temps un nouveau code marche-t-il en jeu ?",
-        a: "Tout de suite. Le code est actif dès que la commande est lancée, et l’annonce part seule.",
+        q: "De quoi ai-je besoin pour démarrer ?",
+        a: "Un serveur Discord où vous pouvez ajouter des bots, et un jeu Roblox que vous pouvez modifier dans Roblox Studio. Vous créez vous-même la clé Open Cloud sur Roblox, avec seulement les droits que vous choisissez.",
       },
       {
-        q: "Un événement programmé démarre-t-il dans tous les serveurs ?",
-        a: "Oui. À l’heure prévue, l’événement s’active dans tous les serveurs ouverts du jeu.",
+        q: "Puis-je l’enlever ensuite ?",
+        a: "Oui. Retirez le bot de votre serveur, supprimez la clé sur Roblox et enlevez le module du jeu.",
       },
       {
         q: "Que comprend l’offre Free ?",

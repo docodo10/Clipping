@@ -1,14 +1,12 @@
 export type Lang = "en" | "fr";
 
-export type FeatureItem = { title: string; body: string };
-
 export type Feature = {
   id: "codes" | "events" | "stats" | "moderation";
   titleLines: [string, string];
   body: string;
   /** Exemple de commande tiré du brief ; absent quand le brief n'en donne pas. */
   command?: string;
-  items: FeatureItem[];
+  items: string[];
 };
 
 export type Plan = {

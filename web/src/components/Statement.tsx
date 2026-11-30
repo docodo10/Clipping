@@ -7,22 +7,23 @@ export default function Statement({ t }: { t: Dict }) {
   return (
     <section aria-labelledby="statement-title" className="pt-16 md:pt-[160px]">
       <div className="shell">
-        <h2 id="statement-title" className="t-title inset max-w-[1250px]">
-          <strong className="font-[510] text-fg">{t.statement.lead}</strong>{" "}
-          <span className="text-fg-3">{t.statement.rest}</span>
-        </h2>
+        <div className="inset">
+          <h2 id="statement-title" className="t-title">
+            {t.statement.lead}
+          </h2>
+          <p className="t-lead mt-5 max-w-[760px] text-fg-2 md:mt-6">{t.statement.rest}</p>
+        </div>
 
-        <ul tabIndex={0} aria-label={t.statement.lead} className="-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-[136px] md:grid md:snap-none md:grid-cols-3 md:gap-0 md:overflow-visible md:px-8 md:pb-0">
+        <ul className="mt-10 grid px-2 md:mt-[136px] md:grid-cols-3 md:px-8">
           {t.pillars.map((p, i) => {
             const Fig = FIGS[i];
             return (
               <li
                 key={p.title}
-                className="flex w-[328px] shrink-0 snap-start flex-col rounded-md border border-hair bg-bg-1 px-6 pt-6 pb-7 md:h-[468px] md:w-auto md:rounded-none md:border-0 md:border-r md:bg-transparent md:p-0 md:pr-8 md:last:border-r-0 md:[&:not(:first-child)]:pl-8"
+                className="flex flex-col border-t border-hair py-8 md:h-[468px] md:border-t-0 md:border-r md:py-0 md:pr-8 md:last:border-r-0 md:[&:not(:first-child)]:pl-8"
               >
-                <span className="t-mono hidden text-fg-4 md:block">Fig 0.{i + 1}</span>
-                <div className="flex flex-1 items-center justify-center py-8 md:py-0">
-                  <div className="w-[220px] md:w-[270px]">
+                <div className="flex flex-1 items-center justify-center pb-8 md:py-0">
+                  <div className="w-[200px] md:w-[270px]">
                     <Fig />
                   </div>
                 </div>
