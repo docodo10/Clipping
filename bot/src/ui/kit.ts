@@ -24,7 +24,7 @@ import {
   type ChannelType,
   SelectMenuDefaultValueType,
 } from "discord.js";
-import { emojiRef } from "./emoji";
+import { e, emojiRef } from "./emoji";
 import type { EmojiName } from "./emoji-manifest";
 
 export type Block = APIComponentInContainer;
@@ -139,11 +139,14 @@ export function card(accent: number | null, blocks: Maybe<Block>[]): APIContaine
   };
 }
 
-/** Titre de carte, et ce qui le suit directement (une ligne d'infos). Bouton optionnel à droite. */
-export function title(heading: string, body?: Maybe<string>, accessory?: APIButtonComponent): Block {
-  const content = [`## ${heading}`, body || null].filter(Boolean).join("\n");
+/** Titre de carte : l'icône de la fonction, le titre, puis une ligne d'infos. Bouton optionnel à droite. */
+export function title(icon: EmojiName | null, heading: string, body?: Maybe<string>, accessory?: APIButtonComponent): Block {
+  const content = [`## ${icon ? `${e(icon)} ` : ""}${heading}`.replace("##  ", "## "), body || null].filter(Boolean).join("\n");
   return accessory ? section(content, accessory) : text(content);
 }
+
+/** Une ligne précédée de son icône (sans icône tant que les emojis ne sont pas envoyés à Discord). */
+export const iconLine = (icon: EmojiName, content: string) => `${e(icon)} ${content}`.trimStart();
 
 /** Une ligne d'infos : « 500 gems · ends in 2 days · 128 uses ». */
 export const line = (...parts: Maybe<string>[]) => parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(" · ");

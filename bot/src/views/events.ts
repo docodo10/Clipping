@@ -3,7 +3,7 @@ import { formatDuration, ts } from "../lib/time";
 import type { GameEvent } from "../types";
 import { eventCard } from "../ui/cards";
 import { accent } from "../ui/theme";
-import { btn, card, gallery, line, message, row, text, title } from "../ui/kit";
+import { btn, card, gallery, iconLine, line, message, row, text, title } from "../ui/kit";
 
 const fileName = (ev: GameEvent) => `event-${ev.id}.png`;
 const endsAt = (ev: GameEvent) => ev.startsAt + ev.durationSec * 1000;
@@ -33,9 +33,9 @@ export function eventConfirmView(draft: GameEvent & { draftId: string }, _timezo
   return message(
     [
       card(accent.events, [
-        title(draft.name, status(draft)),
+        title("tile_events", draft.name, status(draft)),
         row(
-          btn.go({ id: `event:confirm:${draft.draftId}`, label: t.eventSchedule, emoji: "w_check" }),
+          btn.go({ id: `event:confirm:${draft.draftId}`, label: t.eventSchedule, emoji: "ic_check" }),
           btn.plain({ id: `event:dismiss:${draft.draftId}`, label: t.cancel }),
         ),
       ]),
@@ -48,14 +48,14 @@ export function eventConfirmView(draft: GameEvent & { draftId: string }, _timezo
 export async function eventStatusView(ev: GameEvent) {
   return message([
     card(color(ev), [
-      title(ev.name, status(ev)),
+      title(ev.status === "live" ? "tile_live" : "tile_events", ev.name, status(ev)),
       ev.status === "scheduled"
         ? row(
-            btn.go({ id: `event:start:${ev.id}`, label: t.eventStartNow, emoji: "w_live" }),
+            btn.go({ id: `event:start:${ev.id}`, label: t.eventStartNow, emoji: "ic_live" }),
             btn.plain({ id: `event:cancel:${ev.id}`, label: t.eventCancel, emoji: "ic_end" }),
           )
         : null,
-      ev.status === "live" ? row(btn.danger({ id: `event:end:${ev.id}`, label: t.eventEndNow, emoji: "w_end" })) : null,
+      ev.status === "live" ? row(btn.danger({ id: `event:end:${ev.id}`, label: t.eventEndNow, emoji: "ic_end" })) : null,
     ]),
   ]);
 }
@@ -70,7 +70,12 @@ export async function eventAnnouncementView(ev: GameEvent) {
     cancelled: t.eventCancelled,
   }[ev.status];
   return message(
-    [card(color(ev), [gallery({ url: `attachment://${name}`, alt: `${ev.name} · ${formatDuration(ev.durationSec)}` }), text(when)])],
+    [
+      card(color(ev), [
+        gallery({ url: `attachment://${name}`, alt: `${ev.name} · ${formatDuration(ev.durationSec)}` }),
+        text(iconLine(ev.status === "live" ? "ic_live" : ev.status === "scheduled" ? "ic_alarm" : "ic_end", when)),
+      ]),
+    ],
     { files: [{ attachment: await eventImage(ev), name }] },
   );
 }

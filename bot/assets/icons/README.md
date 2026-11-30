@@ -6,7 +6,7 @@ Mention à faire figurer quelque part de visible pour les utilisateurs (site, pa
 
 > Icons by Streamline (https://www.streamlinehq.com), licensed under CC BY 4.0
 
-Le bot les recolore et les convertit en PNG (`npm run emojis:build`) : c'est une modification, la licence l'autorise
+Le bot les pose en noir sur une tuile blanche arrondie et les convertit en PNG (`npm run emojis:build`) : c'est une modification, la licence l'autorise
 à condition de le signaler, ce que fait cette mention.
 
 - **81 icônes** du pack « Interface » fourni (`streamline-core-solid-interface.zip`), retenues pour leur texture :

@@ -37,7 +37,7 @@ Il faut Node 22 ou plus récent.
 3. **Installation et emojis.**
    ```bash
    npm install
-   npm run emojis:sync          # envoie les 77 emojis dans l'application Discord (une fois, puis à chaque changement)
+   npm run emojis:sync          # envoie les 72 emojis dans l'application Discord (une fois, puis à chaque changement)
    npm run commands:register    # commandes slash : tout de suite sur DEV_GUILD_ID, sinon partout (jusqu'à 1 h)
    npm start                    # ou npm run dev pendant le développement
    ```
@@ -68,7 +68,7 @@ Les emojis et les commandes slash sont déjà enregistrés chez Discord. Les ide
    - `DATA_DIR` : `/data` ;
    - `PUBLIC_URL` : l'adresse donnée à l'étape 3, en `https://…`.
 
-Au démarrage, le journal doit afficher `Connecté : … · 77 emojis`.
+Au démarrage, le journal doit afficher `Connecté : … · 72 emojis`.
 
 ## Ce que fait un studio
 

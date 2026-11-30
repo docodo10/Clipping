@@ -2,12 +2,11 @@ import { ChannelType, ComponentType, TextInputStyle, type APIModalInteractionRes
 import { t } from "../i18n";
 import { tzOffsetMinutes } from "../lib/time";
 import type { GuildConfig } from "../types";
-import { e } from "../ui/emoji";
 import { accent } from "../ui/theme";
-import { btn, card, channelSelect, file, message, row, section, stringSelect, text, title } from "../ui/kit";
+import { btn, card, channelSelect, file, iconLine, message, row, section, stringSelect, text, title } from "../ui/kit";
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
-const done = (label: string) => `${e("ic_check")} ${label}`.trimStart();
+const done = (label: string) => iconLine("ic_check", label);
 
 /** Fuseaux proposés pour lire « samedi 15h » (25 au plus : limite d'un menu Discord). */
 export const TIMEZONES: [string, string][] = [
@@ -50,15 +49,15 @@ export function setupView(cfg: GuildConfig, moduleUrl?: string) {
   return message(
     [
       card(null, [
-        title(t.setupTitle),
+        title("tile_setup", t.setupTitle),
         connected
           ? section(done(t.setupConnected(cfg.universeId!)), btn.plain({ id: "setup:connect", label: t.setupChangeBtn, emoji: "ic_edit" }))
-          : section(t.setupConnect, btn.go({ id: "setup:connect", label: t.setupConnectBtn, emoji: "w_check" })),
+          : section(iconLine("ic_cloud", t.setupConnect), btn.go({ id: "setup:connect", label: t.setupConnectBtn, emoji: "ic_login" })),
         section(
-          cfg.moduleSeenAt ? done(t.setupModuleDone) : t.setupModule,
+          cfg.moduleSeenAt ? done(t.setupModuleDone) : iconLine("ic_module", t.setupModule),
           moduleUrl ? btn.link(moduleUrl, t.setupModuleBtn, "ic_download") : btn.plain({ id: "setup:module", label: t.setupModuleBtn, emoji: "ic_download" }),
         ),
-        text(t.setupChannels),
+        text(iconLine("ic_megaphone", t.setupChannels)),
         channelSelect("setup:ch:announcements", t.setupAnnPh, TEXT_CHANNELS, cfg.channels.announcements),
         channelSelect("setup:ch:stats", t.setupStatsPh, TEXT_CHANNELS, cfg.channels.stats),
         channelSelect("setup:ch:reports", t.setupReportsPh, [ChannelType.GuildText, ChannelType.GuildForum], cfg.channels.reports),
@@ -106,7 +105,7 @@ export function connectModal(cfg: GuildConfig): APIModalInteractionResponseCallb
 
 /** Les commandes, une par ligne. */
 export function helpView() {
-  return message([card(null, [title(t.helpTitle), text(...t.helpLines), row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" }))])], {
+  return message([card(null, [title("tile_help", t.helpTitle), text(...t.helpLines), row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" }))])], {
     ephemeral: true,
   });
 }
@@ -116,7 +115,7 @@ export function moduleView(fileName: string, content: Buffer) {
   return message(
     [
       card(null, [
-        title(t.moduleTitle),
+        title("tile_module", t.moduleTitle),
         file(fileName),
         text(...t.moduleSteps.map((step, i) => `${i + 1}. ${step}`)),
         text(t.modulePrivate),
@@ -129,10 +128,10 @@ export function moduleView(fileName: string, content: Buffer) {
 
 /** Confirmation courte, visible par la seule personne qui a agi. */
 export function doneView(detail: string) {
-  return message([card(accent.success, [text(detail)])], { ephemeral: true });
+  return message([card(accent.success, [text(iconLine("tile_success", detail))])], { ephemeral: true });
 }
 
 /** Erreur : ce qui bloque, et quoi faire. */
 export function errorView(detail: string, hint?: string) {
-  return message([card(accent.danger, [text(detail, hint ?? null)])], { ephemeral: true });
+  return message([card(accent.danger, [text(iconLine("tile_warning", detail), hint ?? null)])], { ephemeral: true });
 }

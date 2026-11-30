@@ -3,7 +3,7 @@ import { formatDuration, ts } from "../lib/time";
 import type { PromoCode } from "../types";
 import { accent } from "../ui/theme";
 import { codeCard } from "../ui/cards";
-import { btn, card, gallery, line, message, row, section, text, title } from "../ui/kit";
+import { btn, card, gallery, iconLine, line, message, row, section, text, title } from "../ui/kit";
 
 const fileName = (code: PromoCode) => `code-${code.code.toLowerCase()}.png`;
 
@@ -24,17 +24,17 @@ const ends = (c: PromoCode) => (c.expiresAt ? t.codeEnds(ts(c.expiresAt, "R")) :
 export async function codeCreatedView(c: PromoCode, announceChannel?: string, announceFailed = false) {
   const posted = announceChannel
     ? announceFailed
-      ? t.codeNotPosted(`<#${announceChannel}>`)
-      : t.codePosted(`<#${announceChannel}>`)
-    : t.codeNoChannel;
+      ? iconLine("ic_cloud_warn", t.codeNotPosted(`<#${announceChannel}>`))
+      : iconLine("ic_megaphone", t.codePosted(`<#${announceChannel}>`))
+    : iconLine("ic_info", t.codeNoChannel);
   return message([
     card(accent.success, [
-      title(t.codeLiveTitle(c.code), line(`**${c.reward}**`, ends(c), t.codeUses(num(c.uses), c.uses))),
+      title("tile_codes", t.codeLiveTitle(c.code), line(`**${c.reward}**`, ends(c), t.codeUses(num(c.uses), c.uses))),
       text(posted),
       row(
         btn.plain({ id: `code:refresh:${c.code}`, label: t.refresh, emoji: "ic_refresh" }),
         btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy, emoji: "ic_copy" }),
-        btn.danger({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "w_end" }),
+        btn.danger({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "ic_end" }),
       ),
     ]),
   ]);
@@ -45,6 +45,7 @@ export async function codeEndedView(c: PromoCode) {
   return message([
     card(null, [
       title(
+        "tile_codes",
         c.endedBy ? t.codeEndedTitle(c.code) : t.codeExpiredTitle(c.code),
         line(`**${c.reward}**`, t.codeUses(num(c.uses), c.uses), ts(c.endedAt ?? Date.now(), "R")),
       ),
@@ -61,8 +62,8 @@ export async function codeAnnouncementView(c: PromoCode) {
       card(ended ? null : accent.codes, [
         gallery({ url: `attachment://${name}`, alt: `${c.code} · ${c.reward}` }),
         ended
-          ? text(line(`**${c.reward}**`, t.codeEndedAt(ts(c.endedAt ?? Date.now(), "R"))))
-          : text(line(t.codeForEveryone(c.reward), ends(c)), t.codeRedeem(c.code)),
+          ? text(iconLine("ic_end", line(`**${c.reward}**`, t.codeEndedAt(ts(c.endedAt ?? Date.now(), "R")))))
+          : text(iconLine("ic_coupon", line(t.codeForEveryone(c.reward), ends(c))), iconLine("ic_game", t.codeRedeem(c.code))),
         ended ? null : row(btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy, emoji: "ic_copy" })),
       ]),
     ],
@@ -83,7 +84,7 @@ export function codeListView(codes: PromoCode[]) {
   return message(
     [
       card(null, [
-        title(t.codeListTitle),
+        title("tile_codes", t.codeListTitle),
         ...(active.length
           ? active
               .slice(0, 8)
@@ -93,8 +94,8 @@ export function codeListView(codes: PromoCode[]) {
                   btn.plain({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "ic_end" }),
                 ),
               )
-          : [text(t.codeListEmpty)]),
-        last ? text(t.codeListEnded(ended.length, last.code, num(last.uses))) : null,
+          : [text(iconLine("ic_info", t.codeListEmpty))]),
+        last ? text(iconLine("ic_archive", t.codeListEnded(ended.length, last.code, num(last.uses)))) : null,
       ]),
     ],
     { ephemeral: true },

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import { ROOT } from "../env";
-import type { EmojiName } from "./emoji-manifest";
+import { EMOJIS, type EmojiName } from "./emoji-manifest";
 
 type Node = { type: string; props: Record<string, unknown> };
 type Child = Node | string | number | null | false | undefined;
@@ -35,6 +35,20 @@ function icon(name: EmojiName) {
   return uri;
 }
 
+/** Le picto seul, en blanc, pour les pastilles des cartes (fond sombre) : tracé d'origine, recoloré. */
+const glyphs = new Map<string, string>();
+function glyphUri(name: EmojiName, color: string) {
+  const key = `${name}:${color}`;
+  let uri = glyphs.get(key);
+  if (!uri) {
+    const file = EMOJIS.find((e) => e.name === name)!.icon;
+    const svg = readFileSync(join(ROOT, "assets/icons", `${file}.svg`), "utf8").replace(/currentColor/g, color);
+    uri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    glyphs.set(key, uri);
+  }
+  return uri;
+}
+
 function h(type: string, style: Style, ...children: Child[]): Node {
   const kids = children.filter((c) => c !== null && c !== false && c !== undefined);
   return { type, props: { style: { display: "flex", boxSizing: "border-box", ...style }, children: kids.length === 1 ? kids[0] : kids } };
@@ -42,6 +56,10 @@ function h(type: string, style: Style, ...children: Child[]): Node {
 
 function img(name: EmojiName, size: number, style: Style = {}): Node {
   return { type: "img", props: { src: icon(name), width: size, height: size, style: { width: size, height: size, ...style } } };
+}
+
+function glyph(name: EmojiName, size: number, color = "#f4f6fb"): Node {
+  return { type: "img", props: { src: glyphUri(name, color), width: size, height: size, style: { width: size, height: size } } };
 }
 
 const INK = "#0d0f16";
@@ -85,7 +103,7 @@ function chip(label: string, opts: { icon?: EmojiName; dot?: string; strong?: bo
       fontWeight: opts.strong ? 700 : 600,
       color: TEXT,
     },
-    opts.icon ? img(opts.icon, 34) : null,
+    opts.icon ? glyph(opts.icon, 30) : null,
     opts.dot ? h("div", { width: 16, height: 16, borderRadius: 999, backgroundColor: opts.dot }) : null,
     label,
   );
@@ -190,7 +208,7 @@ export async function statsCard(o: {
         backgroundColor: "rgba(255,255,255,0.06)",
         border: "2px solid rgba(255,255,255,0.09)",
       },
-      h("div", { alignItems: "center", gap: 12, fontSize: 26, fontWeight: 600, color: MUTED }, img(icon, 30), label),
+      h("div", { alignItems: "center", gap: 12, fontSize: 26, fontWeight: 600, color: MUTED }, glyph(icon, 26, MUTED), label),
       h("div", { fontFamily: "Geist Mono", fontWeight: 700, fontSize: 48, lineHeight: 1.1 }, value),
     );
   return render(

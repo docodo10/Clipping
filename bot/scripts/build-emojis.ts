@@ -2,7 +2,7 @@
  * Fabrique les emojis du bot à partir des icônes de assets/icons (Streamline Core Solid).
  *   npm run emojis:build
  * Sorties :
- *   assets/emojis/<nom>.png    emoji 128 × 128, prêt à envoyer à Discord
+ *   assets/emojis/<nom>.png    emoji 128 × 128 (picto noir sur tuile blanche), prêt à envoyer à Discord
  *   assets/emojis/_sheet.png   planche de contrôle aux tailles réelles, thèmes sombre et clair
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,12 +14,6 @@ import { EMOJIS, type EmojiSpec } from "../src/ui/emoji-manifest";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GRID = 14;
 const SIZE = 128;
-
-function mix(hex: string, target: number, amount: number) {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (target - c) * amount));
-  return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
-}
 
 const bodies = new Map<string, string>();
 export function iconBody(icon: string) {
@@ -36,27 +30,16 @@ export function iconBody(icon: string) {
 
 const place = (size: number) => `translate(${(SIZE - size) / 2} ${(SIZE - size) / 2}) scale(${size / GRID})`;
 
-/** SVG 128 × 128 d'un emoji. Les tuiles ont le glyphe découpé : on voit le fond du salon à travers. */
+/**
+ * SVG 128 × 128 d'un emoji : le picto noir d'origine sur une tuile blanche arrondie.
+ * Le liseré discret détache la tuile sur le thème clair de Discord.
+ */
 export function emojiSvg(spec: EmojiSpec) {
-  const body = iconBody(spec.icon);
-  if (spec.style === "tile") {
-    const bg = spec.bg ?? "#3a3f4b";
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(bg, 255, 0.12)}"/><stop offset="1" stop-color="${mix(bg, 0, 0.08)}"/></linearGradient>
-    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${SIZE}" height="${SIZE}">
-      <rect width="${SIZE}" height="${SIZE}" fill="#ffffff"/>
-      <g transform="${place(68)}" color="#000000">${body}</g>
-    </mask>
-  </defs>
-  <g mask="url(#m)">
-    <rect x="4" y="4" width="120" height="120" rx="32" fill="url(#g)"/>
-    <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="31.25" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
-  </g>
-</svg>`;
-  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
-  <g transform="${place(108)}" color="${spec.fg}">${body}</g>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9ebf0"/></linearGradient></defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#g)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="29.25" fill="none" stroke="#0b0d12" stroke-opacity="0.14" stroke-width="1.5"/>
+  <g transform="${place(78)}" color="#0b0d12">${iconBody(spec.icon)}</g>
 </svg>`;
 }
 
