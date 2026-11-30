@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, FONT, Phrase, Star, easeIn, easeInOut, textWidth, tw, type WordSpec } from "../lib";
+import { AbsoluteFill, Img, interpolate, staticFile } from "remotion";
+import { C, FONT, Phrase, Star, easeIn, easeInOut, linear, springAt, textWidth, tw, useT, type WordSpec } from "../lib";
 
 export const FINALE_START = 730;
 export const SITE = "docodo10.github.io/Clipping/brickops";
@@ -76,8 +76,7 @@ function Trail({ f }: { f: number }) {
 }
 
 export const Finale: React.FC = () => {
-  const f = useCurrentFrame() + FINALE_START;
-  const { fps } = useVideoConfig();
+  const f = useT(FINALE_START);
 
   const flash = Math.min(tw(f, 731, 734, 0, 0.55), tw(f, 734, 739, 0.55, 0, easeIn));
   const star = starAt(f);
@@ -85,19 +84,20 @@ export const Finale: React.FC = () => {
   const tagOut = tw(f, 850, 856, 0, 1, easeIn);
 
   // Logo: mark from the star, then the word slides out of it, then the address types in
-  const mark = spring({ frame: f - 857, fps, config: { damping: 13, stiffness: 150, mass: 0.6 } });
+  const mark = springAt(f, 857, { damping: 13, stiffness: 150, mass: 0.6 });
+  const settle = tw(f, 870, 990, 1, 1.035, linear); // the logo never quite stops: a slow push in
   const MARK_H = 150;
   const WORD_H = 125;
   const WORD_W = (910 / 220) * WORD_H;
   const GAP = 32;
   const total = MARK_H + GAP + WORD_W;
-  const split = tw(f, 860, 868, 0, 1, easeInOut);
+  const split = tw(f, 860, 872, 0, 1, easeInOut);
   const markX = interpolate(split, [0, 1], [960, 960 - total / 2 + MARK_H / 2]);
-  const reveal = tw(f, 861, 869, 0, 1, easeInOut);
+  const reveal = split;
   const typed = Math.max(0, Math.min(SITE.length, Math.floor((f - 885) * 1.4)));
 
   return (
-    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, background: "#D6E5FF", opacity: flash }} />
       <Trail f={f} />
       {starOpacity > 0 && (
@@ -111,32 +111,31 @@ export const Finale: React.FC = () => {
         </div>
       )}
       {f >= 857 && (
-        <>
-          <Img
-            src={staticFile("mark.png")}
-            style={{ position: "absolute", left: markX, top: 540, height: MARK_H, transform: `translate(-50%, -50%) scale(${mark})` }}
-          />
-          {reveal > 0.01 && (
-          <div
-            style={{
-              position: "absolute",
-              left: 960 - total / 2 + MARK_H + GAP + (1 - reveal) * -40,
-              top: 540,
-              width: WORD_W,
-              height: WORD_H,
-              transform: "translateY(-46%)",
-              clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`,
-            }}
-          >
-            <Img src={staticFile("wordmark.png")} style={{ width: WORD_W, height: WORD_H }} />
-          </div>
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${settle})` }}>
+          <Img src={staticFile("mark.png")} style={{ position: "absolute", left: markX, top: 540, height: MARK_H, transform: `translate(-50%, -50%) scale(${mark})` }} />
+          {/* The word slides out from behind the mark: it is anchored to the mark and uncovered from the left. */}
+          {reveal > 0.02 && (
+            <div
+              style={{
+                position: "absolute",
+                left: markX + MARK_H / 2 + GAP,
+                top: 540,
+                width: WORD_W * reveal,
+                height: WORD_H,
+                transform: "translateY(-46%)",
+                overflow: "hidden",
+                opacity: tw(reveal, 0.02, 0.25, 0, 1, linear),
+              }}
+            >
+              <Img src={staticFile("wordmark.png")} style={{ position: "absolute", left: 0, top: 0, width: WORD_W, height: WORD_H, maxWidth: "none" }} />
+            </div>
           )}
           {typed > 0 && (
             <div style={{ position: "absolute", left: 0, right: 0, top: 922, textAlign: "center", fontFamily: FONT, fontSize: 30, letterSpacing: -0.2, color: C.ink }}>
               {SITE.slice(0, typed)}
             </div>
           )}
-        </>
+        </div>
       )}
     </AbsoluteFill>
   );

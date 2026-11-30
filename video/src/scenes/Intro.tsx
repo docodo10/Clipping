@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { BLUE_TEXT, C, FONT, Hand, Phrase, easeIn, easeInOut, textWidth, tw } from "../lib";
+import { AbsoluteFill, Img, staticFile } from "remotion";
+import { BLUE_TEXT, FONT, Hand, Phrase, easeIn, easeInOut, linear, roundedPoly, smooth, springAt, textWidth, tilt, tw, useT } from "../lib";
 import Glyph from "../ui/Glyph";
 
 /** Glass "app tile" holding the Brickops mark: the reference's folder icon, rebuilt with our logo. */
@@ -63,73 +63,90 @@ export function BrickTile({ size = 340 }: { size?: number }) {
   );
 }
 
-/** Wide drop window seen in perspective, with stacked glass layers once the tile falls in. */
+/** Where the drop window sits at reference frame f (centre, tilt, scale): shared by the window and the falling tile. */
+function windowPose(f: number) {
+  const appear = tw(f, 136, 147, 0, 1);
+  const push = tw(f, 142, 176, 0, 1, smooth);
+  return { angle: 64 - 30 * push, scale: (0.86 + 0.14 * appear) * (1 + 0.42 * push), cx: 960, cy: 455 + 120 * push, appear };
+}
+
+/**
+ * Wide drop window tilted back, with stacked glass layers once the tile has fallen in.
+ * Drawn as 2D polygons from exact perspective maths: no CSS 3D, so no compositing artefacts.
+ */
 function DropWindow({ f }: { f: number }) {
-  const appear = tw(f, 136, 146, 0, 1);
-  const layers = tw(f, 148, 160, 0, 1);
-  const push = tw(f, 146, 172, 0, 1, (t) => t);
-  const out = tw(f, 168, 174, 0, 1, easeIn);
-  const breathe = 1 + 0.02 * Math.sin((f - 150) / 4);
+  const { angle, scale, cx, cy, appear } = windowPose(f);
+  const layers = tw(f, 148, 162, 0, 1);
+  const out = tw(f, 166, 175, 0, 1, easeIn);
+  const opacity = appear * (1 - out);
+  if (opacity <= 0) return null;
+  const P = (x: number, y: number) => tilt(x, y, angle, scale, cx, cy);
+  const quad = (w: number, h: number, oy = 0): [number, number][] => [P(-w / 2, -h / 2 + oy), P(w / 2, -h / 2 + oy), P(w / 2, h / 2 + oy), P(-w / 2, h / 2 + oy)];
+  const W = 1240;
+  const H = 470;
+  const breathe = 1 + 0.03 * Math.sin((f - 150) / 5);
+  const [lx, ly] = P(-W / 2 + 70, H / 2 - 62);
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: "50%",
-        top: "50%",
-        width: 1240,
-        height: 440,
-        transform: `translate(-50%, -50%) translateY(${-10 + 60 * push}px) perspective(1400px) rotateX(${54 - 22 * push}deg) scale(${(0.92 + 0.08 * appear) * (1 + 0.32 * push)})`,
-        opacity: appear * (1 - out),
-        filter: `blur(${out * 10}px)`,
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: 30,
-          background: "rgba(255,255,255,0.78)",
-          border: "2px solid rgba(110,150,255,0.55)",
-          boxShadow: "0 40px 80px -30px rgba(60,100,230,0.35)",
-        }}
-      />
-      <div style={{ position: "absolute", left: 36, bottom: 30, fontFamily: FONT, color: "#7a819c" }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: "#3b4260" }}>Add to your server</div>
-        <div style={{ fontSize: 12 }}>Your studio · 11 channels</div>
-      </div>
-      {[0, 1, 2].map((k) => (
-        <div
-          key={k}
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "48%",
-            width: 640 - k * 130,
-            height: 260 - k * 56,
-            borderRadius: 26 - k * 4,
-            transform: `translate(-50%, -50%) scale(${(0.8 + 0.2 * layers) * (k === 2 ? breathe : 1)})`,
-            background: "linear-gradient(180deg, rgba(255,255,255,0.95), rgba(225,236,255,0.9))",
-            boxShadow: "0 18px 40px -16px rgba(60,110,240,0.45), inset 0 0 0 1px rgba(255,255,255,0.9)",
-            opacity: layers * (0.55 + 0.15 * k),
-            filter: `blur(${(2 - k) * 1.2}px)`,
-          }}
-        />
-      ))}
-    </div>
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity, filter: out > 0 ? `blur(${out * 12}px)` : undefined, overflow: "visible" }}>
+      <defs>
+        <linearGradient id="dw-stroke" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#B9CCFF" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#5C8BFF" stopOpacity="0.95" />
+        </linearGradient>
+        <linearGradient id="dw-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.96" />
+        </linearGradient>
+        <linearGradient id="dw-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#DCE8FF" />
+        </linearGradient>
+        <filter id="dw-shadow" x="-20%" y="-50%" width="140%" height="220%">
+          <feGaussianBlur stdDeviation="26" />
+        </filter>
+        <filter id="dw-soft" x="-20%" y="-30%" width="140%" height="160%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+      </defs>
+      <path d={roundedPoly(quad(W * 0.86, H * 0.5, 150), 30 * scale)} fill="#6F97FF" opacity={0.16} filter="url(#dw-shadow)" />
+      <path d={roundedPoly(quad(W, H), 34 * scale)} fill="url(#dw-fill)" stroke="url(#dw-stroke)" strokeWidth={3} />
+      {[0, 1, 2].map((k) => {
+        const g = (0.82 + 0.18 * layers) * (k === 2 ? breathe : 1 + (breathe - 1) * 0.4 * k);
+        return (
+          <g key={k} opacity={layers * (0.5 + 0.2 * k)}>
+            <path d={roundedPoly(quad((700 - k * 140) * g, (300 - k * 62) * g, -6 + 14 * g), 26 * scale)} fill="#7FA6FF" opacity={0.35} filter="url(#dw-shadow)" />
+            <path
+              d={roundedPoly(quad((700 - k * 140) * g, (300 - k * 62) * g, -14), 26 * scale)}
+              fill="url(#dw-glass)"
+              stroke="#FFFFFF"
+              strokeWidth={2}
+              filter={k < 2 ? "url(#dw-soft)" : undefined}
+            />
+          </g>
+        );
+      })}
+      <g transform={`translate(${lx} ${ly}) scale(${scale})`} fontFamily={FONT}>
+        <text fontSize={15} fontWeight={600} fill="#3b4260">
+          Add to your server
+        </text>
+        <text y={20} fontSize={12} fill="#7a819c">
+          Your studio · 11 channels
+        </text>
+      </g>
+    </svg>
   );
 }
 
 export const Intro: React.FC = () => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const f = useT();
 
   // A · "Run Roblox", slow push back, then a fast zoom out (0 → 31)
-  const aScale = tw(f, 0, 27, 1, 0.9, (t) => t) * tw(f, 27, 31, 1, 0.38, easeIn);
+  const aScale = tw(f, 0, 27, 1, 0.9, linear) * tw(f, 26, 32, 1, 0.3, easeIn);
   const aOpacity = tw(f, 28, 32, 1, 0, easeIn);
 
   // B · "Live ops", arrives huge and blurred, settles, drifts back, fades (32 → 66)
   const bIn = tw(f, 32, 42, 0, 1);
-  const bScale = (1.9 - 0.9 * bIn) * tw(f, 42, 62, 1, 0.84, (t) => t) * tw(f, 60, 66, 1, 0.8, easeIn);
+  const bScale = (1.9 - 0.9 * bIn) * tw(f, 40, 66, 1, 0.84, linear) * tw(f, 60, 67, 1, 0.55, easeIn);
   const bBlur = tw(f, 32, 41, 18, 0, (t) => t) + tw(f, 60, 66, 0, 10, easeIn);
   const bOpacity = Math.min(tw(f, 32, 35, 0, 1), tw(f, 61, 66, 1, 0, easeIn));
 
@@ -146,19 +163,23 @@ export const Intro: React.FC = () => {
   const rightLeft = -total / 2 + wLeft + gapL + tileW + gapR;
 
   const cIn = tw(f, 66, 74, 0, 1);
-  const split = tw(f, 96, 103, 0, 1);
-  const cScale = (1.35 - 0.35 * cIn) * tw(f, 74, 96, 1, 0.92, (t) => t) * (1 + 0.08 * split) * tw(f, 103, 128, 1, 1.03, (t) => t);
+  const split = tw(f, 96, 106, 0, 1, easeInOut);
+  const slow = tw(f, 96, 134, 1, 1.04, linear);
+  const cScale = (1.35 - 0.35 * cIn) * tw(f, 70, 96, 1, 0.92, linear) * (1 + 0.08 * split) * slow;
   const cX = leftCenter * split;
   const wordsOut = tw(f, 128, 134, 0, 1, easeIn);
 
   // Tile: spring pop, click squeeze, move to centre, fall into the window
-  const pop = spring({ frame: f - 96, fps, config: { damping: 11, stiffness: 140, mass: 0.7 } });
+  const pop = springAt(f, 102, { damping: 12, stiffness: 150, mass: 0.7 });
+  const pose = windowPose(f);
+  const [wx, wy] = tilt(0, -14, pose.angle, pose.scale, pose.cx, pose.cy);
   const squeeze = 1 - 0.05 * Math.sin(Math.PI * tw(f, 122, 130, 0, 1, (t) => t));
-  const toCenter = tw(f, 132, 142, 0, 1, easeInOut);
-  const drop = tw(f, 142, 151, 0, 1, easeIn);
-  const tileX = tileCenter * (1 - toCenter);
-  const tileScale = pop * squeeze * (1 + 0.3 * toCenter) * (1 - 0.55 * drop) * tw(f, 103, 128, 1, 1.03, (t) => t);
-  const tileY = -40 * toCenter + 70 * drop + 6 * Math.sin(f / 9);
+  const toCenter = tw(f, 131, 143, 0, 1, easeInOut);
+  const drop = tw(f, 143, 153, 0, 1, easeInOut);
+  const float = 6 * Math.sin(f / 9) * (1 - drop);
+  const tileX = (960 + tileCenter) * (1 - toCenter) + 960 * toCenter + (wx - 960) * drop;
+  const tileY = 540 + float - 60 * toCenter * (1 - drop) + (wy - 540) * drop;
+  const tileScale = pop * squeeze * (1 + 0.3 * toCenter) * (1 - 0.62 * drop) * slow;
 
   // Cursor
   const handIn = tw(f, 112, 121, 0, 1);
@@ -167,7 +188,7 @@ export const Intro: React.FC = () => {
   const handOpacity = Math.min(tw(f, 112, 115, 0, 1), tw(f, 129, 135, 1, 0));
 
   return (
-    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
       {f < 33 && (
         <div style={{ position: "absolute", inset: 0, transform: `scale(${aScale})`, opacity: aOpacity }}>
           <Phrase
@@ -203,13 +224,13 @@ export const Intro: React.FC = () => {
             position: "absolute",
             left: 960 + rightLeft,
             top: 540,
-            transform: `translateY(-50%) scale(${tw(f, 103, 128, 1, 1.03, (t) => t)})`,
+            transform: `translateY(-50%) translateX(${(1 - split) * -80}px) scale(${slow})`,
             fontFamily: FONT,
             fontSize: size,
             letterSpacing: -0.02 * size,
             whiteSpace: "pre",
-            opacity: tw(f, 97, 104, 0, 1) * (1 - wordsOut),
-            filter: `blur(${(1 - tw(f, 97, 104, 0, 1)) * 12 + wordsOut * 12}px)`,
+            opacity: tw(f, 101, 110, 0, 1) * (1 - wordsOut),
+            filter: `blur(${(1 - tw(f, 101, 110, 0, 1)) * 12 + wordsOut * 12}px)`,
             ...BLUE_TEXT,
           }}
         >
@@ -217,14 +238,14 @@ export const Intro: React.FC = () => {
         </div>
       )}
       <DropWindow f={f} />
-      {f >= 96 && f < 152 && (
+      {f >= 102 && f < 154 && (
         <div
           style={{
             position: "absolute",
-            left: 960 + tileX,
-            top: 540 + tileY,
-            transform: `translate(-50%, -50%) rotate(${-4 * (1 - pop) - 2}deg) scale(${tileScale})`,
-            opacity: 1 - tw(f, 146, 151, 0, 1),
+            left: tileX,
+            top: tileY,
+            transform: `translate(-50%, -50%) rotate(${-4 * (1 - pop) - 2 * (1 - drop)}deg) scale(${tileScale})`,
+            opacity: 1 - tw(f, 148, 154, 0, 1),
           }}
         >
           <BrickTile />

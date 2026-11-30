@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { BLUE_TEXT, C, FONT, easeIn, easeInOut, tw } from "../lib";
+import { AbsoluteFill, interpolate, random } from "remotion";
+import { BLUE_TEXT, FONT, easeIn, easeInOut, linear, smooth, springAt, tw, useT } from "../lib";
 import { Phone } from "../ui/Phone";
 
 export const PROGRESS_START = 294;
@@ -13,34 +13,33 @@ function countAt(f: number) {
   return Math.round(interpolate(f, [336, 378], [63, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => 1 - Math.pow(1 - t, 2.6) }));
 }
 
-/** Screen x of the fill's right end over time (the camera slowly pans, then zooms out). */
-const fillEndAt = (f: number) =>
-  interpolate(f, [333, 350, 363, 378, 384], [1900, 1645, 1613, 1536, 1321], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => t });
+/** Screen x of the fill's right end: it races in, then eases to a stop (one curve, no change of speed mid-way). */
+const fillEndAt = (f: number) => tw(f, 333, 382, 1900, 1530, (t) => 1 - Math.pow(1 - t, 3));
 
 const CONFETTI_COLORS = ["#0D47E0", "#0A84FF", "#00C0F0", "#7CC8FF", "#F5A0F0", "#3D6CFF", "#5A33FB"];
 
+/** Confetti bursting from behind the check circle: fast at first, then slowing and falling, growing as it nears the camera. */
 function Confetti({ f }: { f: number }) {
   const t0 = 392;
   if (f < t0) return null;
-  const pieces = Array.from({ length: 46 }, (_, i) => {
+  const t = f - t0;
+  const fade = tw(f, 422, 432, 1, 0, easeIn);
+  const pieces = Array.from({ length: 34 }, (_, i) => {
     const r = (k: string) => random(`c-${i}-${k}`);
-    const angle = -Math.PI / 2 + (r("a") - 0.5) * Math.PI * 1.9;
-    const speed = 22 + r("s") * 34;
-    const size = 26 + Math.pow(r("z"), 1.8) * 190;
-    const t = (f - t0) / 1; // frames
-    const drag = Math.pow(0.95, t);
-    const dist = speed * ((1 - Math.pow(0.95, t)) / 0.05);
-    const start = 240 + r("o") * 120;
-    const x = 960 + Math.cos(angle) * (start + dist) * 1.25;
-    const y = 560 + Math.sin(angle) * (start + dist) + 0.32 * t * t * 0.5 * (1 - drag * 0.2);
-    const rot = r("r") * 360 + t * (r("w") - 0.5) * 18;
-    const flip = Math.cos(t * (0.15 + r("f") * 0.25) + r("p") * 6);
-    const blur = size > 110 ? (size - 110) / 9 : 0;
-    const k = Math.floor(r("c") * CONFETTI_COLORS.length);
+    const angle = -Math.PI / 2 + (r("a") - 0.5) * Math.PI * 1.95;
+    const speed = 30 + r("s") * 42;
+    const travel = speed * ((1 - Math.pow(0.9, t)) / 0.1); // geometric slowdown
+    const depth = 0.55 + r("z") * 1.6; // nearer pieces are larger, faster on screen and out of focus
+    const size = (38 + r("w") * 78) * depth * (1 + t * 0.012);
+    const x = 960 + Math.cos(angle) * (150 + travel * depth) * 1.2;
+    const y = 590 + Math.sin(angle) * (120 + travel * depth) + 0.16 * t * t * depth;
+    const rot = r("r") * 360 + t * (r("v") - 0.5) * 16;
+    const flip = Math.cos(t * (0.14 + r("f") * 0.22) + r("p") * 6);
+    const blur = depth > 1.5 ? (depth - 1.5) * 16 : 0;
     const shape = `polygon(${(r("p1") * 30).toFixed(0)}% 0%, 100% ${(r("p2") * 30).toFixed(0)}%, ${(70 + r("p3") * 30).toFixed(0)}% 100%, 0% ${(60 + r("p4") * 40).toFixed(0)}%)`;
-    return { x, y, size, rot, flip, blur, color: CONFETTI_COLORS[k], shape, i };
+    return { x, y, size, rot, flip, blur, color: CONFETTI_COLORS[Math.floor(r("c") * CONFETTI_COLORS.length)], shape, i };
   });
-  const fade = tw(f, 424, 432, 1, 0, easeIn);
+  const pop = tw(f, t0, t0 + 4, 0, 1);
   return (
     <>
       {pieces.map((p) => (
@@ -54,9 +53,9 @@ function Confetti({ f }: { f: number }) {
             height: p.size * 0.7,
             background: p.color,
             clipPath: p.shape,
-            transform: `rotate(${p.rot}deg) scaleY(${p.flip})`,
+            transform: `rotate(${p.rot}deg) scaleY(${p.flip}) scale(${pop})`,
             filter: p.blur ? `blur(${p.blur}px)` : undefined,
-            opacity: fade * (p.size > 120 ? 0.85 : 1),
+            opacity: fade * pop,
           }}
         />
       ))}
@@ -64,24 +63,27 @@ function Confetti({ f }: { f: number }) {
   );
 }
 
-/** Ribbon of light that trails the phone, then thins into the progress bar. */
-function Ribbon({ f }: { f: number }) {
-  const opacity = Math.min(tw(f, 302, 310, 0, 1), tw(f, 333, 337, 1, 0));
+/**
+ * Ribbon of light that pours out from behind the phone, then thins into the progress bar.
+ * Its left end stays hidden behind the phone, then off screen: no hard edge is ever visible.
+ */
+function Ribbon({ f, x0 }: { f: number; x0: number }) {
+  const opacity = Math.min(tw(f, 300, 308, 0, 1), tw(f, 333, 337, 1, 0));
   if (opacity <= 0) return null;
-  const x0 = interpolate(f, [300, 306, 316, 322], [520, 420, 240, -120], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const hl = interpolate(f, [300, 308, 316, 324, 333], [600, 1000, 900, 300, BAR_H], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut });
-  const hr = interpolate(f, [300, 320, 333], [200, 230, BAR_H], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const neck = interpolate(f, [300, 318, 333], [1100, 700, 200], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const soft = interpolate(f, [300, 312, 330], [26, 14, 2], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const hl = interpolate(f, [300, 309, 317, 326, 333], [520, 1040, 980, 330, BAR_H], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: smooth });
+  const hr = interpolate(f, [300, 318, 333], [190, 215, BAR_H], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: smooth });
+  const neck = interpolate(f, [300, 316, 333], [1000, 820, 300], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: smooth });
+  const reach = Math.max(x0 + neck + 120, interpolate(f, [300, 312], [x0 + 700, 2200], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: smooth }));
+  const soft = interpolate(f, [300, 314, 332], [30, 16, 1.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const y = BAR_Y;
-  const d = `M ${x0} ${y - hl / 2} C ${x0 + neck * 0.55} ${y - hl / 2}, ${x0 + neck * 0.45} ${y - hr / 2}, ${x0 + neck} ${y - hr / 2} L 2100 ${y - hr / 2} L 2100 ${y + hr / 2} L ${x0 + neck} ${y + hr / 2} C ${x0 + neck * 0.45} ${y + hr / 2}, ${x0 + neck * 0.55} ${y + hl / 2}, ${x0} ${y + hl / 2} Z`;
+  const d = `M ${x0} ${y - hl / 2} C ${x0 + neck * 0.5} ${y - hl / 2}, ${x0 + neck * 0.5} ${y - hr / 2}, ${x0 + neck} ${y - hr / 2} L ${reach} ${y - hr / 2} L ${reach} ${y + hr / 2} L ${x0 + neck} ${y + hr / 2} C ${x0 + neck * 0.5} ${y + hr / 2}, ${x0 + neck * 0.5} ${y + hl / 2}, ${x0} ${y + hl / 2} Z`;
   return (
-    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity, filter: `blur(${soft}px)` }}>
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity, filter: `blur(${soft}px)`, overflow: "visible" }}>
       <defs>
-        <linearGradient id="rib" x1="0" x2="1">
-          <stop offset="0" stopColor="#7A86FF" stopOpacity="0.85" />
-          <stop offset="0.35" stopColor="#3F4CF2" />
-          <stop offset="0.8" stopColor="#4C66F5" />
+        <linearGradient id="rib" gradientUnits="userSpaceOnUse" x1="0" x2="1920">
+          <stop offset="0" stopColor="#8E96FF" />
+          <stop offset="0.3" stopColor="#4450F2" />
+          <stop offset="0.75" stopColor="#4C66F5" />
           <stop offset="1" stopColor="#7AA7FF" />
         </linearGradient>
       </defs>
@@ -91,15 +93,17 @@ function Ribbon({ f }: { f: number }) {
 }
 
 export const Progress: React.FC = () => {
-  const f = useCurrentFrame() + PROGRESS_START;
-  const { fps } = useVideoConfig();
+  const f = useT(PROGRESS_START);
 
-  // Phone swinging out of the tunnel, light trailing behind it
-  const swing = tw(f, 294, 322, 0, 1, (t) => t);
-  const phoneX = interpolate(swing, [0, 0.45, 0.78, 1], [760, 300, 120, -560]);
-  const phoneY = interpolate(swing, [0, 0.45, 1], [1080, 580, 600]);
-  const phoneRot = interpolate(swing, [0, 0.45, 1], [-66, -12, 6]);
-  const phoneOpacity = tw(f, 294, 297, 0, 1) * tw(f, 318, 322, 1, 0);
+  // A phone swings up out of the tunnel, crosses the frame to the left, and the light pours out from behind it.
+  const at = (frames: number[], values: number[]) => interpolate(f, frames, values, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: smooth });
+  const phoneX = at([296, 305, 315, 324], [1250, 420, 110, -760]);
+  const phoneY = at([296, 305, 324], [1560, 690, 600]);
+  const phoneRot = at([296, 305, 315, 324], [-52, -24, -9, -2]);
+  const phoneScale = at([296, 306, 324], [1.9, 1.55, 1.45]);
+  const phoneOpacity = tw(f, 296, 299, 0, 1);
+  const phoneBlur = at([296, 302, 312, 318, 324], [10, 3, 1.5, 4, 10]);
+  const PHONE_W = 560;
 
   // Bar (333 → 392), counter, then the zoom out into a pill and the glass circle
   const count = countAt(f);
@@ -113,7 +117,7 @@ export const Progress: React.FC = () => {
   const barH = interpolate(shrink, [0, 1], [BAR_H, pillH]);
   const barY = interpolate(shrink, [0, 1], [BAR_Y, 586]);
   const barOpacity = Math.min(tw(f, 331, 336, 0, 1), tw(f, 391, 394, 1, 0));
-  const toCircle = spring({ frame: f - 391, fps, config: { damping: 14, stiffness: 120 } });
+  const toCircle = springAt(f, 391, { damping: 14, stiffness: 120 });
   const circleD = interpolate(toCircle, [0, 1], [180, 400]);
   const check = tw(f, 395, 405, 0, 1, easeInOut);
   const circleOut = tw(f, 426, 432, 0, 1, easeIn);
@@ -126,22 +130,22 @@ export const Progress: React.FC = () => {
   const liveIn = tw(f, 391, 398, 0, 1);
 
   return (
-    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
-      {phoneOpacity > 0 && (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ribbon f={f} x0={phoneX + PHONE_W * phoneScale * 0.2} />
+      {f >= 296 && f < 325 && (
         <div
           style={{
             position: "absolute",
             left: phoneX,
             top: phoneY,
-            transform: `translate(-50%, -50%) perspective(1200px) rotateY(${30 - 18 * swing}deg) rotateZ(${phoneRot}deg) scale(${1.7 - 0.2 * swing})`,
+            transform: `translate(-50%, -50%) rotate(${phoneRot}deg) scale(${phoneScale})`,
             opacity: phoneOpacity,
-            filter: `blur(${Math.abs(Math.sin(swing * Math.PI)) * 3}px)`,
+            filter: `blur(${phoneBlur}px)`,
           }}
         >
-          <Phone screen={2} />
+          <Phone screen={2} w={PHONE_W} h={1180} />
         </div>
       )}
-      <Ribbon f={f} />
 
       {barOpacity > 0 && (
         <div style={{ position: "absolute", inset: 0, opacity: barOpacity }}>
@@ -220,7 +224,7 @@ export const Progress: React.FC = () => {
             style={{
               position: "absolute",
               left: 960,
-              top: interpolate(circleOut, [0, 1], [603, 540]),
+              top: interpolate(circleOut, [0, 1], [603, 600]),
               width: circleD,
               height: circleD,
               transform: `translate(-50%, -50%) scale(${1 - 0.38 * circleOut})`,

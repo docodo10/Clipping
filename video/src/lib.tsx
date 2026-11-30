@@ -1,7 +1,7 @@
 import { loadFont } from "@remotion/google-fonts/Inter";
 import { measureText } from "@remotion/layout-utils";
 import React from "react";
-import { Easing, interpolate } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 const font = loadFont("normal", { weights: ["400", "500", "600"], subsets: ["latin"] });
 export const FONT = font.fontFamily;
@@ -35,6 +35,48 @@ export const DEEP_TEXT: React.CSSProperties = {
 export const ease = Easing.bezier(0.22, 1, 0.36, 1); // easeOutQuint-like
 export const easeIn = Easing.bezier(0.55, 0, 1, 0.45);
 export const easeInOut = Easing.bezier(0.65, 0, 0.35, 1);
+
+/**
+ * Time in "reference frames" (30 per second), offset by the scene's start. The timeline is written in these units;
+ * at 60 fps the value is fractional, so every animation gets twice as many in-between positions.
+ */
+export const BASE_FPS = 30;
+export function useT(start = 0) {
+  const { fps } = useVideoConfig();
+  return (useCurrentFrame() * BASE_FPS) / fps + start;
+}
+
+/** Spring that starts at reference frame `start`. */
+export const springAt = (f: number, start: number, config: { damping: number; stiffness: number; mass?: number }) =>
+  spring({ frame: Math.max(0, f - start), fps: BASE_FPS, config });
+
+/** Point of a plane tilted back by `angle` degrees (top edge away), seen from distance d: fake 3D with exact 2D maths. */
+export function tilt(x: number, y: number, angle: number, scale: number, cx: number, cy: number, d = 1400): [number, number] {
+  const rad = (angle * Math.PI) / 180;
+  const s = (d / (d - y * Math.sin(rad))) * scale;
+  return [cx + x * s, cy + y * Math.cos(rad) * s];
+}
+
+/** SVG path of a polygon with rounded corners. */
+export function roundedPoly(pts: [number, number][], r: number) {
+  const n = pts.length;
+  const toward = (a: [number, number], b: [number, number]) => {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const t = Math.min(r / (Math.hypot(dx, dy) || 1), 0.5);
+    return [a[0] + dx * t, a[1] + dy * t];
+  };
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a = toward(pts[i], pts[(i + n - 1) % n]);
+    const b = toward(pts[i], pts[(i + 1) % n]);
+    d += `${i ? "L" : "M"} ${a[0].toFixed(2)} ${a[1].toFixed(2)} Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${b[0].toFixed(2)} ${b[1].toFixed(2)} `;
+  }
+  return `${d}Z`;
+}
+
+export const smooth = Easing.bezier(0.4, 0, 0.2, 1);
+export const linear = (t: number) => t;
 
 /** interpolate() with clamping and an easing, from frame a to frame b. */
 export const tw = (f: number, a: number, b: number, from: number, to: number, e: (t: number) => number = ease) =>

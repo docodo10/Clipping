@@ -1,79 +1,81 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { C, Phrase, easeIn, easeInOut, tw } from "../lib";
+import { AbsoluteFill } from "remotion";
+import { Phrase, easeIn, linear, smooth, tw, useT } from "../lib";
 import { Phone } from "../ui/Phone";
 
 export const TUNNEL_START = 174;
 
-const R = 600; // distance from the tunnel axis to each wall
-const BASE_W = 560; // phone drawn at this size, then scaled up
+/**
+ * Four phones lie on the walls of a tunnel and run toward the horizon; the camera looks down its axis.
+ * The far ends of the phones frame an opening of about 760 × 500 px: the kinetic lines stay inside it.
+ */
+const PERSPECTIVE = 1000;
+const BASE_W = 560;
 const BASE_H = 934;
 const SCALE = 1.82;
 const PW = BASE_W * SCALE;
 const PH = BASE_H * SCALE;
+const FAR = -1150; // depth of the phones' far end
+const RX = 820; // left and right walls
+const RY = 560; // top and bottom walls
 const walls = [
-  { k: 0, depth: -150, screen: 0 },
-  { k: 1, depth: -120, screen: 1 },
-  { k: 2, depth: -170, screen: 2 },
-  { k: 3, depth: -140, screen: 3 },
+  { k: 0, r: RY, screen: 0, shift: 60 },
+  { k: 1, r: RX, screen: 1, shift: 0 },
+  { k: 2, r: RY, screen: 2, shift: 90 },
+  { k: 3, r: RX, screen: 3, shift: 30 },
 ];
+const TEXT = 64;
 
-/** 3D tunnel of phones (the camera rolls and moves forward), with the kinetic lines in the middle. */
 export const Tunnel: React.FC = () => {
-  const f = useCurrentFrame() + TUNNEL_START;
+  const f = useT(TUNNEL_START);
 
-  const flyIn = tw(f, 188, 216, 0, 1);
+  // The phones come in from outside the frame while the camera rolls, drift slowly, then the camera flies through.
+  const flyIn = tw(f, 187, 218, 0, 1);
+  const hold = tw(f, 214, 290, 0, 1, linear);
   const exit = tw(f, 284, 300, 0, 1, easeIn);
-  const camZ = tw(f, 214, 284, 0, 70, (t) => t);
-  const roll = -95 * (1 - flyIn) - 18 + tw(f, 214, 284, 0, 9, (t) => t) + 75 * exit;
-  const zoom = (1.75 - 0.75 * flyIn) * (1 + 0.9 * exit);
-  const tunnelOpacity = tw(f, 188, 193, 0, 1);
+  const zoom = (3.3 - 2.3 * flyIn) * (1 - 0.06 * hold) * (1 + 3.2 * exit);
+  const roll = -70 * (1 - flyIn) - 17 + 9 * hold + 38 * exit;
+  const opacity = tw(f, 187, 192, 0, 1) * tw(f, 295, 300, 1, 0);
+  const blur = (1 - tw(f, 187, 200, 0, 1)) * 10 + exit * 14;
 
-  // Lines of text
-  const p1Scale = tw(f, 174, 222, 1.06, 0.86, (t) => t);
-  const p1Out = tw(f, 218, 223, 0, 1, easeIn);
+  const p1Out = tw(f, 216, 223, 0, 1, easeIn);
   const p2Out = tw(f, 256, 263, 0, 1, easeIn);
-  const p3In = tw(f, 263, 272, 0, 1);
-  const p3Out = tw(f, 286, 293, 0, 1, easeIn);
+  const p3In = tw(f, 263, 273, 0, 1);
+  const p3Out = tw(f, 285, 293, 0, 1, easeIn);
 
   return (
-    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
-      <div style={{ position: "absolute", inset: 0, perspective: 1000, perspectiveOrigin: "50% 50%", opacity: tunnelOpacity, transform: `scale(${zoom})` }}>
-        <div
-          style={{
-            position: "absolute",
-            left: 960,
-            top: 540,
-            transformStyle: "preserve-3d",
-            transform: `translateZ(${camZ}px) rotateZ(${roll}deg)`,
-          }}
-        >
-          {walls.map((w, i) => (
-            <div
-              key={i}
-              style={{
-                position: "absolute",
-                left: -PW / 2,
-                top: -PH / 2,
-                width: PW,
-                height: PH,
-                transformStyle: "preserve-3d",
-                transform: `rotateZ(${w.k * 90}deg) translateY(${R}px) translateZ(${w.depth}px) rotateX(90deg)`,
-              }}
-            >
-              <div style={{ width: BASE_W, height: BASE_H, transform: `scale(${SCALE})`, transformOrigin: "0 0" }}>
-                <Phone screen={w.screen} w={BASE_W} h={BASE_H} />
-              </div>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      {opacity > 0 && (
+        <div style={{ position: "absolute", inset: 0, opacity, filter: blur > 0.05 ? `blur(${blur}px)` : undefined }}>
+          <div style={{ position: "absolute", inset: 0, perspective: PERSPECTIVE, transform: `scale(${zoom}) rotate(${roll}deg)` }}>
+            <div style={{ position: "absolute", left: 960, top: 540, transformStyle: "preserve-3d" }}>
+              {walls.map((w) => (
+                <div
+                  key={w.k}
+                  style={{
+                    position: "absolute",
+                    left: -PW / 2,
+                    top: -PH / 2,
+                    width: PW,
+                    height: PH,
+                    transform: `rotateZ(${w.k * 90}deg) translateY(${w.r}px) translateZ(${FAR + PH / 2 - w.shift}px) rotateX(90deg)`,
+                  }}
+                >
+                  <div style={{ width: BASE_W, height: BASE_H, transform: `scale(${SCALE})`, transformOrigin: "0 0" }}>
+                    <Phone screen={w.screen} w={BASE_W} h={BASE_H} />
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {f < 224 && (
-        <div style={{ position: "absolute", inset: 0, transform: `scale(${p1Scale * (1 - 0.12 * p1Out)})`, opacity: 1 - p1Out, filter: `blur(${p1Out * 10}px)` }}>
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${tw(f, 174, 222, 1.5, 1, smooth) * (1 - 0.12 * p1Out)})`, opacity: 1 - p1Out, filter: `blur(${p1Out * 10}px)` }}>
           <Phrase
             frame={f}
-            size={86}
+            size={TEXT}
             words={[
               { text: "Just", at: 172 },
               { text: "type", at: 177, blue: true },
@@ -84,10 +86,10 @@ export const Tunnel: React.FC = () => {
         </div>
       )}
       {f >= 221 && f < 264 && (
-        <div style={{ position: "absolute", inset: 0, transform: `scale(${1 - 0.15 * p2Out})`, opacity: 1 - p2Out, filter: `blur(${p2Out * 10}px)` }}>
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${tw(f, 221, 263, 1.04, 0.98, linear) * (1 - 0.15 * p2Out)})`, opacity: 1 - p2Out, filter: `blur(${p2Out * 10}px)` }}>
           <Phrase
             frame={f}
-            size={86}
+            size={TEXT}
             gap={0.24}
             words={[
               { text: "Codes.", at: 221, blue: true },
@@ -97,19 +99,19 @@ export const Tunnel: React.FC = () => {
           />
         </div>
       )}
-      {f >= 263 && (
+      {f >= 263 && f < 294 && (
         <div
           style={{
             position: "absolute",
             inset: 0,
-            transform: `scale(${(1.55 - 0.55 * p3In) * (1 - 0.1 * p3Out)})`,
+            transform: `scale(${(1.5 - 0.5 * p3In) * tw(f, 273, 290, 1, 0.97, linear) * (1 + 0.5 * p3Out)})`,
             opacity: Math.min(p3In * 1.4, 1) * (1 - p3Out),
             filter: `blur(${(1 - p3In) * 14 + p3Out * 12}px)`,
           }}
         >
           <Phrase
             frame={f}
-            size={80}
+            size={TEXT + 6}
             enterFrames={2}
             gap={0.24}
             words={[
@@ -121,7 +123,6 @@ export const Tunnel: React.FC = () => {
           />
         </div>
       )}
-      <div style={{ position: "absolute", inset: 0, background: C.bg, opacity: tw(f, 296, 300, 0, 1, easeInOut), pointerEvents: "none" }} />
     </AbsoluteFill>
   );
 };

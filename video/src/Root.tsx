@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Composition, continueRender, delayRender } from "remotion";
 import { fontsReady } from "./lib";
-import { Promo, PROMO_FRAMES } from "./Promo";
+import { Promo, PROMO_REF_FRAMES } from "./Promo";
 
 /** Renders nothing until Inter is loaded, so text measurements are right from the first frame. */
 const FontGate: React.FC = () => {
@@ -16,6 +16,9 @@ const FontGate: React.FC = () => {
   return ready ? <Promo /> : null;
 };
 
+/** 60 fps: twice the in-between positions of the 30 fps reference, which is what makes fast moves read as smooth. */
+const FPS = 60;
+
 export const Root: React.FC = () => (
-  <Composition id="Promo" component={FontGate} durationInFrames={PROMO_FRAMES} fps={30} width={1920} height={1080} />
+  <Composition id="Promo" component={FontGate} durationInFrames={(PROMO_REF_FRAMES * FPS) / 30} fps={FPS} width={1920} height={1080} />
 );
