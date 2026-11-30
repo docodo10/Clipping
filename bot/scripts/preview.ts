@@ -1,0 +1,134 @@
+/**
+ * Aperçu local de l'interface, sans compte Discord ni jeton.
+ *   npm run preview  → previews/out/*.html, et des PNG si Playwright est installé
+ * Chaque message passe aussi par le contrôle des limites de Discord.
+ */
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { ROOT } from "../src/env";
+import { SITE_NAME } from "../src/site";
+import type { GameEvent, GuildConfig, PromoCode, Report, StatsSnapshot } from "../src/types";
+import { usePreviewEmojis } from "../src/ui/emoji";
+import type { MessagePayload } from "../src/ui/kit";
+import { validateMessage } from "../src/ui/validate";
+import { codeAnnouncementView, codeCopyView, codeCreatedView, codeEndedView, codeListView } from "../src/views/codes";
+import { eventAnnouncementView, eventConfirmView, eventStatusView } from "../src/views/events";
+import { banConfirmView, banDoneView, reportView, statsPanelView } from "../src/views/moderation";
+import { helpView, moduleView, setupView } from "../src/views/setup";
+import { page, type MockMessage } from "./discord-mock";
+
+usePreviewEmojis();
+
+const NOW = Date.UTC(2026, 11, 1, 15, 21); // Tuesday, December 1, 2026, 10:21 AM in New York
+const H = 3600_000;
+const TZ = "America/New_York";
+const USERS = { "111": "theo", "222": "maya" };
+const CHANNELS = { "901": "announcements", "902": "game-ops", "903": "live-stats", "904": "reports", "905": "mod-log" };
+
+const xmas: PromoCode = { code: "XMAS", rewardAmount: 500, reward: "500 gems", createdBy: "111", createdAt: NOW, expiresAt: NOW + 48 * H, uses: 128, status: "active" };
+const codes: PromoCode[] = [
+  xmas,
+  { code: "SNOW", rewardAmount: 1, reward: "1 pet egg", createdBy: "222", createdAt: NOW - 30 * H, expiresAt: NOW + 5 * 24 * H, uses: 40, status: "active" },
+  { code: "HALLOWEEN", rewardAmount: 250, reward: "250 candy", createdBy: "111", createdAt: NOW - 40 * 24 * H, expiresAt: NOW - 30 * 24 * H, uses: 2310, status: "ended", endedAt: NOW - 30 * 24 * H },
+];
+const ended: PromoCode = { ...codes[2] };
+const saturday = Date.UTC(2026, 11, 5, 20, 0); // Saturday 3 PM in New York
+const event: GameEvent = { id: "e1", kind: "double-xp", name: "Double XP", startsAt: saturday, durationSec: 2 * 3600, status: "scheduled", createdBy: "111" };
+const report: Report = {
+  id: 214,
+  reportedId: 4821133,
+  reportedName: "Player_4821",
+  reporterId: 1290554,
+  reporterName: "Player_1290",
+  reason: "Exploiting",
+  comment: "Flying around the map and taking everyone's coins.",
+  server: "07c3e1",
+  placeId: 1818,
+  jobId: "07c3e1a2-5b6d-4e8f-9a0b-1c2d3e4f5a6b",
+  createdAt: NOW - 4 * 60_000,
+  status: "open",
+};
+const history = Array.from({ length: 24 }, (_, i) =>
+  i < 3 ? null : Math.round(420 + 720 * Math.max(0, Math.sin(((i - 7) / 24) * Math.PI * 2 - 0.3)) + (i > 18 ? 260 : 0)),
+);
+const stats: StatsSnapshot = { online: 1204, peakToday: 2310, record: 8512, recordAt: Date.UTC(2026, 10, 2), history, version: "v214", versionAt: NOW - 26 * H, updatedAt: NOW - 40_000 };
+const cfg: GuildConfig = { timezone: TZ, universeId: "5813342910", apiKey: "sealed", channels: { announcements: "901", stats: "903" } };
+const moduleSource = Buffer.from("-- LiveOps game module (preview)\n".repeat(400));
+
+type Scene = { name: string; messages: MockMessage[] };
+
+async function scenes(): Promise<Scene[]> {
+  const ban = { userId: 4821133, userName: "Player_4821", durationSec: 7 * 24 * 3600, reason: "Exploiting", by: "222", at: NOW - 60_000 };
+  return [
+    { name: "01-code-create", messages: [{ command: { user: "theo", name: "code create" }, payload: await codeCreatedView(xmas, "901") }] },
+    { name: "02-code-announcement", messages: [{ channel: "announcements", payload: await codeAnnouncementView(xmas) }] },
+    { name: "03-code-list", messages: [{ command: { user: "theo", name: "code list" }, payload: codeListView(codes) }] },
+    { name: "04-code-copy", messages: [{ command: { user: "Lumi", name: "code" }, payload: codeCopyView("XMAS") }] },
+    { name: "05-code-ended", messages: [{ command: { user: "theo", name: "code end" }, payload: await codeEndedView(ended) }] },
+    { name: "06-event-confirm", messages: [{ command: { user: "theo", name: "event create" }, payload: eventConfirmView({ ...event, draftId: "d1" }, TZ) }] },
+    { name: "07-event-scheduled", messages: [{ channel: "game-ops", payload: await eventStatusView(event) }] },
+    { name: "08-event-announcement", messages: [{ channel: "announcements", payload: await eventAnnouncementView(event) }] },
+    { name: "09-stats", messages: [{ channel: "live-stats", payload: await statsPanelView(stats, "Tower Tycoon", TZ) }] },
+    { name: "10-report", messages: [{ channel: "reports", payload: reportView(report) }] },
+    { name: "11-ban-confirm", messages: [{ command: { user: "maya", name: "ban" }, payload: banConfirmView({ ...ban, draftId: "b1" }) }] },
+    { name: "12-ban-done", messages: [{ channel: "mod-log", payload: banDoneView(ban) }] },
+    { name: "13-setup", messages: [{ command: { user: "theo", name: "setup" }, payload: setupView(cfg) }] },
+    { name: "14-module", messages: [{ command: { user: "theo", name: "setup" }, payload: moduleView("LiveOps.server.luau", moduleSource) }] },
+    { name: "15-help", messages: [{ command: { user: "theo", name: "help" }, payload: helpView() }] },
+  ];
+}
+
+async function main() {
+  const out = join(ROOT, "previews/out");
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(out, "img"), { recursive: true });
+  cpSync(join(ROOT, "assets/emojis"), join(out, "emojis"), { recursive: true });
+  const require = createRequire(import.meta.url);
+  let chromium: { launch: () => Promise<any> } | null = null;
+  try {
+    chromium = require("playwright").chromium;
+  } catch {
+    console.log("Playwright absent : pages HTML seulement (npm i -D playwright && npx playwright install chromium pour les PNG).");
+  }
+  const browser = chromium ? await chromium.launch() : null;
+  let problems = 0;
+
+  for (const scene of await scenes()) {
+    const images: Record<string, string> = {};
+    const files: Record<string, number> = {};
+    for (const m of scene.messages) {
+      for (const issue of validateMessage(m.payload as MessagePayload)) {
+        problems++;
+        console.log(`⚠ ${scene.name} : ${issue}`);
+      }
+      for (const f of m.payload.files ?? []) {
+        if (!f.name.endsWith(".png")) {
+          files[f.name] = f.attachment.length;
+          continue;
+        }
+        const file = `${scene.name}-${f.name}`;
+        writeFileSync(join(out, "img", file), f.attachment);
+        images[f.name] = `img/${file}`;
+      }
+    }
+    const html = page(scene.messages, { locale: "en", now: NOW, timeZone: TZ, users: USERS, channels: CHANNELS, emojiDir: "emojis", images, files }, SITE_NAME);
+    const htmlPath = join(out, `${scene.name}.html`);
+    writeFileSync(htmlPath, html);
+    if (browser) {
+      const p = await browser.newPage({ viewport: { width: 720, height: 400 }, deviceScaleFactor: 2 });
+      await p.goto(`file://${htmlPath}`, { waitUntil: "networkidle" });
+      await p.evaluate("document.fonts.ready");
+      await p.locator(".chat").screenshot({ path: join(out, `${scene.name}.png`) });
+      await p.close();
+    }
+  }
+  await browser?.close();
+  console.log(problems ? `${problems} problème(s) de limites Discord.` : "Tous les messages respectent les limites de Discord.");
+  console.log(`Aperçus : ${out}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,0 +1,6 @@
+node_modules/
+.env
+# Données des serveurs Discord (clés Open Cloud chiffrées, clés du module) et correspondance des emojis
+data/*
+!data/.gitkeep
+previews/out/

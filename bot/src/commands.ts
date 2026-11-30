@@ -1,0 +1,91 @@
+/**
+ * Commandes slash, en anglais.
+ * Réservées par défaut à « Manage Server » (codes, événements, stats, installation) et « Ban Members » (bans) ;
+ * chaque serveur peut changer ça dans Server Settings › Integrations.
+ */
+import {
+  ApplicationCommandOptionType as Opt,
+  ApplicationCommandType,
+  ApplicationIntegrationType,
+  InteractionContextType,
+  PermissionFlagsBits,
+  type APIApplicationCommandBasicOption,
+  type APIApplicationCommandSubcommandOption,
+  type RESTPostAPIChatInputApplicationCommandsJSONBody,
+} from "discord.js";
+
+const str = (
+  name: string,
+  description: string,
+  o: { required?: boolean; max?: number; min?: number; autocomplete?: boolean } = {},
+): APIApplicationCommandBasicOption => ({
+  type: Opt.String,
+  name,
+  description,
+  required: o.required ?? false,
+  max_length: o.max,
+  min_length: o.min,
+  autocomplete: o.autocomplete,
+});
+
+const sub = (name: string, description: string, options: APIApplicationCommandBasicOption[] = []): APIApplicationCommandSubcommandOption => ({
+  type: Opt.Subcommand,
+  name,
+  description,
+  options,
+});
+
+const MANAGE = PermissionFlagsBits.ManageGuild.toString();
+const BAN = PermissionFlagsBits.BanMembers.toString();
+
+const base = (name: string, description: string, permissions: string | null) => ({
+  type: ApplicationCommandType.ChatInput as const,
+  name,
+  description,
+  default_member_permissions: permissions,
+  contexts: [InteractionContextType.Guild],
+  integration_types: [ApplicationIntegrationType.GuildInstall],
+});
+
+export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
+  {
+    ...base("code", "Promo codes for your game", MANAGE),
+    options: [
+      sub("create", "Create a code, live in game right away", [
+        str("code", "What players type, like XMAS", { required: true, min: 3, max: 20 }),
+        str("reward", "What each player gets, like 500 gems", { required: true, max: 60 }),
+        str("duration", "How long it works, like 48h or 7d. Empty: no end", { max: 20 }),
+      ]),
+      sub("list", "Active and ended codes"),
+      sub("end", "End a code now", [str("code", "The code to end", { required: true, max: 20, autocomplete: true })]),
+    ],
+  },
+  {
+    ...base("event", "Live events in every server", MANAGE),
+    options: [
+      sub("create", "Schedule an event, like Double XP on Saturday", [
+        str("name", "Event name, like Double XP", { required: true, max: 40 }),
+        str("when", "When it starts, like saturday 3pm or now", { required: true, max: 60 }),
+        str("duration", "How long, like 2h. Default: 1h", { max: 20 }),
+      ]),
+    ],
+  },
+  {
+    ...base("stats", "Live stats in a channel", MANAGE),
+    options: [sub("panel", "Post the live stats panel")],
+  },
+  {
+    ...base("ban", "Ban a player from every server of the game", BAN),
+    options: [
+      str("player", "Roblox username or user ID", { required: true, max: 40 }),
+      str("duration", "Like 1d, 7d or perm", { required: true, max: 20 }),
+      str("reason", "Shown to the player", { required: true, max: 400 }),
+    ],
+  },
+  {
+    ...base("unban", "Lift a ban", BAN),
+    options: [str("player", "Roblox username or user ID", { required: true, max: 40, autocomplete: true })],
+  },
+  { ...base("setup", "Connect your game and pick channels", MANAGE) },
+  { ...base("help", "How the bot works", null) },
+];

@@ -1,0 +1,119 @@
+# Bot Discord pour studios Roblox
+
+Le bot pilote un jeu Roblox depuis Discord, sans toucher au code du jeu, une fois un module posé :
+
+| Commande | Ce qui se passe |
+| --- | --- |
+| `/code create code:XMAS reward:500 gems duration:48h` | Le code marche tout de suite dans tous les serveurs. L'annonce part dans le salon choisi et le compteur d'utilisations se met à jour seul. |
+| `/code list`, `/code end` | Codes actifs et terminés. Un code terminé est refusé en jeu immédiatement. |
+| `/event create name:Double XP when:saturday 3pm duration:2h` | L'événement s'allume à l'heure dite dans tous les serveurs, puis s'éteint. Boutons *Start now*, *Cancel*, *End now*. |
+| `/stats panel` | Panneau de stats en direct (joueurs connectés, pic du jour, record, 24 h), mis à jour chaque minute. |
+| Signalement en jeu (`/report Pseudo motif`) | Un message dans le salon des signalements, avec un fil pour en discuter et les boutons *Ban*, *Dismiss*, *Roblox profile* et *Join server*. |
+| `/ban player duration reason`, `/unban` | Ban dans toute l'expérience (Open Cloud, User Restrictions), journal avec bouton *Unban*. |
+| `/setup`, `/help` | Installation en 4 étapes, mode d'emploi. |
+
+L'interface est en anglais : messages, commandes, cartes et textes en jeu.
+Une date tapée en français (« samedi 15h ») est quand même comprise.
+
+## Démarrer
+
+Il faut Node 22 ou plus récent.
+
+1. **Application Discord.** Sur <https://discord.com/developers/applications>, créez une application, puis notez son *Application ID* et le *token* du bot.
+   Aucun privilège n'est nécessaire (pas de *Message Content*).
+   Lien d'invitation : `https://discord.com/oauth2/authorize?client_id=<APP_ID>&scope=bot+applications.commands&permissions=309237746688`.
+   Ce lien donne les permissions *View Channels*, *Send Messages*, *Send Messages in Threads*, *Create Public Threads*, *Attach Files* et *Read Message History*.
+2. **Configuration.** `cp .env.example .env` puis remplissez :
+   - `DISCORD_TOKEN`, `DISCORD_APP_ID` ;
+   - `BOT_SECRET` (32 caractères ou plus, par exemple `openssl rand -base64 48`) ;
+   - `PUBLIC_URL` ;
+   - `DEV_GUILD_ID` pour tester.
+
+   ⚠️ Ne changez jamais `BOT_SECRET` une fois des jeux connectés : il déchiffre leurs clés.
+3. **Installation et emojis.**
+   ```bash
+   npm install
+   npm run emojis:sync          # envoie les 77 emojis dans l'application Discord (une fois, puis à chaque changement)
+   npm run commands:register    # commandes slash : tout de suite sur DEV_GUILD_ID, sinon partout (jusqu'à 1 h)
+   npm start                    # ou npm run dev pendant le développement
+   ```
+
+### Hébergement
+
+- **Adresse publique en HTTPS.** Le module en jeu appelle le bot en HTTP (signalements, démarrage des serveurs).
+  Le serveur HTTP écoute sur `HTTP_PORT` (8080 par défaut). Mettez-le derrière une adresse HTTPS publique et renseignez-la dans `PUBLIC_URL`.
+  Ça peut être un reverse proxy, Railway, Fly.io, Render… En local, un tunnel suffit (`cloudflared tunnel --url http://localhost:8080`).
+  `GET /health` répond `{"ok":true}`.
+- **Données.** Elles sont écrites dans `DATA_DIR` (par défaut `./data`), un fichier JSON par serveur Discord.
+  Elles contiennent les clés Open Cloud chiffrées en AES-256-GCM et les clés des modules. En production, utilisez un volume persistant.
+  Ce stockage suffit pour lancer et tester. Au-delà de quelques centaines de serveurs, passez à une vraie base de données (Postgres, par exemple) : tout l'accès passe par `src/store.ts`.
+- **Une seule instance à la fois.** Le planificateur et le stockage sont en mémoire.
+
+## Ce que fait un studio
+
+1. **`/setup` › Connect.**
+   - Saisir l'identifiant de l'expérience.
+   - Saisir une clé API **Open Cloud**, créée sur le Creator Dashboard (*Open Cloud › API Keys*), limitée à cette expérience, avec :
+     - **Messaging Service** : publish ;
+     - **Data Stores** : lecture, création et modification d'entrées ;
+     - **User Restrictions** : écriture (bans).
+   - Dans *Accepted IP Addresses* de la clé, autoriser l'IP du bot (ou `0.0.0.0/0`).
+
+   Le bot essaie la clé (un message de test, une écriture dans `LiveOps_Meta`) avant de l'enregistrer, chiffrée.
+2. **Get module.** Le bot envoie `LiveOps.server.luau`, déjà rempli avec l'adresse du bot et la clé privée du serveur Discord. Ensuite, dans Roblox Studio :
+   - ajouter un *Script* dans *ServerScriptService* et y coller le fichier ;
+   - activer *Game Settings › Security › Allow HTTP Requests* ;
+   - publier.
+
+   L'étape se valide au démarrage d'un serveur. *New key* change la clé si le fichier a circulé.
+3. **Salons.** Annonces, stats en direct, signalements (texte ou forum), puis le fuseau horaire des événements.
+
+### Le module en jeu (`roblox/LiveOps.server.luau`)
+
+- **Codes.** Le joueur tape `/code XMAS` dans le chat. Un menu *Codes* existant peut appeler `ReplicatedStorage.LiveOps.Redeem:InvokeServer("XMAS")`.
+  - Un code ne sert qu'une fois par joueur.
+  - Le compteur est tenu dans le data store `LiveOps_CodeUses`.
+  - Par défaut, « 500 gems » ajoute 500 à `leaderstats.Gems`.
+  - Pour une autre économie : brancher `ServerStorage.LiveOps.GrantReward` et passer `customRewards = true` en haut du fichier.
+- **Événements.** Le bot écrit le programme dans le data store `LiveOps_Events`. Chaque serveur l'allume et l'éteint lui-même à l'heure dite, **même si le bot est hors ligne à ce moment-là**.
+  - Pendant l'événement, l'attribut `ReplicatedStorage.LiveOps` `event_double_xp` vaut l'heure de fin. Le jeu le lit pour doubler l'XP.
+  - Les signaux `EventStarted` et `EventEnded` sont aussi disponibles.
+- **Signalements.** `/report Pseudo motif` dans le chat, ou `ServerStorage.LiveOps.Report:Invoke(...)` depuis l'interface du jeu.
+  - Limite : un signalement par minute et par joueur. Le bot limite aussi par serveur.
+  - Le texte des joueurs est filtré par Roblox avant l'envoi.
+  - Plusieurs signalements du même joueur en 30 minutes vont dans le même fil.
+- **Messages à l'écran.** Les joueurs voient de petits bandeaux (« Code XMAS redeemed: 500 gems », « Double XP is live! »), désactivables avec `toasts = false`.
+
+Les noms partagés avec le bot (data stores `LiveOps_*`, sujets `liveops.*`) ne dépendent pas du nom du produit.
+
+### Stats en direct
+
+- **Joueurs connectés et date de mise à jour.** Ils viennent de l'API publique de Roblox (`games.roblox.com`), relevée chaque minute. Il n'y a rien à installer pour ça.
+- **Version (« v214 »).** Elle vient du module, au démarrage des serveurs.
+- **Pic du jour et record.** Ils sont comptés à partir du moment où le bot suit le jeu. Le record n'est donc pas le record historique du jeu.
+
+## Développer
+
+```bash
+npm run typecheck   # TypeScript strict
+npm test            # parcours complet simulé : Discord et Roblox factices, 19 étapes
+npm run preview     # aperçu de chaque message dans une maquette de Discord → previews/out/*.png
+npm run emojis:build  # régénère les emojis à partir de assets/icons (SVG Streamline)
+```
+
+- **Textes.** Tous dans `src/i18n.ts`.
+- **Couleurs.** Dans `src/ui/theme.ts`.
+- **Vues.** Les messages sont construits en composants V2 de Discord dans `src/views/`. Chacun est contrôlé contre les limites de Discord : 40 composants, 4 000 caractères, 5 boutons par rangée…
+- **Police.** Discord impose la sienne dans le texte. La police choisie (Geist) apparaît dans les cartes image générées par `src/ui/cards.ts`.
+- **Sous-titres.** Ils décrivent l'action et ne portent aucune marque.
+
+### Ce qui n'a pas encore été vérifié en conditions réelles
+
+- **Le bot.** Il n'a pas encore tourné sur un vrai serveur Discord : il faut un token.
+  Le test simule les appels de discord.js et d'Open Cloud tels que documentés.
+- **Le module Luau.** Il n'a été ni exécuté ni analysé par l'outil officiel Luau : il a été relu à la main.
+  Premier essai conseillé : une place de test, avec *Enable Studio Access to API Services* activé.
+
+## Crédits
+
+Voir [CREDITS.md](CREDITS.md). Les icônes Streamline sont sous licence CC BY 4.0 : la mention doit apparaître quelque part de visible pour les utilisateurs, par exemple sur le site ou dans la description du bot.

@@ -1,0 +1,30 @@
+{
+  "name": "brickops-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "commands:register": "tsx scripts/register-commands.ts",
+    "emojis:build": "tsx scripts/build-emojis.ts",
+    "emojis:sync": "tsx scripts/sync-emojis.ts",
+    "preview": "tsx scripts/preview.ts",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "chrono-node": "^2.10.3",
+    "discord.js": "^14.28.1",
+    "satori": "^0.64.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

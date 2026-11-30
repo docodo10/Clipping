@@ -1,0 +1,18 @@
+Streamline Core Solid - sous-catégories « Interface Essential » (icônes gratuites)
+================================================================================
+
+Icônes : Streamline - https://www.streamlinehq.com
+Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
+          https://creativecommons.org/licenses/by/4.0/
+Source  : jeu « streamline » publié par Streamline sur Iconify (https://iconify.design)
+
+Vous pouvez utiliser, modifier et redistribuer ces icônes, y compris pour un usage
+commercial, à condition de créditer l'auteur. Exemple de mention :
+
+    Icons by Streamline (https://www.streamlinehq.com), licensed under CC BY 4.0
+
+Les dossiers ont été faits à partir du nom des icônes : la source ne contient pas
+les sous-catégories du site Streamline, le classement peut donc différer du leur.
+Les icônes premium de Streamline ne sont pas incluses.
+
+Les SVG utilisent fill="currentColor" : ils prennent la couleur du texte autour.

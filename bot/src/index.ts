@@ -1,0 +1,48 @@
+/**
+ * Démarrage : variables d'environnement, stockage, emojis, puis connexion à Discord et serveur HTTP.
+ *   npm run dev     → relance à chaque modification
+ *   npm start       → production
+ */
+import { Client, Events, GatewayIntentBits } from "discord.js";
+import { loadEnv } from "./env";
+import { handleInteraction } from "./interactions";
+import { initCrypto } from "./lib/crypto";
+import { startHttp } from "./http";
+import { startScheduler } from "./scheduler";
+import { flushStore, loadStore } from "./store";
+import { loadEmojiIds } from "./ui/emoji";
+
+const env = loadEnv();
+const missing = (["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET"] as const).filter((k) => !env[k]);
+if (missing.length) {
+  console.error(`Il manque ${missing.join(", ")} : copiez .env.example vers .env et remplissez-le.`);
+  process.exit(1);
+}
+
+initCrypto(env.BOT_SECRET);
+const configured = loadStore();
+const emojis = loadEmojiIds(env.DISCORD_APP_ID!);
+if (!emojis) console.warn("Emojis pas encore envoyés : lancez `npm run emojis:sync`. L'interface s'affiche sans icônes en attendant.");
+if (!env.PUBLIC_URL) console.warn("PUBLIC_URL absent : le bouton « Obtenir le module » de /setup restera indisponible.");
+
+// Le bot n'a besoin que des événements de serveur : pas de lecture des messages.
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+client.once(Events.ClientReady, (c) => {
+  console.log(`Connecté : ${c.user.tag} · ${c.guilds.cache.size} serveur(s) · ${configured} configuré(s) · ${emojis} emojis`);
+  startScheduler(c);
+});
+client.on(Events.InteractionCreate, (i) => void handleInteraction(i));
+client.on(Events.Error, (err) => console.error("Discord :", err));
+
+startHttp(client, Number(env.HTTP_PORT) || 8080);
+
+const stop = () => {
+  flushStore();
+  void client.destroy();
+  process.exit(0);
+};
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
+
+await client.login(env.DISCORD_TOKEN);
