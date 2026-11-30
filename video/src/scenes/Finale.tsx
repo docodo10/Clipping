@@ -24,12 +24,12 @@ function starAt(f: number): { x: number; y: number; size: number; rot: number } 
   const k = (frames: number[], values: number[]) =>
     interpolate(f, frames, values, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut });
   if (f < 774) {
-    const frames = [735, 741, 747, 753, 759, 765, 768, 774];
+    const frames = [729, 741, 747, 753, 759, 765, 768, 774];
     return {
       x: k(frames, [960, 960, 965, 975, 1040, 1229, 1389, 2100]),
       y: k(frames, [540, 540, 540, 540, 540, 540, 557, 1150]),
-      size: k(frames, [3600, 1050, 560, 420, 320, 250, 210, 160]),
-      rot: k(frames, [55, 22, -18, 10, -16, 18, 30, 60]),
+      size: k(frames, [5600, 1050, 560, 420, 320, 250, 210, 160]),
+      rot: k(frames, [80, 22, -18, 10, -16, 18, 30, 60]),
     };
   }
   if (f < 798) {
@@ -78,9 +78,10 @@ function Trail({ f }: { f: number }) {
 export const Finale: React.FC = () => {
   const f = useT(FINALE_START);
 
-  const flash = Math.min(tw(f, 731, 734, 0, 0.55), tw(f, 734, 739, 0.55, 0, easeIn));
+  const flash = Math.min(tw(f, 730, 735, 0, 0.5, linear), tw(f, 735, 742, 0.5, 0, linear));
   const star = starAt(f);
-  const starOpacity = f < 735 ? 0 : Math.min(tw(f, 735, 737, 0, 1), tw(f, 858, 863, 1, 0));
+  // The star fades in while it is still larger than the frame: a soft blue wash that resolves into the shape, not a pop.
+  const starOpacity = Math.min(tw(f, 731, 740, 0, 1, linear), tw(f, 858, 863, 1, 0));
   const tagOut = tw(f, 850, 856, 0, 1, easeIn);
 
   // Logo: mark from the star, then the word slides out of it, then the address types in
