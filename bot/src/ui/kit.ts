@@ -145,6 +145,15 @@ export function title(icon: EmojiName | null, heading: string, body?: Maybe<stri
   return accessory ? section(content, accessory) : text(content);
 }
 
+/** Lignes « **Libellé** valeur », plus lisibles sur téléphone qu'une longue ligne. Les valeurs vides sont ignorées. */
+export function fields(pairs: Maybe<[string, Maybe<string>]>[]): APITextDisplayComponent {
+  return text(
+    ...pairs
+      .filter((p): p is [string, string] => Boolean(p && p[1]))
+      .map(([label, value]) => `**${label}**\u2002${value}`),
+  );
+}
+
 /** Une ligne précédée de son icône (sans icône tant que les emojis ne sont pas envoyés à Discord). */
 export const iconLine = (icon: EmojiName, content: string) => `${e(icon)} ${content}`.trimStart();
 

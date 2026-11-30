@@ -3,10 +3,12 @@ import { t } from "../i18n";
 import { tzOffsetMinutes } from "../lib/time";
 import type { GuildConfig } from "../types";
 import { accent } from "../ui/theme";
-import { btn, card, channelSelect, file, iconLine, message, row, section, stringSelect, text, title } from "../ui/kit";
+import { e } from "../ui/emoji";
+import { btn, card, channelSelect, divider, file, iconLine, message, row, stringSelect, text, title } from "../ui/kit";
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
-const done = (label: string) => iconLine("ic_check", label);
+/** Titre d'étape, avec une coche une fois faite. */
+const step = (done: boolean, label: string) => `### ${done ? `${e("ic_check")} ` : ""}${label}`;
 
 /** Fuseaux proposés pour lire « samedi 15h » (25 au plus : limite d'un menu Discord). */
 export const TIMEZONES: [string, string][] = [
@@ -43,24 +45,33 @@ function utcLabel(timeZone: string) {
   return `UTC${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, "0")}` : ""}`;
 }
 
-/** Installation : le jeu, le module, les salons, le fuseau. Une coche quand c'est fait. */
+/** Installation en trois étapes, chacune avec son bouton dessous ; une étiquette au-dessus de chaque menu. */
 export function setupView(cfg: GuildConfig, moduleUrl?: string) {
   const connected = Boolean(cfg.universeId && cfg.apiKey);
+  const installed = Boolean(cfg.moduleSeenAt);
+  const channels = Boolean(cfg.channels.announcements && cfg.channels.stats && cfg.channels.reports);
   return message(
     [
       card(null, [
         title("tile_setup", t.setupTitle),
-        connected
-          ? section(done(t.setupConnected(cfg.universeId!)), btn.plain({ id: "setup:connect", label: t.setupChangeBtn, emoji: "ic_edit" }))
-          : section(iconLine("ic_cloud", t.setupConnect), btn.go({ id: "setup:connect", label: t.setupConnectBtn, emoji: "ic_login" })),
-        section(
-          cfg.moduleSeenAt ? done(t.setupModuleDone) : iconLine("ic_module", t.setupModule),
-          moduleUrl ? btn.link(moduleUrl, t.setupModuleBtn, "ic_download") : btn.plain({ id: "setup:module", label: t.setupModuleBtn, emoji: "ic_download" }),
+        divider(),
+        text(step(connected, t.setupStepGame), connected ? t.setupGameOn(cfg.universeId!) : t.setupGameOff),
+        row(
+          connected
+            ? btn.plain({ id: "setup:connect", label: t.setupChangeBtn, emoji: "ic_edit" })
+            : btn.go({ id: "setup:connect", label: t.setupConnectBtn, emoji: "ic_login" }),
         ),
-        text(iconLine("ic_megaphone", t.setupChannels)),
+        divider(),
+        text(step(installed, t.setupStepModule), installed ? t.setupModuleOn : t.setupModuleOff),
+        row(moduleUrl ? btn.link(moduleUrl, t.setupModuleBtn, "ic_download") : btn.plain({ id: "setup:module", label: t.setupModuleBtn, emoji: "ic_download" })),
+        divider(),
+        text(step(channels, t.setupStepChannels), t.setupAnnLabel),
         channelSelect("setup:ch:announcements", t.setupAnnPh, TEXT_CHANNELS, cfg.channels.announcements),
+        text(t.setupStatsLabel),
         channelSelect("setup:ch:stats", t.setupStatsPh, TEXT_CHANNELS, cfg.channels.stats),
+        text(t.setupReportsLabel),
         channelSelect("setup:ch:reports", t.setupReportsPh, [ChannelType.GuildText, ChannelType.GuildForum], cfg.channels.reports),
+        text(t.setupTzLabel),
         stringSelect(
           "setup:tz",
           t.setupTzPh,
@@ -105,9 +116,10 @@ export function connectModal(cfg: GuildConfig): APIModalInteractionResponseCallb
 
 /** Les commandes, une par ligne. */
 export function helpView() {
-  return message([card(null, [title("tile_help", t.helpTitle), text(...t.helpLines), row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" }))])], {
-    ephemeral: true,
-  });
+  return message(
+    [card(null, [title("tile_help", t.helpTitle), divider(), text(...t.helpLines), row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" }))])],
+    { ephemeral: true },
+  );
 }
 
 /** Le module en jeu : le fichier à poser, trois étapes, et de quoi changer la clé si elle a fuité. */
@@ -116,8 +128,9 @@ export function moduleView(fileName: string, content: Buffer) {
     [
       card(null, [
         title("tile_module", t.moduleTitle),
+        divider(),
         file(fileName),
-        text(...t.moduleSteps.map((step, i) => `${i + 1}. ${step}`)),
+        text(...t.moduleSteps.map((s, i) => `${i + 1}. ${s}`)),
         text(t.modulePrivate),
         row(btn.plain({ id: "setup:module-rotate", label: t.moduleRotate, emoji: "ic_refresh" })),
       ]),

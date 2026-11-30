@@ -22,6 +22,21 @@ export const t = {
   expired: "This confirmation expired. Run the command again.",
   gone: "This doesn't exist anymore.",
 
+  // Libellés des lignes « Libellé valeur »
+  fReward: "Reward",
+  fEnds: "Ends",
+  fUses: "Uses",
+  fPosted: "Posted in",
+  fStarts: "Starts",
+  fWhen: "When",
+  fDuration: "Duration",
+  fStatus: "Status",
+  fReason: "Reason",
+  fReportedBy: "By",
+  fBy: "By",
+  fShown: "Shown to the player",
+  fEnded: "Ended",
+
   // Codes
   codeLiveTitle: (code: string) => `\`${code}\` is live`,
   codeEndedTitle: (code: string) => `\`${code}\` ended`,
@@ -97,6 +112,17 @@ export const t = {
 
   // Setup
   setupTitle: "Setup",
+  setupStepGame: "1 · Game",
+  setupStepModule: "2 · Game module",
+  setupStepChannels: "3 · Channels",
+  setupGameOff: "Not connected yet.",
+  setupGameOn: (id: string) => `Connected · \`${id}\``,
+  setupModuleOff: "Add it once in Roblox Studio, then publish.",
+  setupModuleOn: "Installed and running.",
+  setupAnnLabel: "Announcements",
+  setupStatsLabel: "Live stats",
+  setupReportsLabel: "Reports",
+  setupTzLabel: "Time zone",
   setupConnect: "**Connect your game**",
   setupConnected: (id: string) => `**Game connected** · \`${id}\``,
   setupConnectBtn: "Connect",
@@ -137,6 +163,8 @@ export const t = {
   // Server template
   templateTitle: "Server template",
   templateStylePh: "Channel name style",
+  templateStyleLabel: "Channel name style",
+  templateBotChannels: "Bot channels",
   templateCreate: "Create channels",
   templateUpdate: "Update channels",
   templateDoneTitle: "Server ready",
@@ -152,12 +180,12 @@ export const t = {
   // Help
   helpTitle: "Commands",
   helpLines: [
-    "`/template` Channels, roles and permissions, built for you",
-    "`/code create` A promo code, live in game right away",
-    "`/event create` An event that starts on schedule",
-    "`/stats panel` Live player stats in a channel",
-    "`/ban` `/unban` Bans in every server of the game",
-    "`/setup` Connect your game and pick channels",
+    "`/template` Build the server",
+    "`/setup` Connect your game",
+    "`/code create` New promo code",
+    "`/event create` Schedule an event",
+    "`/stats panel` Live player stats",
+    "`/ban` `/unban` Ban in every server",
   ],
   helpSetup: "Open setup",
 };

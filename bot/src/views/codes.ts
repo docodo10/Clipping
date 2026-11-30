@@ -3,7 +3,12 @@ import { formatDuration, ts } from "../lib/time";
 import type { PromoCode } from "../types";
 import { accent } from "../ui/theme";
 import { codeCard } from "../ui/cards";
-import { btn, card, gallery, iconLine, line, message, row, section, text, title } from "../ui/kit";
+import { btn, card, divider, fields, gallery, message, row, section, text, title } from "../ui/kit";
+
+/*
+ * Mise en page commune à toutes les cartes :
+ *   titre (icône de la fonction) · trait · lignes « Libellé valeur » · boutons en bas.
+ */
 
 const fileName = (code: PromoCode) => `code-${code.code.toLowerCase()}.png`;
 
@@ -18,19 +23,22 @@ async function codeImage(c: PromoCode) {
   });
 }
 
-const ends = (c: PromoCode) => (c.expiresAt ? t.codeEnds(ts(c.expiresAt, "R")) : t.codeNoExpiry);
+const endsValue = (c: PromoCode) => (c.expiresAt ? ts(c.expiresAt, "R") : t.codeCard.noExpiry);
 
-/** Réponse au staff après /code create : le code, l'essentiel en une ligne, les actions. */
+/** Réponse au staff après /code create. */
 export async function codeCreatedView(c: PromoCode, announceChannel?: string, announceFailed = false) {
-  const posted = announceChannel
-    ? announceFailed
-      ? iconLine("ic_cloud_warn", t.codeNotPosted(`<#${announceChannel}>`))
-      : iconLine("ic_megaphone", t.codePosted(`<#${announceChannel}>`))
-    : iconLine("ic_info", t.codeNoChannel);
   return message([
     card(accent.success, [
-      title("tile_codes", t.codeLiveTitle(c.code), line(`**${c.reward}**`, ends(c), t.codeUses(num(c.uses), c.uses))),
-      text(posted),
+      title("tile_codes", t.codeLiveTitle(c.code)),
+      divider(),
+      fields([
+        [t.fReward, c.reward],
+        [t.fEnds, endsValue(c)],
+        [t.fUses, num(c.uses)],
+        announceChannel && !announceFailed ? [t.fPosted, `<#${announceChannel}>`] : null,
+      ]),
+      announceChannel && announceFailed ? text(t.codeNotPosted(`<#${announceChannel}>`)) : null,
+      announceChannel ? null : text(t.codeNoChannel),
       row(
         btn.plain({ id: `code:refresh:${c.code}`, label: t.refresh, emoji: "ic_refresh" }),
         btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy, emoji: "ic_copy" }),
@@ -40,20 +48,22 @@ export async function codeCreatedView(c: PromoCode, announceChannel?: string, an
   ]);
 }
 
-/** Même message une fois le code terminé (à la main ou à échéance) : le compte final, plus d'actions. */
+/** Le même message une fois le code terminé (à la main ou à échéance). */
 export async function codeEndedView(c: PromoCode) {
   return message([
     card(null, [
-      title(
-        "tile_codes",
-        c.endedBy ? t.codeEndedTitle(c.code) : t.codeExpiredTitle(c.code),
-        line(`**${c.reward}**`, t.codeUses(num(c.uses), c.uses), ts(c.endedAt ?? Date.now(), "R")),
-      ),
+      title("tile_codes", c.endedBy ? t.codeEndedTitle(c.code) : t.codeExpiredTitle(c.code)),
+      divider(),
+      fields([
+        [t.fReward, c.reward],
+        [t.fUses, num(c.uses)],
+        [t.fEnded, ts(c.endedAt ?? Date.now(), "R")],
+      ]),
     ]),
   ]);
 }
 
-/** Annonce publique : la carte, ce qu'on gagne, comment l'utiliser, un bouton pour copier sur mobile. */
+/** Annonce publique : la carte, puis ce qu'on gagne et comment l'utiliser. */
 export async function codeAnnouncementView(c: PromoCode) {
   const name = fileName(c);
   const ended = c.status === "ended";
@@ -62,8 +72,15 @@ export async function codeAnnouncementView(c: PromoCode) {
       card(ended ? null : accent.codes, [
         gallery({ url: `attachment://${name}`, alt: `${c.code} · ${c.reward}` }),
         ended
-          ? text(iconLine("ic_end", line(`**${c.reward}**`, t.codeEndedAt(ts(c.endedAt ?? Date.now(), "R")))))
-          : text(iconLine("ic_coupon", line(t.codeForEveryone(c.reward), ends(c))), iconLine("ic_game", t.codeRedeem(c.code))),
+          ? fields([
+              [t.fReward, c.reward],
+              [t.fEnded, ts(c.endedAt ?? Date.now(), "R")],
+            ])
+          : fields([
+              [t.fReward, `${c.reward} for everyone`],
+              [t.fEnds, endsValue(c)],
+            ]),
+        ended ? null : text(t.codeRedeem(c.code)),
         ended ? null : row(btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy, emoji: "ic_copy" })),
       ]),
     ],
@@ -76,7 +93,7 @@ export function codeCopyView(code: string) {
   return message([text("```", code, "```")], { ephemeral: true });
 }
 
-/** /code list : un code actif par ligne avec son bouton de fin, puis les codes terminés en une ligne. */
+/** /code list : un code actif par bloc, avec son bouton de fin. */
 export function codeListView(codes: PromoCode[]) {
   const active = codes.filter((c) => c.status === "active").sort((a, b) => b.createdAt - a.createdAt);
   const ended = codes.filter((c) => c.status === "ended").sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
@@ -85,17 +102,17 @@ export function codeListView(codes: PromoCode[]) {
     [
       card(null, [
         title("tile_codes", t.codeListTitle),
+        divider(),
         ...(active.length
-          ? active
-              .slice(0, 8)
-              .map((c) =>
-                section(
-                  line(`**\`${c.code}\`** ${c.reward}`, t.codeUses(num(c.uses), c.uses), ends(c)),
-                  btn.plain({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "ic_end" }),
-                ),
-              )
-          : [text(iconLine("ic_info", t.codeListEmpty))]),
-        last ? text(iconLine("ic_archive", t.codeListEnded(ended.length, last.code, num(last.uses)))) : null,
+          ? active.slice(0, 8).map((c) =>
+              section(
+                [`**\`${c.code}\`** ${c.reward}`, `${num(c.uses)} ${c.uses === 1 ? "use" : "uses"} · ${c.expiresAt ? t.codeEnds(ts(c.expiresAt, "R")) : t.codeNoExpiry}`].join("\n"),
+                btn.plain({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "ic_end" }),
+              ),
+            )
+          : [text(t.codeListEmpty)]),
+        last ? divider() : null,
+        last ? text(t.codeListEnded(ended.length, last.code, num(last.uses))) : null,
       ]),
     ],
     { ephemeral: true },

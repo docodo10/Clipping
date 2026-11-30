@@ -275,7 +275,9 @@ test("parcours complet d'un studio", async (t) => {
     const reply = find(calls, "reply")!;
     assert.ok(isEphemeral(reply.payload));
     assert.match(text(reply.payload), /Setup/);
-    assert.match(text(reply.payload), /Connect your game/);
+    assert.match(text(reply.payload), /1 · Game/);
+    assert.match(text(reply.payload), /Not connected yet/);
+    assert.match(text(reply.payload), /Announcements/, "étiquette au-dessus du menu");
     assert.equal(guild(GUILD).config.timezone, "Europe/Paris", "fuseau proposé d'après la langue de Discord");
   });
 
@@ -289,7 +291,7 @@ test("parcours complet d'un studio", async (t) => {
 
   await t.test("une bonne clé est essayée, chiffrée, et le nom du jeu lu", async () => {
     const calls = await run("modal", { customId: "setup:connect-modal", fields: { universe: "5813342910", apikey: API_KEY } });
-    assert.match(text(find(calls, "editReply")?.payload), /Game connected/);
+    assert.match(text(find(calls, "editReply")?.payload), /Connected · `5813342910`/);
     assert.ok(lastCloud(":publishMessage", "POST"), "message de test publié");
     assert.equal(lastCloud(":publishMessage")!.body.topic, "liveops.ping");
     assert.ok(lastCloud("/data-stores/LiveOps_Meta/entries/bot", "PATCH"));
@@ -385,7 +387,7 @@ test("parcours complet d'un studio", async (t) => {
     const ev = Object.values(guild(GUILD).events)[0];
     const firstAnnouncement = ev.announcement!.messageId;
     const start = await run("button", { customId: `event:start:${ev.id}`, messageId: ev.message!.messageId });
-    assert.match(text(find(start, "editReply")?.payload), /\*\*Live\*\*/);
+    assert.match(text(find(start, "editReply")?.payload), /Live now/);
     assert.ok(deletes.some((d) => d.messageId === firstAnnouncement), "ancienne annonce retirée");
     assert.notEqual(ev.announcement!.messageId, firstAnnouncement);
     const live = lastCloud("/data-stores/LiveOps_Events/entries/schedule", "PATCH")!.body.value.events[0];
@@ -478,7 +480,7 @@ test("parcours complet d'un studio", async (t) => {
 
       const again = await call("/v1/report", { ...report, reporterId: 777, reporterName: "Player_777", reason: "Speed" });
       assert.equal(((await again.json()) as { id: number }).id, id, "même fil pour le même joueur");
-      assert.match(text(sent.at(-1)!.payload), /also reported this player/);
+      assert.match(text(sent.at(-1)!.payload), /By\*\*.*Player.*777/);
       assert.equal(sent.at(-1)!.channelId, thread.id);
 
       assert.equal((await call("/v1/report", { ...report, reportedName: "bad name!" })).status, 400);

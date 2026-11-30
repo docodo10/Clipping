@@ -2,7 +2,7 @@ import { t } from "../i18n";
 import { STYLES, TEMPLATE, categoryName, channelName, type TemplateResult } from "../features/template";
 import type { TemplateStyle } from "../types";
 import { accent } from "../ui/theme";
-import { btn, card, iconLine, line, message, row, stringSelect, text, title } from "../ui/kit";
+import { btn, card, divider, iconLine, message, row, stringSelect, text, title } from "../ui/kit";
 
 /** Le serveur tel qu'il sera créé, dans le style choisi. */
 function preview(style: TemplateStyle) {
@@ -16,7 +16,9 @@ export function templateView(style: TemplateStyle, exists: boolean) {
     [
       card(null, [
         title("tile_flow", t.templateTitle),
+        divider(),
         text("```", preview(style), "```"),
+        text(t.templateStyleLabel),
         stringSelect(
           "template:style",
           t.templateStylePh,
@@ -31,16 +33,18 @@ export function templateView(style: TemplateStyle, exists: boolean) {
 
 /** Ce qui a été fait, et où le bot publie désormais. */
 export function templateDoneView(r: TemplateResult) {
-  const done = line(
+  const done = [
     r.created ? t.templateCreated(r.created) : null,
     r.renamed ? t.templateRenamed(r.renamed) : null,
     r.roleCreated && r.roleId ? t.templateRole(`<@&${r.roleId}>`) : null,
-  );
+  ].filter((l): l is string => Boolean(l));
   return message(
     [
       card(accent.success, [
-        title("tile_success", t.templateDoneTitle, done || t.templateUpToDate),
-        text(t.templateWired(`<#${r.channels.announcements}>`, `<#${r.channels.stats}>`, `<#${r.channels.reports}>`)),
+        title("tile_success", t.templateDoneTitle),
+        divider(),
+        text(...(done.length ? done : [t.templateUpToDate])),
+        text(`**${t.templateBotChannels}**`, `<#${r.channels.announcements}>`, `<#${r.channels.stats}>`, `<#${r.channels.reports}>`),
         r.pending ? text(t.templateRenameLater(r.pending)) : null,
       ]),
     ],

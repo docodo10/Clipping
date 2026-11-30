@@ -124,14 +124,16 @@ async function main() {
         images[f.name] = `img/${file}`;
       }
     }
-    const html = page(scene.messages, { locale: "en", now: NOW, timeZone: TZ, users: USERS, channels: CHANNELS, emojiDir: "emojis", images, files, roles: ROLES }, SITE_NAME);
-    const htmlPath = join(out, `${scene.name}.html`);
-    writeFileSync(htmlPath, html);
-    if (browser) {
-      const p = await browser.newPage({ viewport: { width: 720, height: 400 }, deviceScaleFactor: 2 });
+    const ctx = { locale: "en" as const, now: NOW, timeZone: TZ, users: USERS, channels: CHANNELS, emojiDir: "emojis", images, files, roles: ROLES };
+    // Deux largeurs : ordinateur (720 px) et téléphone (390 px), pour voir les retours à la ligne.
+    for (const [suffix, width] of [["", 720], [".mobile", 390]] as const) {
+      const htmlPath = join(out, `${scene.name}${suffix}.html`);
+      writeFileSync(htmlPath, page(scene.messages, ctx, SITE_NAME, width));
+      if (!browser) continue;
+      const p = await browser.newPage({ viewport: { width, height: 400 }, deviceScaleFactor: 2 });
       await p.goto(`file://${htmlPath}`, { waitUntil: "networkidle" });
       await p.evaluate("document.fonts.ready");
-      await p.locator(".chat").screenshot({ path: join(out, `${scene.name}.png`) });
+      await p.locator(".chat").screenshot({ path: join(out, `${scene.name}${suffix}.png`) });
       await p.close();
     }
   }
