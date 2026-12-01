@@ -163,6 +163,7 @@ export function startHttp(client: Client, port: number) {
   });
   server.requestTimeout = 10_000;
   server.headersTimeout = 10_000;
-  server.listen(port, () => console.log(`HTTP : port ${port}, prêt pour le module en jeu`));
+  const host = process.env.HTTP_HOST || undefined;
+  server.listen(port, host, () => console.log(`HTTP : ${host ? `${host}:` : "port "}${port}, prêt pour le module en jeu`));
   return server;
 }

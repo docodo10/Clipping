@@ -57,6 +57,7 @@ Il faut Node 22 ou plus récent.
 - **Adresse publique en HTTPS.** Le module en jeu appelle le bot en HTTP (signalements, démarrage des serveurs).
   Le serveur HTTP écoute sur `HTTP_PORT` (8080 par défaut). Mettez-le derrière une adresse HTTPS publique et renseignez-la dans `PUBLIC_URL`.
   Ça peut être un reverse proxy, Railway, Fly.io, Render… En local, un tunnel suffit (`cloudflared tunnel --url http://localhost:8080`).
+  Derrière un reverse proxy sur la même machine, `HTTP_HOST=127.0.0.1` le rend injoignable de l'extérieur.
   `GET /health` répond `{"ok":true}`.
 - **Données.** Elles sont écrites dans `DATA_DIR` (par défaut `./data`), un fichier JSON par serveur Discord.
   Elles contiennent les clés Open Cloud chiffrées en AES-256-GCM et les clés des modules. En production, utilisez un volume persistant.
@@ -89,6 +90,45 @@ qui ouvre la page de création de clé), **Get module** (ou le plugin Studio, qu
 **Ailleurs que sur Railway** : l'image tourne telle quelle sur Fly.io, Render ou un serveur avec Docker
 (`docker build -t brickops-bot . && docker run -v brickops-data:/data -p 8080:8080 --env-file .env brickops-bot`).
 Une seule instance à la fois.
+
+### En ligne 24 h/24 sur un VPS gratuit
+
+Une machine Linux gratuite suffit : le bot prend peu de mémoire. Le script `deploy/install.sh` fait toute l'installation.
+
+1. **Créer la machine** (compte à votre nom ; une carte bancaire est demandée pour vérifier l'identité).
+   - *Google Cloud, offre Always Free* : *Compute Engine › VM instances › Create instance*.
+     - Région `us-west1`, `us-central1` ou `us-east1`, type `e2-micro`.
+     - Disque de démarrage : Ubuntu 24.04 LTS ou Debian 12, en **Standard persistent disk** (30 Go au plus) : c'est le type de disque compris dans l'offre.
+     - Pare-feu : cochez *Allow HTTP traffic* et *Allow HTTPS traffic*.
+   - *Oracle Cloud, offre Always Free* : une instance avec l'image **Ubuntu**. Dans la *Security List* du réseau,
+     ajoutez deux règles d'entrée TCP depuis `0.0.0.0/0`, ports 80 et 443 (le script ouvre ensuite le pare-feu de la machine).
+2. **Se connecter** : bouton *SSH* dans la console Google, ou `ssh ubuntu@<ip>` chez Oracle.
+3. **Installer**, en une commande :
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/docodo10/Clipping/claude/gracious-ptolemy-7vfxrp/bot/deploy/install.sh | sudo bash
+   ```
+
+   Le script demande le token (rien ne s'affiche pendant la saisie), le vérifie auprès de Discord, puis :
+   - installe Node 22 (empreinte SHA-256 vérifiée), le bot dans `/opt/brickops`, et 1 Go d'échange sur les machines à 1 Go de mémoire ;
+   - garde le token dans `/etc/brickops.env` (root seul) et les données dans `/var/lib/brickops` (le bot seul) ;
+   - lance un service systemd qui démarre avec la machine, redémarre en cas de panne, tourne sous un utilisateur sans droits
+     et n'écrit que dans son dossier de données ;
+   - donne une adresse HTTPS gratuite, `https://<ip-avec-tirets>.sslip.io`, avec Caddy (dépôt officiel, clé vérifiée)
+     et un certificat automatique. Le bot n'écoute qu'en local, derrière Caddy. Le script vérifie enfin que l'adresse répond.
+
+   Options : `BRICKOPS_DOMAIN=bot.example.com` pour votre propre nom de domaine (déjà pointé vers la machine),
+   `BRICKOPS_HTTPS=0` pour ne pas ouvrir d'adresse publique. Exemple : `curl … | sudo BRICKOPS_DOMAIN=bot.example.com bash`.
+4. **Ensuite**, sur la machine : `brickops status`, `brickops logs`, `brickops restart`, `brickops update` (dernière version du code),
+   `brickops token` (changer le token). Dans Discord : `/setup`.
+
+L'adresse sslip.io suit l'IP de la machine : laissez la machine allumée. Si l'IP change, `brickops update` recalcule
+l'adresse ; reprenez alors le module (*Get module*), ou mettez-le à jour avec le plugin Studio.
+
+**Venir d'un autre hébergement** : sur la nouvelle machine, le bot repart sans données. *Build my server* reprend les salons
+et le rôle Staff qu'il avait créés, d'après leur nom, sans doublon. Il reste à refaire *Connect* et à reprendre le module.
+Pour tout garder, copiez plutôt l'ancien dossier de données, `bot-secret` compris :
+`sudo systemctl stop brickops`, copie dans `/var/lib/brickops`, `sudo chown -R brickops: /var/lib/brickops`, `brickops restart`.
 
 ### Avant l'hébergement
 

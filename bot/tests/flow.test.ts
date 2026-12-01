@@ -146,6 +146,7 @@ const fakeGuild: any = {
       const channel: any = {
         id: `c${++seq}`,
         ...o,
+        parentId: o.parent,
         setName: async (name: string) => {
           if (renamesBlocked) throw new Error("rate limited");
           channel.name = name;
@@ -634,6 +635,20 @@ test("parcours complet d'un studio", async (t) => {
     const blocked = await run("button", { customId: "template:create:plain" });
     assert.match(text(find(blocked, "editReply")?.payload), /11 channels couldn't be renamed yet/);
     renamesBlocked = false;
+  });
+
+  await t.test("/template après une perte de données : reprend ses salons et son rôle d'après leur nom", async () => {
+    const channels = guildChannels.size;
+    const roles = guildRoles.size;
+    const announcements = guild(GUILD).config.layout!.channels.announcements;
+    delete guild(GUILD).config.layout;
+    guild(GUILD).config.channels = {};
+    const again = await run("button", { customId: "template:create:dot" });
+    assert.equal(guildChannels.size, channels, "aucun salon en double");
+    assert.equal(guildRoles.size, roles, "aucun rôle Staff en double");
+    assert.equal(guild(GUILD).config.layout!.channels.announcements, announcements);
+    assert.equal(guild(GUILD).config.channels.announcements, announcements, "le bot se rebranche sur ses salons");
+    assert.doesNotMatch(text(find(again, "editReply")?.payload), /created/);
   });
 
   await t.test("/help liste toutes les commandes, par groupe", async () => {

@@ -14,6 +14,8 @@ export type Env = {
   BOT_SECRET?: string;
   /** Port du petit serveur HTTP qui reçoit les signalements et les stats du module en jeu. */
   HTTP_PORT?: string;
+  /** Adresse d'écoute du serveur HTTP : 127.0.0.1 derrière un reverse proxy (par défaut, toutes les interfaces). */
+  HTTP_HOST?: string;
   /** Adresse publique HTTPS de ce serveur HTTP, écrite dans le module en jeu (ex. https://bot.example.com). */
   PUBLIC_URL?: string;
   /** Dossier des données des serveurs (par défaut bot/data). */
@@ -50,7 +52,7 @@ export function loadEnv(): Env {
       if (process.env[m[1]] === undefined) process.env[m[1]] = value;
     }
   }
-  for (const key of ["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET", "PUBLIC_URL", "DEV_GUILD_ID", "HTTP_PORT", "DATA_DIR"]) {
+  for (const key of ["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET", "PUBLIC_URL", "DEV_GUILD_ID", "HTTP_PORT", "HTTP_HOST", "DATA_DIR"]) {
     if (process.env[key] === "") delete process.env[key];
   }
   // process.env convertit tout en texte : on n'y écrit qu'une vraie valeur, jamais undefined (qui deviendrait "undefined").

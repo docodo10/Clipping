@@ -2,6 +2,7 @@
  * /template : le bot construit le serveur tout seul (catégories, salons, rôle Staff, permissions)
  * et se branche sur les bons salons. Il ne touche qu'à ce qu'il a créé lui-même :
  * relancer la commande recrée ce qui manque et renomme ses salons dans le style choisi.
+ * Si le bot a perdu ses données (nouvel hébergement, par exemple), il reprend ses salons d'après leur nom au lieu de les refaire.
  */
 import { ChannelType, GuildFeature, OverwriteType, PermissionFlagsBits as P, type Guild, type OverwriteData } from "discord.js";
 import { guild as stored, save } from "../store";
@@ -94,6 +95,7 @@ export async function buildTemplate(guild: Guild, style: TemplateStyle, runnerId
 
   // Rôle Staff : il voit la catégorie privée et écrit dans les salons en lecture seule.
   let roleId = layout.roleId && guild.roles.cache.has(layout.roleId) ? layout.roleId : undefined;
+  roleId ??= [...guild.roles.cache.values()].find((r) => r.name === "Staff" && !r.managed)?.id;
   let roleCreated = false;
   if (!roleId) {
     const role = await guild.roles.create({ name: "Staff", colors: { primaryColor: 0x2f7cf6 }, hoist: true, permissions: [], reason });
@@ -137,13 +139,18 @@ export async function buildTemplate(guild: Guild, style: TemplateStyle, runnerId
     const permissionOverwrites = overwrites(group.access);
     let categoryId = layout.categories[group.key];
     if (!categoryId || !guild.channels.cache.has(categoryId)) {
-      const category = await guild.channels.create({ name: categoryName(group), type: ChannelType.GuildCategory, permissionOverwrites, reason });
-      categoryId = category.id;
+      const found = [...guild.channels.cache.values()].find((c) => c.type === ChannelType.GuildCategory && c.name === categoryName(group));
+      categoryId = found?.id ?? (await guild.channels.create({ name: categoryName(group), type: ChannelType.GuildCategory, permissionOverwrites, reason })).id;
       layout.categories[group.key] = categoryId;
     }
     for (const item of group.items) {
       const name = channelName(item, style);
-      const existing = layout.channels[item.key] ? guild.channels.cache.get(layout.channels[item.key]) : undefined;
+      // Salon déjà connu, ou à défaut un salon de la catégorie qui porte son nom (dans l'un des styles).
+      const names = new Set(STYLES.map((s) => channelName(item, s)));
+      const existing = layout.channels[item.key]
+        ? guild.channels.cache.get(layout.channels[item.key])
+        : [...guild.channels.cache.values()].find((c) => c.parentId === categoryId && names.has(c.name));
+      if (existing) layout.channels[item.key] = existing.id;
       if (existing) {
         if (existing.name === name) continue;
         // Deux renommages par salon toutes les 10 minutes : au-delà, on le signale au lieu d'attendre.
