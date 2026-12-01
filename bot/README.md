@@ -13,6 +13,16 @@ Le bot pilote un jeu Roblox depuis Discord, sans toucher au code du jeu, une foi
 | Signalement en jeu (`/report Pseudo motif`) | Un message dans le salon des signalements, avec un fil pour en discuter et les boutons *Ban*, *Dismiss*, *Roblox profile* et *Join server*. |
 | `/ban player duration reason`, `/unban` | Ban dans toute l'expérience (Open Cloud, User Restrictions), journal avec bouton *Unban*. |
 | `/template` | Le bot construit le serveur tout seul : 4 catégories, 11 salons, un rôle Staff et les permissions. Il se branche ensuite sur ses salons (annonces, stats, signalements). |
+| `/announce message` | Un message s'affiche à l'écran de tous les joueurs, dans tous les serveurs. Roblox filtre le texte pour chaque joueur. |
+| `/kick player reason` | Sort un joueur du serveur où il se trouve. Il peut revenir : pour l'en empêcher, c'est `/ban`. |
+| `/player name` | Fiche d'un joueur : compte Roblox, date de création, signalements reçus ici, ban en cours. |
+| `/servers` | Serveurs en ligne, joueurs, version de chacun. Signale ceux restés sur une ancienne version. |
+| `/restart servers` | Redémarrage en douceur : les joueurs sont prévenus 10 secondes avant, puis envoyés dans des serveurs neufs sur la dernière version. |
+| `/config set key value`, `/config list`, `/config remove` | Configuration en direct : le jeu lit `ReplicatedStorage.LiveOps.Config:GetAttribute("xp_multiplier")`, sans mise à jour à publier. |
+| `/errors` | Erreurs de script des serveurs en ligne, regroupées et comptées. Chaque nouvelle erreur est publiée dans le salon de développement. |
+| `/studio` | Relie Roblox Studio au serveur Discord (plugin, code à usage unique). |
+| `/status` | Bilan : la clé marche-t-elle (essais réels), le module répond-il, le bot peut-il écrire dans ses salons, Studio est-il relié. |
+| `/audit` | Journal : qui a créé un code, banni, redémarré les serveurs, changé un réglage. |
 | `/setup`, `/help` | Connexion du jeu, choix des salons, liste des commandes. |
 
 L'interface est en anglais : messages, commandes, cartes et textes en jeu.
@@ -128,6 +138,28 @@ Le rôle Staff ouvre les salons privés, pas les commandes : celles-ci restent r
 
 Les noms partagés avec le bot (data stores `LiveOps_*`, sujets `liveops.*`) ne dépendent pas du nom du produit.
 
+### Roblox Studio (`roblox/BrickopsStudio.lua`)
+
+`/studio` › *Get plugin* envoie le plugin, à déposer dans le dossier des plugins de Studio. Il ne contient aucun secret.
+
+- **Appairage.** *Pair Studio* affiche un code de 8 caractères, valable 10 minutes et une seule fois. On le tape dans le plugin.
+- **Install or update the game module.** Le plugin crée ou met à jour `ServerScriptService.LiveOps` avec le module déjà rempli. Plus de copier-coller.
+- **Tableau de bord.** Codes actifs, événements, configuration en direct, serveurs en ligne, pendant qu'on construit.
+- **Update notes.** Un texte écrit dans Studio est publié dans le salon de développement, avec le numéro de version.
+
+Le salon de développement se choisit dans `/studio`. Les nouvelles erreurs du jeu y arrivent aussi.
+
+### Sécurité
+
+- **Clé Open Cloud** chiffrée en AES-256-GCM, essayée avant d'être enregistrée. `/status` la réessaie et rappelle de la renouveler après 90 jours.
+- **Jeton Studio** : seule son empreinte SHA-256 est stockée. Il n'est montré qu'une fois, au plugin, et *Unpair* le révoque.
+- **Code d'appairage** : usage unique, 10 minutes, 10 essais par minute et par adresse au plus.
+- **Clé du module** comparée en temps constant, remplaçable (*New key*).
+- **Limites de débit** par adresse et par serveur sur chaque appel du jeu et de Studio.
+- **Journal** (`/audit`) des 200 dernières actions sensibles.
+- **Texte venu de l'extérieur** : filtré par Roblox avant d'être montré aux joueurs ; échappé avant d'être publié dans Discord, où les mentions ne notifient personne.
+- **Permissions** : *Manage Server* pour les réglages et le live ops, *Kick Members* pour `/kick`, *Ban Members* pour les bans. Les boutons revérifient la permission de la personne qui clique.
+
 ### Stats en direct
 
 - **Joueurs connectés et date de mise à jour.** Ils viennent de l'API publique de Roblox (`games.roblox.com`), relevée chaque minute. Il n'y a rien à installer pour ça.
@@ -138,7 +170,7 @@ Les noms partagés avec le bot (data stores `LiveOps_*`, sujets `liveops.*`) ne 
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # parcours complet simulé : Discord et Roblox factices, 23 étapes
+npm test            # parcours complet simulé : Discord et Roblox factices, 30 étapes
 npm run preview     # aperçu de chaque message dans une maquette de Discord → previews/out/*.png
 npm run emojis:build  # régénère les emojis à partir de assets/icons (SVG Streamline)
 ```
@@ -153,8 +185,11 @@ npm run emojis:build  # régénère les emojis à partir de assets/icons (SVG St
 
 - **Le bot.** Il n'a pas encore tourné sur un vrai serveur Discord : il faut un token.
   Le test simule les appels de discord.js et d'Open Cloud tels que documentés.
-- **Le module Luau.** Il n'a été ni exécuté ni analysé par l'outil officiel Luau : il a été relu à la main.
+- **Le module Luau et le plugin Studio.** Ils n'ont été ni exécutés ni analysés par l'outil officiel Luau : ils ont été relus à la main.
   Premier essai conseillé : une place de test, avec *Enable Studio Access to API Services* activé.
+  À vérifier en priorité : le redémarrage en douceur (`/restart`), qui téléporte les joueurs, et l'écriture du script par le plugin.
+- **Ce qui demande une adresse publique.** Signalements, `/servers`, `/errors` et Studio passent par des appels du jeu ou de Studio vers le bot :
+  sans `PUBLIC_URL`, ils restent éteints. `/announce`, `/kick`, `/restart` et `/config` partent du bot et marchent sans.
 
 ## Crédits
 

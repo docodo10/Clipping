@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./env";
-import type { Ban, GameEvent, GuildConfig, PromoCode, Report } from "./types";
+import type { AuditEntry, Ban, ConfigValue, ErrorGroup, GameEvent, GuildConfig, PromoCode, Report } from "./types";
 
 export type StatsState = {
   /** Joueurs connectés au dernier relevé (API publique de Roblox) */
@@ -36,6 +36,12 @@ export type GuildData = {
   bans: Record<string, Ban & { message?: { channelId: string; messageId: string }; active: boolean }>;
   stats: StatsState;
   nextReportId: number;
+  /** Configuration en direct lue par le jeu */
+  liveConfig: Record<string, ConfigValue>;
+  /** Erreurs du jeu, par identifiant de groupe */
+  errors: Record<string, ErrorGroup>;
+  /** Journal des actions sensibles, les 200 dernières */
+  audit: AuditEntry[];
 };
 
 /** DATA_DIR : dossier des données (volume persistant en production). Par défaut bot/data. */
@@ -51,6 +57,9 @@ const blank = (): GuildData => ({
   bans: {},
   stats: { hourly: {}, peakToday: { day: "", value: 0 }, record: 0 },
   nextReportId: 1,
+  liveConfig: {},
+  errors: {},
+  audit: [],
 });
 
 export function loadStore() {

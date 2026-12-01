@@ -612,6 +612,171 @@ test("parcours complet d'un studio", async (t) => {
     renamesBlocked = false;
   });
 
+  await t.test("/help liste toutes les commandes, par groupe", async () => {
+    const body = text(find(await run("command", { command: "help" }), "reply")!.payload);
+    for (const cmd of ["/announce", "/config set", "/servers", "/restart", "/kick", "/player", "/errors", "/studio", "/status", "/audit"]) assert.ok(body.includes(cmd), cmd);
+  });
+
+  await t.test("/announce : message envoyé à tous les serveurs", async () => {
+    const calls = await run("command", { command: "announce", options: { message: "  Double XP   starts now! " } });
+    assert.equal(lastCloud(":publishMessage")!.body.topic, "liveops.control");
+    assert.deepEqual(JSON.parse(lastCloud(":publishMessage")!.body.message), { t: "announce", text: "Double XP starts now!" });
+    assert.match(text(find(calls, "editReply")!.payload), /Announcement sent/);
+    const short = await run("command", { command: "announce", options: { message: "x" } });
+    assert.match(text(find(short, "followUp")!.payload), /2 to 200/);
+  });
+
+  await t.test("/config : data store, serveurs prévenus, types, liste, saisie automatique, suppression", async () => {
+    const set = await run("command", { command: "config", sub: "set", options: { key: "XP_Multiplier", value: "2" } });
+    assert.equal(lastCloud("/data-stores/LiveOps_Config/entries/values", "PATCH")!.body.value.values.xp_multiplier, 2);
+    assert.equal(JSON.parse(lastCloud(":publishMessage")!.body.message).t, "config");
+    assert.match(text(find(set, "editReply")!.payload), /xp_multiplier/);
+    await run("command", { command: "config", sub: "set", options: { key: "motd", value: "Hello builders" } });
+    await run("command", { command: "config", sub: "set", options: { key: "pvp", value: "off" } });
+    assert.deepEqual(guild(GUILD).liveConfig, { xp_multiplier: 2, motd: "Hello builders", pvp: false });
+    const bad = await run("command", { command: "config", sub: "set", options: { key: "2fast", value: "1" } });
+    assert.match(text(find(bad, "followUp")!.payload), /start with a letter/);
+    const list = find(await run("command", { command: "config", sub: "list" }), "reply")!.payload;
+    assert.ok(isEphemeral(list));
+    assert.match(text(list), /motd/);
+    const auto = await run("autocomplete", { command: "config", focused: "xp" });
+    assert.deepEqual(find(auto, "respond")!.payload, [{ name: "xp_multiplier", value: "xp_multiplier" }]);
+    await run("command", { command: "config", sub: "remove", options: { key: "pvp" } });
+    assert.equal("pvp" in guild(GUILD).liveConfig, false);
+    assert.equal("pvp" in lastCloud("/data-stores/LiveOps_Config/entries/values", "PATCH")!.body.value.values, false);
+  });
+
+  await t.test("/kick et /player", async () => {
+    const calls = await run("command", { command: "kick", options: { player: "Player_4821", reason: "AFK farming" } });
+    assert.deepEqual(JSON.parse(lastCloud(":publishMessage")!.body.message), { t: "kick", userId: 4821133, reason: "AFK farming" });
+    assert.match(text(find(calls, "editReply")!.payload), /kicked/);
+    const unknown = await run("command", { command: "kick", options: { player: "nobody" } });
+    assert.match(text(find(unknown, "followUp")!.payload), /No Roblox player/);
+    const profile = find(await run("command", { command: "player", options: { name: "Player_4821" } }), "editReply")!.payload;
+    assert.match(text(profile), /4821133/);
+    assert.match(text(profile), /Reports here/);
+  });
+
+  await t.test("module : battements, /servers, versions en retard, /restart, erreurs du jeu", async () => {
+    const server = startHttp(client, 0);
+    await once(server, "listening");
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const call = (path: string, body: unknown) =>
+      realFetch(`${base}${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${GUILD}.${guild(GUILD).config.moduleSecret}` },
+        body: JSON.stringify(body),
+      });
+    try {
+      assert.match(text(find(await run("command", { command: "servers" }), "reply")!.payload), /No server is reporting yet/);
+      assert.equal((await call("/v1/heartbeat", { jobId: "bad id!" })).status, 400);
+      await call("/v1/heartbeat", { jobId: "aaaa1111-0000", placeVersion: 214, players: 18, maxPlayers: 30, uptime: 7200 });
+      await call("/v1/heartbeat", { jobId: "bbbb2222-0000", placeVersion: 215, players: 24, maxPlayers: 30, uptime: 600 });
+      await call("/v1/heartbeat", { jobId: "cccc3333-0000", placeVersion: 215, players: 3, maxPlayers: 30, uptime: 60 });
+      const list = text(find(await run("command", { command: "servers" }), "reply")!.payload);
+      assert.match(list, /3 servers · 45 players/);
+      assert.match(list, /1 still on an older version than v215/);
+      assert.match(list, /ops:ask:old/);
+      const ask = await run("command", { command: "restart", options: { servers: "old" } });
+      assert.match(text(find(ask, "reply")!.payload), /Restart outdated servers\?/);
+      const denied = await run("button", { customId: "ops:restart:old", staff: false });
+      assert.match(text(find(denied, "reply")!.payload), /Manage Server/);
+      const done = await run("button", { customId: "ops:restart:old" });
+      assert.deepEqual(JSON.parse(lastCloud(":publishMessage")!.body.message), { t: "restart", scope: "old", version: 215 });
+      assert.match(text(find(done, "followUp")!.payload), /Restart sent/);
+      await call("/v1/heartbeat", { jobId: "aaaa1111-0000", closing: true });
+      assert.match(text(find(await run("button", { customId: "ops:servers" }), "update")!.payload), /All on v215/);
+
+      await run("channelSelect", { customId: "studio:ch", values: ["905"] });
+      assert.equal(guild(GUILD).config.channels.dev, "905");
+      const errors = { placeVersion: 215, items: [{ message: "attempt to index nil with 'Gems'", script: "ServerScriptService.Shop", trace: "ServerScriptService.Shop:42", count: 3 }] };
+      assert.equal((await call("/v1/errors", errors)).status, 200);
+      assert.match(text(sent.filter((m) => m.channelId === "905").at(-1)!.payload), /New game error/);
+      await call("/v1/errors", errors);
+      assert.equal(sent.filter((m) => m.channelId === "905").length, 1, "même erreur : comptée, pas republiée");
+      assert.match(text(find(await run("command", { command: "errors" }), "reply")!.payload), /6×/);
+      assert.equal((await call("/v1/errors", { items: "nope" })).status, 400);
+      const cleared = await run("button", { customId: "errors:clear" });
+      assert.match(text(find(cleared, "update")!.payload), /No errors reported/);
+    } finally {
+      server.close();
+    }
+  });
+
+  await t.test("Studio : plugin, code à usage unique, jeton haché, état, module, notes, désappairage", async () => {
+    const server = startHttp(client, 0);
+    await once(server, "listening");
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const call = (path: string, body: unknown, token?: string) =>
+      realFetch(`${base}${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(body),
+      });
+    try {
+      assert.match(text(find(await run("command", { command: "studio" }), "reply")!.payload), /Not paired yet/);
+      const file = find(await run("button", { customId: "studio:plugin" }), "reply")!.payload.files[0];
+      assert.equal(file.name, "BrickopsStudio.lua");
+      const source = file.attachment.toString("utf8");
+      assert.ok(source.includes('local ENDPOINT = "https://bot.example.com"'));
+      assert.ok(!source.includes("{{"), "plus de marqueur à remplacer");
+
+      const pair = find(await run("button", { customId: "studio:pair" }), "reply")!.payload;
+      assert.ok(isEphemeral(pair));
+      const code = text(pair).match(/# `([A-Z2-9]{4}) ([A-Z2-9]{4})`/)!;
+      assert.equal((await call("/v1/studio/pair", { code: "WRONGCOD" })).status, 401);
+      const paired = await call("/v1/studio/pair", { code: `${code[1]} ${code[2]}`.toLowerCase(), user: "theo_dev", place: "Tower Tycoon" });
+      assert.equal(paired.status, 200);
+      const { token } = (await paired.json()) as { token: string };
+      assert.ok(token.startsWith(`st.${GUILD}.`));
+      assert.equal((await call("/v1/studio/pair", { code: code[1] + code[2] })).status, 401, "un code ne sert qu'une fois");
+      const link = guild(GUILD).config.studio!;
+      assert.equal(link.user, "theo_dev");
+      assert.ok(!JSON.stringify(guild(GUILD)).includes(token.split(".")[2]), "le jeton n'est stocké nulle part, seulement son empreinte");
+
+      assert.equal((await call("/v1/studio/state", {})).status, 401);
+      assert.equal((await call("/v1/studio/state", {}, `st.${GUILD}.wrong-token-wrong-token-wrong`)).status, 401);
+      const state = (await (await call("/v1/studio/state", {}, token)).json()) as any;
+      assert.equal(state.game, "Tower Tycoon");
+      assert.equal(state.config.xp_multiplier, 2);
+      assert.equal(state.servers.count, 2);
+      assert.ok(!JSON.stringify(state).includes(guild(GUILD).config.moduleSecret!), "l'état ne contient aucun secret");
+      const module = (await (await call("/v1/studio/module", {}, token)).json()) as any;
+      assert.ok(module.source.includes(`token = "${GUILD}.${guild(GUILD).config.moduleSecret}"`));
+
+      assert.equal((await call("/v1/studio/update", { version: 216, notes: "x" }, token)).status, 400);
+      assert.equal((await call("/v1/studio/update", { version: 216, notes: "New map: Volcano. @everyone" }, token)).status, 200);
+      const note = sent.filter((m) => m.channelId === "905").at(-1)!;
+      assert.match(text(note.payload), /Update v216/);
+      assert.match(text(note.payload), /theo/);
+      assert.deepEqual(note.payload.allowedMentions, { parse: [] }, "@everyone ne notifie personne");
+      assert.match(text(find(await run("command", { command: "studio" }), "reply")!.payload), /Paired with theo/);
+
+      const unpair = await run("button", { customId: "studio:unpair" });
+      assert.match(text(find(unpair, "update")!.payload), /Not paired yet/);
+      assert.equal((await call("/v1/studio/state", {}, token)).status, 401, "jeton révoqué");
+    } finally {
+      server.close();
+    }
+  });
+
+  await t.test("/status : essais réels de la clé, salons, adresse publique, Studio", async () => {
+    const body = text(find(await run("command", { command: "status" }), "editReply")!.payload);
+    assert.match(body, /Open Cloud key works/);
+    assert.match(body, /The key can ban players/);
+    assert.match(body, /can reach the bot/);
+    assert.match(body, /Studio not paired/);
+    assert.ok(cloud("/user-restrictions/1", "GET").length >= 1);
+  });
+
+  await t.test("/audit : qui a fait quoi", async () => {
+    const reply = find(await run("command", { command: "audit" }), "reply")!.payload;
+    assert.ok(isEphemeral(reply));
+    for (const label of ["Studio unpaired", "Update notes posted", "Studio paired", "Errors cleared", "Servers restarted", "Kick", "Config removed", "Config set", "Announcement"]) {
+      assert.ok(text(reply).includes(label), label);
+    }
+  });
+
   await t.test("aucun message n'a de sous-titre", () => {
     const withSubtitle = payloads.filter(({ payload }) => /"-# |\\n-# /.test(JSON.stringify(payload.components ?? [])));
     assert.deepEqual(withSubtitle.map((p) => p.where), []);

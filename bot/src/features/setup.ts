@@ -27,6 +27,7 @@ export async function connectGame(guildId: string, universeInput: string, keyInp
   const g = guild(guildId);
   g.config.universeId = universeId;
   g.config.apiKey = seal(key);
+  g.config.apiKeyAt = now();
   g.config.gameName = game?.name;
   save(guildId);
 }
@@ -60,6 +61,7 @@ export function moduleFile(guildId: string, publicUrl: string | undefined, rotat
   const g = guild(guildId);
   if (rotate || !g.config.moduleSecret) {
     g.config.moduleSecret = newSecret();
+    g.config.moduleKeyAt = now();
     if (rotate) g.config.moduleSeenAt = undefined;
     save(guildId);
   }

@@ -35,8 +35,17 @@ const sub = (name: string, description: string, options: APIApplicationCommandBa
   options,
 });
 
+const choice = (name: string, description: string, choices: [string, string][], required = true): APIApplicationCommandBasicOption => ({
+  type: Opt.String,
+  name,
+  description,
+  required,
+  choices: choices.map(([label, value]) => ({ name: label, value })),
+});
+
 const MANAGE = PermissionFlagsBits.ManageGuild.toString();
 const BAN = PermissionFlagsBits.BanMembers.toString();
+const KICK = PermissionFlagsBits.KickMembers.toString();
 
 const base = (name: string, description: string, permissions: string | null) => ({
   type: ApplicationCommandType.ChatInput as const,
@@ -86,6 +95,43 @@ export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
     ...base("unban", "Lift a ban", BAN),
     options: [str("player", "Roblox username or user ID", { required: true, max: 40, autocomplete: true })],
   },
+  {
+    ...base("kick", "Remove a player from the server they are in", KICK),
+    options: [str("player", "Roblox username or user ID", { required: true, max: 40 }), str("reason", "Shown to the player", { max: 200 })],
+  },
+  {
+    ...base("player", "Look up a Roblox player: account, reports, ban", BAN),
+    options: [str("name", "Roblox username or user ID", { required: true, max: 40 })],
+  },
+  {
+    ...base("announce", "Show a message to every player in every server", MANAGE),
+    options: [str("message", "What players read on screen", { required: true, min: 2, max: 200 })],
+  },
+  { ...base("servers", "Live servers, players and versions", MANAGE) },
+  {
+    ...base("restart", "Move players to fresh servers on the latest version", MANAGE),
+    options: [
+      choice("servers", "Which servers to restart", [
+        ["Outdated servers only", "old"],
+        ["Every server", "all"],
+      ]),
+    ],
+  },
+  {
+    ...base("config", "Live config your game reads, no update needed", MANAGE),
+    options: [
+      sub("set", "Set a key, live in every server", [
+        str("key", "Like xp_multiplier", { required: true, max: 32, autocomplete: true }),
+        str("value", "A number, on/off, or text", { required: true, max: 200 }),
+      ]),
+      sub("list", "Every key and its value"),
+      sub("remove", "Remove a key", [str("key", "The key to remove", { required: true, max: 32, autocomplete: true })]),
+    ],
+  },
+  { ...base("errors", "Script errors from your live servers", MANAGE) },
+  { ...base("studio", "Pair Roblox Studio with this server", MANAGE) },
+  { ...base("status", "Check that everything works", MANAGE) },
+  { ...base("audit", "Who did what: codes, events, bans, settings", MANAGE) },
   { ...base("setup", "Connect your game and pick channels", MANAGE) },
   { ...base("template", "Build the server for you: channels, roles and permissions", MANAGE) },
   { ...base("help", "How the bot works", null) },

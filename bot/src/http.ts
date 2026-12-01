@@ -1,15 +1,21 @@
 /**
- * Petit serveur HTTP appelé par le module en jeu : démarrage d'un serveur (/v1/hello) et signalements (/v1/report).
- * Authentification : « Authorization: Bearer <id du serveur Discord>.<clé privée> », comparée en temps constant.
+ * Petit serveur HTTP appelé par le module en jeu (démarrage, battement, signalements, erreurs) et par le plugin Studio.
+ * Module : « Authorization: Bearer <id du serveur Discord>.<clé privée> », comparée en temps constant.
+ * Studio : « Authorization: Bearer st.<id>.<jeton> » ; seule l'empreinte du jeton est stockée. L'appairage se fait par un code à usage unique.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Client } from "discord.js";
 import { safeEqual } from "./lib/crypto";
+import { post } from "./discord";
 import { findGuild, save } from "./store";
+import { audit } from "./features/audit";
+import { pairStudio, parseUpdate, receiveErrors, studioAuth, studioModule, studioState } from "./features/dev";
 import { parseIncomingReport, receiveReport } from "./features/moderation";
+import { heartbeat } from "./features/ops";
 import { recordVersion } from "./features/stats";
+import { errorNewView, updateNotesView } from "./views/dev";
 
-const MAX_BODY = 8 * 1024;
+const MAX_BODY = 32 * 1024;
 
 /** Seau de jetons : `perMinute` jetons par minute, `burst` d'avance. */
 const buckets = new Map<string, { tokens: number; at: number }>();
@@ -62,6 +68,50 @@ function authenticate(req: IncomingMessage): string | null {
   return secret && safeEqual(m[2], secret) ? m[1] : null;
 }
 
+/** Appels du plugin Studio. L'appairage est limité à 10 essais par minute et par adresse : un code a 32^8 valeurs possibles. */
+async function studio(client: Client, req: IncomingMessage, res: ServerResponse, path: string, ip: string) {
+  const body = await readJson(req).catch(() => undefined);
+  if (body === undefined) return reply(res, 400, { error: "bad_body" });
+
+  if (path === "/v1/studio/pair") {
+    if (!allow(`pair:${ip}`, 10, 10)) return reply(res, 429, { error: "slow_down" });
+    const b = body as { code?: unknown; user?: unknown; place?: unknown };
+    const paired = pairStudio(b.code, { user: b.user, place: b.place });
+    if (!paired) return reply(res, 401, { error: "bad_code" });
+    audit(paired.guildId, paired.by, "studio.pair", typeof b.user === "string" ? b.user.slice(0, 40) : "");
+    return reply(res, 200, { ok: true, token: paired.token, game: paired.game ?? null });
+  }
+
+  const guildId = studioAuth(req.headers.authorization);
+  if (!guildId) return reply(res, 401, { error: "unauthorized" });
+  if (!allow(`studio:${guildId}`, 60, 30)) return reply(res, 429, { error: "slow_down" });
+  const g = findGuild(guildId)!;
+
+  if (path === "/v1/studio/state") return reply(res, 200, { ok: true, ...studioState(guildId) });
+
+  if (path === "/v1/studio/module") {
+    try {
+      return reply(res, 200, { ok: true, ...studioModule(guildId, process.env.PUBLIC_URL) });
+    } catch {
+      return reply(res, 503, { error: "no_public_url" });
+    }
+  }
+
+  if (path === "/v1/studio/update") {
+    if (!allow(`update:${guildId}`, 1, 5)) return reply(res, 429, { error: "slow_down" });
+    const update = parseUpdate(body);
+    if (!update) return reply(res, 400, { error: "bad_update" });
+    const channel = g.config.channels.dev ?? g.config.channels.announcements;
+    if (!channel) return reply(res, 503, { error: "no_channel" });
+    const sent = await post(client, channel, updateNotesView(update, g.config.studio?.user));
+    if (!sent) return reply(res, 503, { error: "no_channel" });
+    audit(guildId, "studio", "studio.update", update.version ? `v${update.version}` : "");
+    return reply(res, 200, { ok: true });
+  }
+
+  return reply(res, 404, { error: "not_found" });
+}
+
 export function startHttp(client: Client, port: number) {
   const server = createServer(async (req, res) => {
     try {
@@ -70,6 +120,9 @@ export function startHttp(client: Client, port: number) {
       if (req.method !== "POST" || !url.pathname.startsWith("/v1/")) return reply(res, 404, { error: "not_found" });
       const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "?").split(",")[0].trim();
       if (!allow(`ip:${ip}`, 120, 60)) return reply(res, 429, { error: "slow_down" });
+
+      if (url.pathname.startsWith("/v1/studio/")) return await studio(client, req, res, url.pathname, ip);
+
       const guildId = authenticate(req);
       if (!guildId) return reply(res, 401, { error: "unauthorized" });
       const body = await readJson(req).catch(() => undefined);
@@ -82,6 +135,16 @@ export function startHttp(client: Client, port: number) {
         if (typeof v === "number" && Number.isSafeInteger(v) && v > 0) recordVersion(guildId, v);
         save(guildId);
         return reply(res, 200, { ok: true });
+      }
+
+      if (url.pathname === "/v1/heartbeat") {
+        if (!allow(`beat:${guildId}`, 3000, 3000)) return reply(res, 429, { error: "slow_down" });
+        return heartbeat(guildId, body) ? reply(res, 200, { ok: true }) : reply(res, 400, { error: "bad_heartbeat" });
+      }
+
+      if (url.pathname === "/v1/errors") {
+        if (!allow(`errors:${guildId}`, 30, 30)) return reply(res, 429, { error: "slow_down" });
+        return (await receiveErrors(client, guildId, body, errorNewView)) ? reply(res, 200, { ok: true }) : reply(res, 400, { error: "bad_errors" });
       }
 
       if (url.pathname === "/v1/report") {

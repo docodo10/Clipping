@@ -117,7 +117,14 @@ export function connectModal(cfg: GuildConfig): APIModalInteractionResponseCallb
 /** Les commandes, une par ligne. */
 export function helpView() {
   return message(
-    [card(null, [title("tile_help", t.helpTitle), divider(), text(...t.helpLines), row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" }))])],
+    [
+      card(null, [
+        title("tile_help", t.helpTitle),
+        divider(),
+        ...t.helpGroups.map(([group, lines]) => text(`### ${group}`, ...lines)),
+        row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" })),
+      ]),
+    ],
     { ephemeral: true },
   );
 }

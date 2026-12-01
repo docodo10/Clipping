@@ -37,3 +37,12 @@ export function safeEqual(a: string, b: string) {
   const B = Buffer.from(b);
   return A.length === B.length && timingSafeEqual(A, B);
 }
+
+/** Empreinte SHA-256 en base64url (jetons Studio : on compare les empreintes, jamais les jetons). */
+export const sha256 = (value: string) => createHash("sha256").update(value).digest("base64url");
+
+/** Code d'appairage lisible : 8 caractères sans 0/O/1/I, tirés au hasard (32^8 possibilités). */
+export function newPairingCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(randomBytes(8), (b) => alphabet[b % 32]).join("");
+}

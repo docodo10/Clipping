@@ -89,7 +89,12 @@ export type GuildConfig = {
   moduleSecret?: string;
   /** Premier contact du module en jeu (démarrage d'un serveur) */
   moduleSeenAt?: number;
-  channels: { announcements?: string; stats?: string; reports?: string; modlog?: string };
+  channels: { announcements?: string; stats?: string; reports?: string; modlog?: string; /** Journal de développement : notes de mise à jour, nouvelles erreurs du jeu */ dev?: string };
+  /** Dates de la clé Open Cloud et de la clé du module, pour rappeler de les renouveler */
+  apiKeyAt?: number;
+  moduleKeyAt?: number;
+  /** Roblox Studio relié par le plugin : on ne garde que l'empreinte du jeton */
+  studio?: StudioLink;
   statsMessage?: MessageRef;
   /** Salons et rôle créés par /template : on les retrouve pour les renommer ou recréer ceux qui manquent */
   layout?: ServerLayout;
@@ -104,4 +109,34 @@ export type ServerLayout = {
   /** clé du modèle → identifiant Discord */
   categories: Record<string, string>;
   channels: Record<string, string>;
+};
+
+/** Valeur de configuration lue par le jeu (LiveOps.Config). */
+export type ConfigValue = string | number | boolean;
+
+/** Erreurs de script du jeu, regroupées par message et script. */
+export type ErrorGroup = {
+  id: string;
+  text: string;
+  script: string;
+  trace: string;
+  count: number;
+  firstAt: number;
+  lastAt: number;
+  /** Version du lieu où l'erreur a été vue en dernier */
+  version?: number;
+  ref?: MessageRef;
+};
+
+export type AuditEntry = { at: number; /** Identifiant Discord, ou « studio » */ by: string; action: string; detail: string };
+
+export type StudioLink = {
+  /** SHA-256 du jeton : le jeton lui-même n'est jamais stocké */
+  tokenHash: string;
+  pairedBy: string;
+  pairedAt: number;
+  /** Compte Roblox et lieu annoncés par le plugin à l'appairage */
+  user?: string;
+  place?: string;
+  seenAt?: number;
 };

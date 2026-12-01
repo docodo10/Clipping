@@ -9,6 +9,9 @@
 
 	Players redeem codes with "/code XMAS" in chat and report with "/report PlayerName reason".
 
+	Also run from Discord: /announce (message on every screen), /kick, /restart (players move to fresh servers
+	on the latest version), /config (live values, see below), /servers and /errors (this module reports them).
+
 	Hooks for your own scripts (optional):
 	  Server
 	    ReplicatedStorage.LiveOps:GetAttribute("event_double_xp")            -- end time (unix) while Double XP is live, nil otherwise
@@ -17,6 +20,8 @@
 	    ServerStorage.LiveOps.GrantReward.Event:Connect(function(player, reward) end)  -- reward.amount, reward.item, reward.text, reward.code
 	    ServerStorage.LiveOps.Redeem:Invoke(player, "XMAS")                   --> ok, message
 	    ServerStorage.LiveOps.Report:Invoke(reporter, "PlayerName", "Exploiting", "optional comment")  --> ok, message
+	    ReplicatedStorage.LiveOps.Config:GetAttribute("xp_multiplier")       -- live config set with /config, nil if not set
+	    ReplicatedStorage.LiveOps.Config:GetAttributeChangedSignal("xp_multiplier"):Connect(function() end)
 	  Client (your own Codes menu)
 	    ReplicatedStorage.LiveOps.Redeem:InvokeServer("XMAS")                 --> ok, message
 ]]
@@ -33,6 +38,8 @@ local CONFIG = {
 
 	chatCommands = true, -- "/code" and "/report" in the chat
 	toasts = true, -- short messages at the top of the screen
+	heartbeat = true, -- tell the bot this server is up, once a minute (/servers)
+	errorReports = true, -- send script errors to the bot (/errors)
 }
 
 local Players = game:GetService("Players")
@@ -41,6 +48,8 @@ local DataStoreService = game:GetService("DataStoreService")
 local MessagingService = game:GetService("MessagingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local ScriptContext = game:GetService("ScriptContext")
+local TeleportService = game:GetService("TeleportService")
 local TextChatService = game:GetService("TextChatService")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
@@ -50,8 +59,10 @@ local codesStore = DataStoreService:GetDataStore("LiveOps_Codes")
 local usesStore = DataStoreService:GetDataStore("LiveOps_CodeUses")
 local redeemedStore = DataStoreService:GetDataStore("LiveOps_Redeemed")
 local eventsStore = DataStoreService:GetDataStore("LiveOps_Events")
+local configStore = DataStoreService:GetDataStore("LiveOps_Config")
 local TOPIC_CODES = "liveops.codes"
 local TOPIC_EVENTS = "liveops.events"
+local TOPIC_CONTROL = "liveops.control"
 
 local fresh = Instance.new("DataStoreGetOptions")
 fresh.UseCache = false
@@ -70,6 +81,8 @@ local TEXT = {
 	reportUnknown = "No player with that name.",
 	reportSelf = "You can't report yourself.",
 	reportWait = "Wait a minute before sending another report.",
+	restarting = "This server restarts in %d seconds for an update. You'll be back in a moment.",
+	kicked = "You were removed from this server by the team.",
 }
 
 local function say(key: string, ...): string
@@ -92,6 +105,7 @@ local EventEnded = make("BindableEvent", "EventEnded", serverFolder)
 local RedeemFunction = make("BindableFunction", "Redeem", serverFolder)
 local ReportFunction = make("BindableFunction", "Report", serverFolder)
 local RedeemRemote = make("RemoteFunction", "Redeem", publicFolder)
+local configFolder = make("Configuration", "Config", publicFolder)
 
 -- Toasts -------------------------------------------------------------------------------------
 local TONES = {
@@ -516,6 +530,132 @@ if CONFIG.chatCommands then
 	end
 end
 
+-- Live config --------------------------------------------------------------------------------
+-- Values set with /config become attributes of ReplicatedStorage.LiveOps.Config (numbers, booleans, strings).
+-- They are yours to read: nothing here shows them to players. Filter a string yourself before you display it.
+local function refreshConfig()
+	local ok, value = pcall(configStore.GetAsync, configStore, "values", fresh)
+	if not ok then
+		return
+	end
+	local values = if type(value) == "table" and type(value.values) == "table" then value.values else {}
+	for name in configFolder:GetAttributes() do
+		if values[name] == nil then
+			configFolder:SetAttribute(name, nil)
+		end
+	end
+	for name, v in values do
+		local kind = type(v)
+		if type(name) == "string" and string.match(name, "^[a-z][a-z0-9_]*$") and (kind == "number" or kind == "boolean" or kind == "string") then
+			configFolder:SetAttribute(name, v)
+		end
+	end
+end
+
+-- Announcements, kicks, restarts -------------------------------------------------------------
+-- Text typed in Discord is filtered by Roblox for each player before it is shown.
+local function filteredFor(player: Player, text: any): string?
+	if type(text) ~= "string" or text == "" then
+		return nil
+	end
+	local ok, result = pcall(function()
+		return TextService:FilterStringAsync(text, player.UserId):GetNonChatStringForUserAsync(player.UserId)
+	end)
+	return if ok and type(result) == "string" and result ~= "" then result else nil
+end
+
+local function announce(text: any)
+	for _, player in Players:GetPlayers() do
+		task.spawn(function()
+			local shown = filteredFor(player, text)
+			if shown then
+				toast(player, shown, "info")
+			end
+		end)
+	end
+end
+
+local function kick(userId: any, reason: any)
+	if type(userId) ~= "number" then
+		return
+	end
+	local player = Players:GetPlayerByUserId(userId)
+	if player then
+		player:Kick(filteredFor(player, reason) or say("kicked"))
+	end
+end
+
+-- Soft restart: everyone goes to a reserved server for a few seconds, then back to the game.
+-- By then this server has closed, so players land in fresh servers running the latest version.
+local RESTART_DELAY = 10
+local restarting = false
+
+local function restart()
+	if restarting then
+		return
+	end
+	restarting = true
+	for _, player in Players:GetPlayers() do
+		toast(player, say("restarting", RESTART_DELAY), "warn")
+	end
+	task.wait(RESTART_DELAY)
+	local ok, accessCode = pcall(TeleportService.ReserveServer, TeleportService, game.PlaceId)
+	if not ok then
+		restarting = false
+		warn("[LiveOps] Restart failed: could not reserve a server.", accessCode)
+		return
+	end
+	local options = Instance.new("TeleportOptions")
+	options.ReservedServerAccessCode = accessCode
+	options:SetTeleportData({ liveOpsRestart = true })
+	local function send(list: { Player })
+		if #list > 0 then
+			pcall(TeleportService.TeleportAsync, TeleportService, game.PlaceId, list, options)
+		end
+	end
+	send(Players:GetPlayers())
+	Players.PlayerAdded:Connect(function(player)
+		send({ player })
+	end)
+end
+
+-- In the reserved server: players who arrived from a restart go straight back to a public server.
+local function returnFromRestart(player: Player)
+	local data = player:GetJoinData().TeleportData
+	if type(data) == "table" and data.liveOpsRestart == true then
+		task.wait(5)
+		if player.Parent then
+			pcall(TeleportService.TeleportAsync, TeleportService, game.PlaceId, { player })
+		end
+	end
+end
+if game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0 then
+	Players.PlayerAdded:Connect(function(player)
+		task.spawn(returnFromRestart, player)
+	end)
+	for _, player in Players:GetPlayers() do
+		task.spawn(returnFromRestart, player)
+	end
+end
+
+local function onControl(data: any)
+	if type(data) ~= "table" then
+		return
+	end
+	if data.t == "announce" then
+		announce(data.text)
+	elseif data.t == "kick" then
+		kick(data.userId, data.reason)
+	elseif data.t == "config" then
+		refreshConfig()
+	elseif data.t == "restart" then
+		local outdated = type(data.version) == "number" and game.PlaceVersion < data.version
+		if data.scope == "all" or outdated then
+			restart()
+		end
+	end
+end
+
 -- Live updates from Discord ------------------------------------------------------------------
 local function decode(data: any): any
 	if type(data) == "table" then
@@ -539,12 +679,16 @@ task.spawn(function()
 			codeCache[string.upper(data.code)] = nil
 		end
 	end)
+	pcall(MessagingService.SubscribeAsync, MessagingService, TOPIC_CONTROL, function(message)
+		onControl(decode(message.Data))
+	end)
 end)
 
 -- Every 5 seconds: switch events on and off. Every minute: read the schedule again (in case a message was lost).
 task.spawn(function()
 	while true do
 		refreshSchedule()
+		refreshConfig()
 		for _ = 1, 12 do
 			tickEvents()
 			task.wait(5)
@@ -563,3 +707,62 @@ task.spawn(function()
 		end
 	end
 end)
+
+-- Heartbeat: this server, its players and its version, once a minute (/servers and /restart).
+if CONFIG.heartbeat then
+	local startedAt = os.time()
+	local function beat(closing: boolean?)
+		post("/v1/heartbeat", {
+			jobId = game.JobId,
+			placeId = game.PlaceId,
+			placeVersion = game.PlaceVersion,
+			players = #Players:GetPlayers(),
+			maxPlayers = Players.MaxPlayers,
+			uptime = os.time() - startedAt,
+			closing = closing,
+		})
+	end
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			beat()
+		end
+	end)
+	game:BindToClose(function()
+		beat(true)
+	end)
+end
+
+-- Script errors: grouped by message, sent every 30 seconds, five groups at most (/errors).
+if CONFIG.errorReports then
+	local pending: { [string]: { message: string, script: string, trace: string, count: number } } = {}
+	local waiting = 0
+	ScriptContext.Error:Connect(function(message, trace, source)
+		if source == script then
+			return
+		end
+		local name = if source then source:GetFullName() else "?"
+		local key = name .. "\n" .. message
+		local entry = pending[key]
+		if entry then
+			entry.count += 1
+		elseif waiting < 5 then
+			waiting += 1
+			pending[key] = { message = string.sub(message, 1, 300), script = string.sub(name, 1, 120), trace = string.sub(trace, 1, 1200), count = 1 }
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(30)
+			if waiting > 0 then
+				local items = {}
+				for _, entry in pending do
+					table.insert(items, entry)
+				end
+				pending = {}
+				waiting = 0
+				post("/v1/errors", { jobId = game.JobId, placeVersion = game.PlaceVersion, items = items })
+			end
+		end
+	end)
+end
