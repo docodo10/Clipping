@@ -1,8 +1,8 @@
-:HL["/Clipping/brickops/_next/static/chunks/2t5nbt5q-uk30.css","style"]
+:HL["/Clipping/brickops/_next/static/chunks/2_3hhw8kwk9jm.css","style"]
 :HL["/Clipping/brickops/template/css/fonts.css","style"]
 :HL["/Clipping/brickops/template/aside.css","style"]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":"terms","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"fr","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(fr)","h":112,"c":"$Q2"}]]
-0:{"b":"X2OuQxDhKDcRWNrDbT5Ls","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"49nrJtjoZvMkQdMlAaaQV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
