@@ -15,6 +15,7 @@ import {
   type StringSelectMenuInteraction,
 } from "discord.js";
 import { t } from "./i18n";
+import { GALLERY_PREFIX } from "./gallery";
 import { lookupPlayer } from "./roblox/openCloud";
 import { guild, save } from "./store";
 import type { MessageRef, TemplateStyle } from "./types";
@@ -63,6 +64,11 @@ const statsRefreshAt = new Map<string, number>();
 export async function handleInteraction(i: Interaction) {
   if (!i.inGuild()) return;
   try {
+    // Écrans de la galerie (brickops ui-test) : leurs boutons et menus ne font rien.
+    if ((i.isButton() || i.isStringSelectMenu() || i.isChannelSelectMenu()) && i.customId.startsWith(GALLERY_PREFIX)) {
+      await i.reply(asReply(doneView(t.galleryInert)));
+      return;
+    }
     if (i.isChatInputCommand()) await onCommand(i);
     else if (i.isAutocomplete()) await onAutocomplete(i);
     else if (i.isButton()) await onButton(i);

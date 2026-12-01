@@ -129,6 +129,9 @@ Ce qu'un serveur à vous permet en plus d'un hébergeur de bot classique :
   - `brickops enable daily-report` : un rapport du jour dans game-ops.
   - `brickops enable market-watch` : les joueurs de vos concurrents, gardés sur le disque, leurs mises à jour, un comparatif chaque semaine.
   - `brickops add <nom> <commande>` : le vôtre.
+- **Relire toute l'interface** : `brickops ui-test` poste chaque écran du bot, numéroté (47 aujourd'hui), dans le salon `ui-test`
+  (ou celui que vous nommez : `brickops ui-test design`). `brickops ui-test ui-test 07 12` ne reposte que ceux-là.
+  Leurs boutons ne font rien : un clic répond « aperçu seulement », pour ne jamais toucher au vrai jeu. Le même catalogue sert à l'aperçu local (`npm run preview`).
 - **Une sauvegarde chaque jour** des données du bot et des dossiers des scripts, 14 gardées dans `/var/backups/brickops`.
   `brickops backup` en fait une tout de suite ; `brickops restore <fichier>` y revient, en mettant les données actuelles de côté.
 

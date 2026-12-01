@@ -116,7 +116,7 @@ function fakeChannel(id: string) {
   };
 }
 
-const client: any = { user: { id: "999" }, guilds: { cache: new Map([[GUILD, { name: "Tower Tycoon Community" }]]) }, channels: { fetch: async (id: string) => fakeChannel(id) } };
+const client: any = { user: { id: "999" }, guilds: { cache: new Map([[GUILD, { name: "Tower Tycoon Community", channels: { cache: new Map([["950", { id: "950", name: "🧪｜ui-test", type: ChannelType.GuildText }]]) } }]]) }, channels: { fetch: async (id: string) => fakeChannel(id) } };
 
 // Faux serveur pour /template : salons, rôles et permissions du bot.
 const guildChannels = new Map<string, any>();
@@ -906,6 +906,29 @@ test("parcours complet d'un studio", async (t) => {
         (err) => ({ stdout: "", stderr: String(err) }),
       );
       assert.equal(py.stdout.trim(), ["Tower Tycoon Community", "PYCODE", "refused refused", "True", "code.create api:pytest"].join("\n"), py.stderr);
+
+      // Galerie de l'interface dans le salon de test, trouvé par son nom.
+      const before2 = sent.length;
+      const publishes = cloud(":publishMessage").length;
+      const posted2 = await api("/v1/guilds/default/gallery", { method: "POST", body: { channel: "ui test" } });
+      assert.equal(posted2.status, 202);
+      assert.equal(posted2.body.channel, "950");
+      const count = posted2.body.count as number;
+      assert.ok(count >= 45, `${count} écrans`);
+      for (let n = 0; n < 100 && sent.length - before2 < count * 2; n++) await new Promise((r) => setTimeout(r, 20));
+      const gallerySent = sent.slice(before2).filter((m) => m.channelId === "950");
+      assert.equal(gallerySent.length, count * 2, "un numéro, puis l'écran");
+      assert.match(text(gallerySent[0].payload), /### 01 · /);
+      const ids = gallerySent.flatMap((m) => [...JSON.stringify(m.payload.components).matchAll(/"custom_id":"([^"]+)"/g)].map((x) => x[1]));
+      assert.ok(ids.length > 40);
+      assert.deepEqual(ids.filter((id) => !id.startsWith("gallery:")), [], "aucun bouton actif dans la galerie");
+      const click = await run("button", { customId: "gallery:ops:restart:old" });
+      assert.match(text(find(click, "reply")!.payload), /Preview only/);
+      assert.equal(cloud(":publishMessage").length, publishes, "un clic dans la galerie ne touche pas au jeu");
+      const some = await api("/v1/guilds/default/gallery", { method: "POST", body: { channel: "ui-test", only: ["7", "help"] } });
+      assert.deepEqual(some.body.screens, ["07 template-perms", "09 help"]);
+      assert.equal((await api("/v1/guilds/default/gallery", { method: "POST", body: { channel: "nowhere" } })).status, 400);
+      for (let n = 0; n < 50 && sent.length - before2 < count * 2 + 4; n++) await new Promise((r) => setTimeout(r, 20));
 
       const polled = await api("/v1/events?after=0&guild=default&types=code.create,config.set");
       assert.deepEqual(

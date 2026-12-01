@@ -174,6 +174,27 @@ cmd_restore() {
   ok "Données restaurées. Les précédentes sont dans $DATA.before-restore-…"
 }
 
+# La galerie de l'interface dans un salon Discord : brickops ui-test [salon] [numéros…]
+cmd_ui_test() {
+  local channel=${1:-ui-test} only="" key url
+  [ $# -gt 0 ] && shift
+  if [ $# -gt 0 ]; then only=$(printf '"%s",' "$@"); only=",\"only\":[${only%,}]"; fi
+  key=$(as_root sed -n 's/^BRICKOPS_KEY=//p' "$EXT_ENV")
+  url=$(as_root sed -n 's/^BRICKOPS_URL=//p' "$EXT_ENV")
+  [ -n "$key" ] || die "Pas de clé dans $EXT_ENV : relancez brickops update."
+  printf '{"channel":"%s"%s}' "${channel//\"/}" "$only" |
+    curl -sS --max-time 20 -H @<(printf 'Authorization: Bearer %s\n' "$key") -H 'Content-Type: application/json' -H 'X-Brickops-Client: ui-test' \
+      --data-binary @- "${url:-http://127.0.0.1:8081}/v1/guilds/default/gallery" |
+    python3 -c '
+import json, sys
+r = json.load(sys.stdin)
+if not r.get("ok"):
+    sys.exit("✗ " + str(r.get("message") or r.get("error")))
+print("✓", r["count"], "écrans en cours d’envoi dans Discord, environ 2 secondes chacun :")
+print("  " + "\n  ".join(r["screens"]))
+'
+}
+
 cmd_key() {
   as_root sed -n 's/^BRICKOPS_KEY=//p' "$EXT_ENV" | grep . || die "Pas de clé dans $EXT_ENV : relancez brickops update."
 }
@@ -196,6 +217,8 @@ Vos scripts (24 h/24, à côté du bot)
   brickops restart <nom>     le relancer (après avoir changé ses réglages)
   brickops disable <nom>     l'arrêter et le retirer
   brickops key               clé de l'API d'extensions (BRICKOPS_KEY)
+  brickops ui-test [salon]   poster chaque écran du bot, numéroté, dans un salon (ui-test par défaut)
+  brickops ui-test ui-test 07 12   seulement les écrans 07 et 12
 
 Sauvegardes (automatiques, une par jour, 14 gardées)
   brickops backup            en faire une maintenant
@@ -235,6 +258,7 @@ main() {
     add) cmd_add "$@" ;;
     disable | remove) cmd_disable "$@" ;;
     key) cmd_key ;;
+    ui-test) cmd_ui_test "$@" ;;
     backup) cmd_backup "$@" ;;
     backups) cmd_backups ;;
     restore) cmd_restore "$@" ;;

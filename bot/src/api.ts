@@ -9,7 +9,7 @@
  * Référence des routes : bot/sdk/README.md.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { Client } from "discord.js";
+import { ChannelType, type Client } from "discord.js";
 import { post, editRef } from "./discord";
 import { allow, readJson, reply } from "./http";
 import { t } from "./i18n";
@@ -25,6 +25,7 @@ import { eventsAfter, hub, lastSeq, matches, type HubEvent } from "./features/hu
 import { banPlayer, draftBan, dropBanDraft, peekBanDraft, postBanLog, unbanPlayer } from "./features/moderation";
 import { announce, kick, profile, restartServers, serverSummary, type RestartScope } from "./features/ops";
 import { snapshot } from "./features/stats";
+import { gallery, inert } from "./gallery";
 import { codeAnnouncementView } from "./views/codes";
 import { configRemovedView, configSetView } from "./views/dev";
 import { eventStatusView } from "./views/events";
@@ -72,6 +73,22 @@ function guildSummary(client: Client, id: string, g: GuildData) {
     connected: isConnected(g.config),
     game: g.config.universeId ? { universeId: g.config.universeId, name: g.config.gameName ?? null } : null,
   };
+}
+
+/** Salon du serveur par identifiant, ou par nom : « ui-test » trouve « 🧪｜ui-test » comme « ui test ». */
+async function findChannel(client: Client, guildId: string, input: string) {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (/^\d{15,25}$/.test(input)) {
+    const ch = await client.channels.fetch(input).catch(() => null);
+    if (ch && "guildId" in ch && ch.guildId === guildId) return ch.id;
+    throw new ApiError(400, "no_channel", "Ce salon n'est pas sur ce serveur.");
+  }
+  const want = norm(input);
+  const found = [...(client.guilds.cache.get(guildId)?.channels.cache.values() ?? [])].find(
+    (c) => (c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement) && norm(c.name).includes(want),
+  );
+  if (!found || !want) throw new ApiError(400, "no_channel", `Pas de salon « ${input.slice(0, 40)} » sur ce serveur.`);
+  return found.id;
 }
 
 /** « default » : le seul serveur Discord configuré, pratique pour un studio qui n'en a qu'un. */
@@ -224,6 +241,33 @@ async function guildRoute(ctx: Ctx, method: string, id: string, rest: string[]):
       await show(ctx, g, configRemovedView(key, by));
       return { key };
     }
+  }
+
+  // Galerie de l'interface (brickops ui-test) : chaque écran, numéroté, dans un salon à relire. Réponse tout de suite, envoi en arrière-plan.
+  if (what === "gallery" && method === "POST") {
+    const target = await findChannel(client, guildId, typeof body.channel === "string" && body.channel.trim() ? body.channel : "ui-test");
+    const only = Array.isArray(body.only) ? body.only.map((v) => String(v).padStart(2, "0")) : null;
+    const me = client.user?.id ?? guildId;
+    const items = (
+      await gallery({
+        users: [me, me],
+        announcements: g.config.channels.announcements ?? target,
+        stats: g.config.channels.stats ?? target,
+        reports: g.config.channels.reports ?? target,
+        role: g.config.layout?.roleId ?? guildId,
+        appId: client.application?.id ?? me,
+        guildId,
+      })
+    ).filter((item) => !only || only.includes(item.id) || only.includes(item.slug));
+    if (!items.length) throw new ApiError(400, "bad_request", "Aucun écran ne correspond à « only ».");
+    void (async () => {
+      for (const item of items) {
+        await post(client, target, message([text(`### ${item.id} · ${item.title}`)]));
+        if (!(await post(client, target, inert(item.payload)))) await post(client, target, message([text(t.galleryFailed)]));
+      }
+    })().catch((err) => console.warn("Galerie :", (err as Error).message));
+    audit(guildId, by, "message", `UI gallery · ${items.length} screens`);
+    return { status: 202, channel: target, count: items.length, screens: items.map((i) => `${i.id} ${i.slug}`) };
   }
 
   // Message libre dans un salon du serveur : « ops », « announcements », « stats », « reports », « dev », ou l'identifiant d'un salon.

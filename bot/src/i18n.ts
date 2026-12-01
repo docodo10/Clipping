@@ -309,6 +309,9 @@ export const t = {
   statusStudioOn: (user?: string) => `Studio paired${user ? ` with ${user}` : ""}`,
   statusStudioOff: "Studio not paired. Run `/studio`.",
 
+  galleryFailed: "This screen couldn't be posted here. Check the bot's permissions (attach files, embed links).",
+  galleryInert: "Preview only: buttons in the UI test don't do anything.",
+
   // Audit
   auditTitle: "Audit log",
   auditEmpty: "Nothing yet. Codes, events, bans, restarts and settings changes are recorded here.",
