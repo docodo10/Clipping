@@ -65,20 +65,36 @@ Il faut Node 22 ou plus récent.
 
 ### En ligne 24 h/24 sur Railway
 
-Les emojis et les commandes slash sont déjà enregistrés chez Discord. Les identifiants d'emojis sont dans `assets/emoji-ids.json` : il n'y a rien à relancer.
+Tout est prêt dans le dépôt : `Dockerfile`, `railway.json` (contrôle de santé sur `/health`, redémarrage en cas de panne),
+identifiants des emojis (`assets/emoji-ids.json`). Les commandes slash se mettent à jour toutes seules au démarrage
+quand le code change : il n'y a rien à relancer à la main.
 
 1. **Projet.** Sur [railway.com](https://railway.com) : *New Project › Deploy from GitHub repo*, puis ce dépôt.
-   Dans le service, réglez *Settings › Root Directory* sur `bot`. Railway détecte `npm start`.
+   Dans le service : la branche du bot, et *Settings › Root Directory* sur `bot`. Railway lit `railway.json` et construit le `Dockerfile`.
+   (Si le fichier n'est pas détecté : *Settings › Config-as-code* sur `bot/railway.json`.)
 2. **Volume.** *Add Volume*, monté sur `/data`. Sans volume, les réglages des serveurs disparaissent à chaque déploiement.
 3. **Adresse publique.** *Settings › Networking › Generate Domain*. Le bot écoute sur le port que fournit Railway (`PORT`).
 4. **Variables** (*Variables*) :
    - `DISCORD_TOKEN` : le token du bot (portail développeur › *Bot* › *Reset Token*) ;
    - `DISCORD_APP_ID` : `1577030864968089620` ;
-   - `BOT_SECRET` : 32 caractères ou plus, à ne plus jamais changer ;
-   - `DATA_DIR` : `/data` ;
+   - `BOT_SECRET` : 32 caractères ou plus, à générer une fois (`openssl rand -base64 48`) et à ne plus jamais changer ;
    - `PUBLIC_URL` : l'adresse donnée à l'étape 3, en `https://…`.
 
-Au démarrage, le journal doit afficher `Connecté : … · 72 emojis`.
+   `DATA_DIR` vaut déjà `/data` dans l'image.
+
+Au démarrage, le journal doit afficher `Connecté : … · 72 emojis`, et `/status` dans Discord doit être vert pour l'adresse publique.
+
+Ensuite, dans Discord : `/setup` (connecter le jeu), *Get module* (à coller dans le jeu, ou via le plugin), `/studio` (plugin et appairage).
+
+**Ailleurs que sur Railway** : l'image tourne telle quelle sur Fly.io, Render ou un serveur avec Docker
+(`docker build -t brickops-bot . && docker run -v brickops-data:/data -p 8080:8080 --env-file .env brickops-bot`).
+Une seule instance à la fois.
+
+### Avant l'hébergement
+
+Le bot peut tourner sans adresse publique (sur un ordinateur, par exemple). Dans ce cas, *Get module* donne quand même le module :
+codes, événements, annonces, expulsions, redémarrages et config en direct marchent, parce qu'ils passent par Open Cloud.
+Signalements, `/servers`, `/errors` et le plugin Studio attendent l'adresse : il suffit de reprendre le module une fois le bot hébergé.
 
 ## Ce que fait un studio
 

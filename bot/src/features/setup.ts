@@ -53,11 +53,13 @@ const MODULE_FILE = "LiveOps.server.luau";
 
 /**
  * Le module à poser dans le jeu, avec l'adresse du bot et la clé privée de ce serveur Discord.
+ * Sans adresse publique, le module est quand même utile : tout ce qui passe par Open Cloud marche (codes, événements,
+ * annonces, expulsions, redémarrages, config). `offline` le signale pour qu'on le dise à la personne.
  * `rotate` : nouvelle clé (l'ancien module cesse d'être accepté).
  */
 export function moduleFile(guildId: string, publicUrl: string | undefined, rotate = false) {
-  const endpoint = publicUrl?.trim().replace(/\/+$/, "");
-  if (!endpoint || !/^https?:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._~/-]*)?$/.test(endpoint)) throw new UserError(t.moduleNoUrl, t.moduleNoUrlHint);
+  const endpoint = publicUrl?.trim().replace(/\/+$/, "") ?? "";
+  if (endpoint && !/^https?:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._~/-]*)?$/.test(endpoint)) throw new UserError(t.moduleNoUrl, t.moduleNoUrlHint);
   const g = guild(guildId);
   if (rotate || !g.config.moduleSecret) {
     g.config.moduleSecret = newSecret();
@@ -68,5 +70,5 @@ export function moduleFile(guildId: string, publicUrl: string | undefined, rotat
   const source = readFileSync(join(ROOT, "roblox", MODULE_FILE), "utf8")
     .replace("{{ENDPOINT}}", endpoint)
     .replace("{{TOKEN}}", `${guildId}.${g.config.moduleSecret}`);
-  return { name: MODULE_FILE, content: Buffer.from(source, "utf8") };
+  return { name: MODULE_FILE, content: Buffer.from(source, "utf8"), offline: !endpoint };
 }

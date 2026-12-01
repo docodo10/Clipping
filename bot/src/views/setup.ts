@@ -130,7 +130,7 @@ export function helpView() {
 }
 
 /** Le module en jeu : le fichier à poser, trois étapes, et de quoi changer la clé si elle a fuité. */
-export function moduleView(fileName: string, content: Buffer) {
+export function moduleView(fileName: string, content: Buffer, offline = false) {
   return message(
     [
       card(null, [
@@ -138,6 +138,7 @@ export function moduleView(fileName: string, content: Buffer) {
         divider(),
         file(fileName),
         text(...t.moduleSteps.map((s, i) => `${i + 1}. ${s}`)),
+        offline ? text(iconLine("ic_info", t.moduleOffline)) : null,
         text(t.modulePrivate),
         row(btn.plain({ id: "setup:module-rotate", label: t.moduleRotate, emoji: "ic_refresh" })),
       ]),

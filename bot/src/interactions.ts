@@ -440,7 +440,7 @@ async function onButton(i: GuildInteraction<ButtonInteraction>) {
     } else if (action === "module" || action === "module-rotate") {
       const file = moduleFile(guildId, process.env.PUBLIC_URL, action === "module-rotate");
       if (action === "module-rotate") audit(guildId, i.user.id, "module.key");
-      const view = moduleView(file.name, file.content);
+      const view = moduleView(file.name, file.content, file.offline);
       if (action === "module") await i.reply(asReply(view));
       else await i.update(asEdit(view));
     }

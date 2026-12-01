@@ -149,6 +149,7 @@ export const t = {
     "**Publish** the game.",
   ],
   modulePrivate: "Keep this file private: it contains your server key.",
+  moduleOffline: "The bot isn't hosted yet. Codes, events, announcements, kicks, restarts and live config work. Reports, `/servers` and `/errors` turn on once it is: get the module again then.",
   moduleRotate: "New key",
   moduleNoUrl: "The bot has no public address yet.",
   moduleNoUrlHint: "Set PUBLIC_URL on the host, then try again.",

@@ -73,6 +73,7 @@ local TEXT = {
 	expired = "This code has expired.",
 	already = "You already used this code.",
 	notset = "This reward isn't available yet.",
+	reportOff = "Reports aren't turned on in this game yet.",
 	slow = "Slow down a little.",
 	busy = "Try again in a moment.",
 	live = "%s is live!",
@@ -374,8 +375,12 @@ Players.PlayerAdded:Connect(function(player)
 end)
 
 -- Reports ------------------------------------------------------------------------------------
+-- Without a bot address (the bot isn't hosted yet), codes, events, announcements, kicks, restarts and live config still
+-- work: they go through Roblox Open Cloud. Only what the game sends to the bot is off: reports, /servers, /errors.
+local online = string.match(CONFIG.endpoint, "^https?://") ~= nil
+
 local function post(path: string, body: { [string]: any }): (boolean, any)
-	if not string.match(CONFIG.endpoint, "^https?://") then
+	if not online then
 		return false, "module not configured"
 	end
 	local ok, response = pcall(HttpService.RequestAsync, HttpService, {
@@ -446,6 +451,9 @@ local function report(reporter: Player, target: any, reason: any, comment: any):
 	end
 	if targetId == reporter.UserId then
 		return false, "reportSelf"
+	end
+	if not online then
+		return false, "reportOff"
 	end
 	if tooFast(lastReport, reporter.UserId, 60) then
 		return false, "reportWait"
@@ -697,19 +705,24 @@ task.spawn(function()
 end)
 
 -- Tell the bot this server is up (marks the module as installed in /setup).
-task.spawn(function()
-	local ok, status = post("/v1/hello", { placeId = game.PlaceId, placeVersion = game.PlaceVersion, jobId = game.JobId })
-	if not ok then
-		if status == 401 then
-			warn("[LiveOps] The bot refused this module's key. Download the module again from /setup.")
-		else
-			warn("[LiveOps] Can't reach the bot. Check Game Settings › Security › Allow HTTP Requests.", status)
+if online then
+	task.spawn(function()
+		local ok, status = post("/v1/hello", { placeId = game.PlaceId, placeVersion = game.PlaceVersion, jobId = game.JobId })
+		if not ok then
+			if status == 401 then
+				warn("[LiveOps] The bot refused this module's key. Download the module again from /setup.")
+			else
+				warn("[LiveOps] Can't reach the bot. Check Game Settings › Security › Allow HTTP Requests.", status)
+			end
 		end
-	end
-end)
+	end)
+else
+	print("[LiveOps] Running without a bot address: codes, events, announcements, kicks, restarts and live config work."
+		.. " Reports, /servers and /errors turn on once the bot is hosted: get the module again from /setup then.")
+end
 
 -- Heartbeat: this server, its players and its version, once a minute (/servers and /restart).
-if CONFIG.heartbeat then
+if CONFIG.heartbeat and online then
 	local startedAt = os.time()
 	local function beat(closing: boolean?)
 		post("/v1/heartbeat", {
@@ -734,7 +747,7 @@ if CONFIG.heartbeat then
 end
 
 -- Script errors: grouped by message, sent every 30 seconds, five groups at most (/errors).
-if CONFIG.errorReports then
+if CONFIG.errorReports and online then
 	local pending: { [string]: { message: string, script: string, trace: string, count: number } } = {}
 	local waiting = 0
 	ScriptContext.Error:Connect(function(message, trace, source)

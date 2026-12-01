@@ -443,6 +443,22 @@ test("parcours complet d'un studio", async (t) => {
     assert.ok(!source.includes("{{"), "plus de marqueur à remplacer");
   });
 
+  await t.test("Get module sans adresse publique : le module est donné quand même, avec ce qui marche et ce qui attend", async () => {
+    const saved = process.env.PUBLIC_URL;
+    delete process.env.PUBLIC_URL;
+    try {
+      const reply = find(await run("button", { customId: "setup:module" }), "reply")!.payload;
+      const source = reply.files[0].attachment.toString("utf8");
+      assert.ok(source.includes('endpoint = ""'));
+      assert.ok(source.includes(`token = "${GUILD}.${guild(GUILD).config.moduleSecret}"`));
+      assert.match(text(reply), /isn't hosted yet/);
+      const plugin = await run("button", { customId: "studio:plugin" });
+      assert.match(text(find(plugin, "reply")!.payload), /no public address/, "le plugin, lui, a besoin de l'adresse");
+    } finally {
+      process.env.PUBLIC_URL = saved;
+    }
+  });
+
   await t.test("module en jeu : authentification, démarrage d'un serveur, signalements", async () => {
     const server = startHttp(client, 0);
     await once(server, "listening");

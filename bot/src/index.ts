@@ -3,7 +3,8 @@
  *   npm run dev     → relance à chaque modification
  *   npm start       → production
  */
-import { Client, Events, GatewayIntentBits } from "discord.js";
+import { Client, Events, GatewayIntentBits, type ApplicationCommand } from "discord.js";
+import { COMMANDS } from "./commands";
 import { loadEnv } from "./env";
 import { handleInteraction } from "./interactions";
 import { initCrypto } from "./lib/crypto";
@@ -23,7 +24,7 @@ initCrypto(env.BOT_SECRET);
 const configured = loadStore();
 const emojis = loadEmojiIds(env.DISCORD_APP_ID!);
 if (!emojis) console.warn("Emojis pas encore envoyés : lancez `npm run emojis:sync`. L'interface s'affiche sans icônes en attendant.");
-if (!env.PUBLIC_URL) console.warn("PUBLIC_URL absent : le bouton « Obtenir le module » de /setup restera indisponible.");
+if (!env.PUBLIC_URL) console.warn("PUBLIC_URL absent : signalements, /servers, /errors et le plugin Studio restent éteints (le reste marche).");
 
 // Le bot n'a besoin que des événements de serveur : pas de lecture des messages.
 const client = new Client({
@@ -34,9 +35,24 @@ const client = new Client({
   },
 });
 
-client.once(Events.ClientReady, (c) => {
+/** Empreinte d'une commande : nom, description et options. Sert à ne renvoyer la liste à Discord que si elle a changé. */
+const sig = (c: { name: string; description: string; options?: unknown }) => JSON.stringify([c.name, c.description, (c.options as { name: string }[] | undefined)?.map((o) => o.name) ?? []]);
+
+client.once(Events.ClientReady, async (c) => {
   console.log(`Connecté : ${c.user.tag} · ${c.guilds.cache.size} serveur(s) · ${configured} configuré(s) · ${emojis} emojis`);
   startScheduler(c);
+  // Après un déploiement, les commandes slash suivent le code toutes seules (Discord ne reçoit la liste que si elle a changé).
+  try {
+    const live = await c.application.commands.fetch();
+    const have = new Set([...live.values()].map((cmd: ApplicationCommand) => sig({ name: cmd.name, description: cmd.description, options: cmd.options })));
+    const want = COMMANDS.map((cmd) => sig({ name: cmd.name, description: cmd.description ?? "", options: cmd.options }));
+    if (want.length !== have.size || want.some((s) => !have.has(s))) {
+      await c.application.commands.set(COMMANDS);
+      console.log(`Commandes slash mises à jour : ${COMMANDS.length}`);
+    }
+  } catch (err) {
+    console.warn("Synchronisation des commandes impossible :", (err as Error).message);
+  }
 });
 client.on(Events.InteractionCreate, (i) => void handleInteraction(i));
 client.on(Events.Error, (err) => console.error("Discord :", err));
