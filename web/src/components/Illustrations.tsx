@@ -193,6 +193,74 @@ export function LogIll({ t }: { t: Dict }) {
   );
 }
 
+/** Config en direct : trois clés, la première vient de changer. */
+export function ConfigIll({ t }: { t: Dict }) {
+  const ill = t.dev.ill;
+  return (
+    <Frame>
+      <div className="bx-mini bx-float bx-loop">
+        <div className="bx-mini-title">
+          <Tile name="cog" />
+          {ill.configTitle}
+        </div>
+        {ill.config.map(([key, value], i) => (
+          <div key={key} className="bx-mini-row" style={{ alignItems: "center", marginTop: 9 }}>
+            <code className="font-mono">{key}</code>
+            <span className={`bx-kbd${i === 0 ? " bx-pulse bx-loop" : ""}`}>{value}</span>
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/** Nouvelle erreur du jeu, telle qu'elle arrive dans le salon de développement. */
+export function ErrorIll({ t }: { t: Dict }) {
+  const ill = t.dev.ill;
+  return (
+    <Frame>
+      <div className="bx-mini bx-mini-danger bx-float bx-loop">
+        <div className="bx-mini-title">
+          <Tile name="warning" />
+          {ill.errorTitle}
+        </div>
+        <div className="bx-kbd" style={{ display: "block", marginTop: 10, padding: "8px 10px", whiteSpace: "normal" }}>
+          {ill.errorText}
+        </div>
+        <div className="bx-mini-row" style={{ marginTop: 10 }}>
+          {ill.errorMeta}
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/** Le plugin dans Studio : relié, un bouton pour installer le module, un autre pour publier les notes. */
+export function StudioIll({ t }: { t: Dict }) {
+  const ill = t.dev.ill;
+  return (
+    <Frame>
+      <div className="bx-mini bx-mini-plain">
+        <div className="bx-mini-title">
+          {/* eslint-disable-next-line @next/next/no-img-element -- vignette décorative */}
+          <img src={asset("/brand/tile-96.png")} alt="" width={28} height={28} style={{ borderRadius: 8 }} />
+          {ill.studioTitle}
+        </div>
+        <div className="bx-step-ok" style={{ marginTop: 10 }}>
+          <Glyph name="check" />
+          {ill.studioPaired}
+        </div>
+        <span className="bx-step-btn" style={{ marginTop: 12 }}>
+          {ill.studioInstall}
+        </span>
+        <span className="bx-step-field" style={{ marginTop: 8, justifyContent: "center" }}>
+          {ill.studioNotes}
+        </span>
+      </div>
+    </Frame>
+  );
+}
+
 /** Étapes : une mini-interface par étape (invitation, salons créés, connexion, module installé). */
 export function StepIll({ step, t }: { step: number; t: Dict }) {
   const icons: GlyphName[] = ["userAdd", "hierarchy", "login", "code"];

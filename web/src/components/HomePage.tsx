@@ -4,7 +4,7 @@ import CommandTabs from "./CommandTabs";
 import Footer from "./Footer";
 import Glyph, { glyphNames } from "./Glyph";
 import Hero from "./Hero";
-import { BanIll, CodesIll, EventsIll, LogIll, ReportIll, StatsIll, StepIll } from "./Illustrations";
+import { BanIll, CodesIll, ConfigIll, ErrorIll, EventsIll, LogIll, ReportIll, StatsIll, StepIll, StudioIll } from "./Illustrations";
 import NavBar from "./NavBar";
 import { tpl, ui } from "./template/classes";
 import { AccentText, Band, CardItem, CardRow, Label } from "./template/Section";
@@ -244,6 +244,31 @@ function Moderation({ t }: { t: Dict }) {
   );
 }
 
+/** Outils de développement : même gabarit que la section modération (en-tête à gauche, trois cartes). */
+function DevTools({ t }: { t: Dict }) {
+  const v = t.dev;
+  return (
+    <Band id="dev">
+      <div className={ui.cell}>
+        <p className="mb-2 lg:mb-6" data-reveal="">
+          <Label href="#dev">{v.label}</Label>
+        </p>
+        <h2 className={`${ui.h2} mb-4`} data-reveal="" style={d(1)}>
+          <AccentText a={v.title} letters />
+        </h2>
+        <p className={`${ui.lead} max-w-3xl`} data-reveal="" style={d(2)}>
+          {v.body}
+        </p>
+      </div>
+      <CardRow>
+        <CardItem index={0} title={v.cards[0].title} body={v.cards[0].body} media={<ConfigIll t={t} />} />
+        <CardItem index={1} title={v.cards[1].title} body={v.cards[1].body} media={<ErrorIll t={t} />} />
+        <CardItem index={2} title={v.cards[2].title} body={v.cards[2].body} media={<StudioIll t={t} />} />
+      </CardRow>
+    </Band>
+  );
+}
+
 function Setup({ t }: { t: Dict }) {
   const s = t.setup;
   return (
@@ -283,6 +308,7 @@ export default function HomePage({ t }: { t: Dict }) {
         <Intro t={t} />
         <Jobs t={t} />
         <Moderation t={t} />
+        <DevTools t={t} />
         <Setup t={t} />
       </main>
       <Banner t={t} />

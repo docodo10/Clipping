@@ -5,7 +5,7 @@ import type { Dict } from "@/content/types";
 import Glyph, { type GlyphName } from "./Glyph";
 import { tpl } from "./template/classes";
 
-const tabIcons: Record<string, GlyphName> = { codes: "coupon", events: "calendar", players: "users", server: "hierarchy" };
+const tabIcons: Record<string, GlyphName> = { codes: "coupon", events: "calendar", players: "users", servers: "hierarchy", setup: "cog" };
 
 /**
  * Onglets du template (liste, indicateur qui glisse, panneau). Les lignes reprennent la mise en page du tableau de scores

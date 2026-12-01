@@ -580,6 +580,30 @@ html:root {
     transform: scaleX(0.86);
   }
 }
+.bx-mini-danger::before {
+  background: var(--bx-red);
+}
+.bx-mini-plain {
+  padding-left: 16px;
+}
+.bx-mini-plain::before {
+  display: none;
+}
+.bx-pulse {
+  animation: bx-pulse-ring 3.2s ease-in-out infinite;
+}
+@keyframes bx-pulse-ring {
+  0%,
+  55%,
+  100% {
+    box-shadow: inset 0 0 0 1px rgb(11 13 31 / 0.06);
+  }
+  25% {
+    box-shadow:
+      inset 0 0 0 1px var(--bx-blue),
+      0 0 0 4px rgb(61 108 255 / 0.18);
+  }
+}
 .bx-float {
   animation: bx-float 6s ease-in-out infinite;
 }
@@ -1168,6 +1192,7 @@ html:root {
     transition-delay: 0s !important;
   }
   .bx-float,
+  .bx-pulse,
   .bx-line,
   .bx-area,
   .bx-bar i,

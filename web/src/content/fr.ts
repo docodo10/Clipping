@@ -77,7 +77,7 @@ export const fr: Dict = {
   },
   commands: {
     title: ["Chaque commande ", "tient en une ligne", "."],
-    body: "Tapez-les dans n’importe quel salon visible par votre équipe. Les commandes sont réservées aux membres ayant Gérer le serveur, et les bans à ceux qui ont Bannir des membres.",
+    body: "Tapez-les dans n’importe quel salon visible par votre équipe. Les commandes sont réservées aux membres ayant Gérer le serveur, les expulsions à Expulser des membres et les bans à Bannir des membres.",
     tabsLabel: "Commandes par fonction",
     tabs: [
       {
@@ -94,8 +94,8 @@ export const fr: Dict = {
         label: "Événements",
         rows: [
           { name: "/event create", example: "name:Double XP when:samedi 15h duration:2h", result: "À l’heure" },
-          { name: "Start now", example: "Bouton sur la carte de l’événement", result: "1 clic" },
-          { name: "End now", example: "Ou Cancel avant le début", result: "1 clic" },
+          { name: "Start now", example: "Bouton sur la carte de l’événement, ou End now", result: "1 clic" },
+          { name: "/announce", example: "message:Double XP starts now!", result: "Immédiat" },
         ],
       },
       {
@@ -103,17 +103,29 @@ export const fr: Dict = {
         label: "Joueurs",
         rows: [
           { name: "/stats panel", example: "Connectés, pic du jour, record, dernières 24 h", result: "1 min" },
+          { name: "/player", example: "name:Speedy_8 · compte, signalements, ban", result: "Fiche" },
+          { name: "/kick", example: "player:Speedy_8 reason:AFK farming", result: "Immédiat" },
           { name: "/ban", example: "player:Speedy_8 duration:7d reason:Exploiting", result: "Partout" },
-          { name: "/unban", example: "player:Speedy_8 · noté avec qui et quand", result: "Immédiat" },
         ],
       },
       {
-        id: "server",
-        label: "Serveur",
+        id: "servers",
+        label: "Serveurs",
+        rows: [
+          { name: "/servers", example: "Chaque serveur en ligne, ses joueurs, sa version", result: "En direct" },
+          { name: "/restart", example: "servers:Outdated · les joueurs passent sur des serveurs neufs", result: "10 s" },
+          { name: "/config set", example: "key:xp_multiplier value:2", result: "Immédiat" },
+          { name: "/errors", example: "Erreurs de script des serveurs, regroupées", result: "En direct" },
+        ],
+      },
+      {
+        id: "setup",
+        label: "Réglages",
         rows: [
           { name: "/template", example: "4 catégories, 11 salons et un rôle Staff", result: "Une fois" },
           { name: "/setup", example: "Connecter le jeu, choisir les salons", result: "Une fois" },
-          { name: "/help", example: "Toutes les commandes dans une carte", result: "Toujours" },
+          { name: "/studio", example: "Relier Roblox Studio par un code à usage unique", result: "Une fois" },
+          { name: "/status", example: "Vérifie la clé, le module et les salons", result: "Toujours" },
         ],
       },
     ],
@@ -140,7 +152,7 @@ export const fr: Dict = {
     ill: en.moderation.ill,
     module: {
       title: "Le module en jeu",
-      muted: "Un script. Collez-le, publiez, c’est fait.",
+      muted: "Un script. Collez-le, ou laissez le plugin Studio l’installer.",
       items: [
         {
           title: "Il marche même quand le bot est hors ligne",
@@ -148,11 +160,26 @@ export const fr: Dict = {
         },
         {
           title: "Vos clés restent privées",
-          body: "Votre clé Open Cloud est stockée chiffrée. Le module porte une clé propre à votre serveur, et vous pouvez la remplacer quand vous voulez.",
+          body: "Votre clé Open Cloud est stockée chiffrée. Studio se relie par un code à usage unique, et seule l’empreinte de son jeton est conservée.",
+        },
+        {
+          title: "Chaque action est notée",
+          body: "/audit montre qui a créé un code, banni un joueur, redémarré les serveurs ou changé un réglage.",
         },
       ],
       file: en.moderation.module.file,
     },
+  },
+  dev: {
+    label: "Pour les développeurs",
+    title: ["Pensé pour ", "ceux qui construisent", " le jeu."],
+    body: "Ajustez des valeurs sans publier, voyez les erreurs de script au moment où elles arrivent, et gardez Roblox Studio relié à votre serveur Discord.",
+    cards: [
+      { title: "Config en direct", body: "Changez un nombre, un interrupteur ou un texte depuis Discord. Le jeu le lit comme un attribut, en quelques secondes dans tous les serveurs." },
+      { title: "Erreurs du jeu", body: "Les erreurs de script de vos serveurs arrivent dans votre salon de développement, regroupées et comptées, avec le script et la trace." },
+      { title: "Plugin Studio", body: "Reliez Studio par un code à usage unique. Installez le module en un clic, voyez vos codes et serveurs, publiez vos notes de mise à jour." },
+    ],
+    ill: en.dev.ill,
   },
   setup: {
     label: "Installation",
@@ -162,7 +189,7 @@ export const fr: Dict = {
       { title: "Ajoutez le bot", body: "Invitez-le sur votre serveur Discord avec le bouton Ajouter à Discord." },
       { title: "Lancez /template", body: "Le bot crée les salons, le rôle Staff et les permissions, puis s’y branche." },
       { title: "Connectez le jeu", body: "Dans /setup, collez l’identifiant de l’expérience et une clé Open Cloud limitée à cette expérience." },
-      { title: "Ajoutez le module", body: "Collez un script dans ServerScriptService, autorisez les requêtes HTTP et publiez." },
+      { title: "Ajoutez le module", body: "Collez un script dans ServerScriptService, ou laissez le plugin Studio l’installer. Puis publiez." },
     ],
   },
   banner: { titleLines: ["Votre jeu, piloté depuis Discord.", "Commencez par une commande."] },
@@ -206,6 +233,14 @@ export const fr: Dict = {
         a: "Un serveur Discord où vous pouvez ajouter des bots, et un jeu Roblox que vous pouvez modifier dans Roblox Studio. Vous créez vous-même la clé Open Cloud sur Roblox, avec seulement les droits que vous choisissez.",
       },
       { q: "Puis-je l’enlever ensuite ?", a: "Oui. Retirez le bot de votre serveur, supprimez la clé sur Roblox et enlevez le module du jeu." },
+      {
+        q: "Est-ce que ça marche avec Roblox Studio ?",
+        a: "Oui. Un plugin Studio se relie à votre serveur Discord par un code à usage unique. Il installe le module pour vous, affiche vos codes, événements, réglages et serveurs, et publie vos notes de mise à jour sur Discord.",
+      },
+      {
+        q: "Comment mes clés sont-elles protégées ?",
+        a: "Votre clé Open Cloud est stockée chiffrée et essayée avant d’être enregistrée. Le jeton Studio n’est montré qu’une fois et seule son empreinte est conservée. Les deux se remplacent ou se révoquent depuis Discord, et /audit liste chaque action sensible.",
+      },
       { q: "Que comprend l’offre Free ?", a: "Un jeu et les stats en direct, gratuitement." },
       { q: "Le bot peut-il porter le nom de mon studio ?", a: "Oui. Avec l’offre Studio, le bot fonctionne au nom de votre studio." },
       { q: `${N} est-il fait par Roblox ou Discord ?`, a: `Non. ${N} est un produit indépendant, sans lien avec Roblox Corporation ni Discord Inc.` },

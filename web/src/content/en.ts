@@ -104,7 +104,7 @@ export const en: Dict = {
   },
   commands: {
     title: ["Every command, ", "one line", "."],
-    body: "Type them in any channel your staff can see. Commands are limited to members with Manage Server, and bans to members with Ban Members.",
+    body: "Type them in any channel your staff can see. Commands are limited to members with Manage Server, kicks to Kick Members and bans to Ban Members.",
     tabsLabel: "Commands by feature",
     tabs: [
       {
@@ -121,8 +121,8 @@ export const en: Dict = {
         label: "Events",
         rows: [
           { name: "/event create", example: "name:Double XP when:saturday 3pm duration:2h", result: "On time" },
-          { name: "Start now", example: "Button on the event card", result: "1 click" },
-          { name: "End now", example: "Or Cancel before it starts", result: "1 click" },
+          { name: "Start now", example: "Button on the event card, or End now", result: "1 click" },
+          { name: "/announce", example: "message:Double XP starts now!", result: "Instant" },
         ],
       },
       {
@@ -130,17 +130,29 @@ export const en: Dict = {
         label: "Players",
         rows: [
           { name: "/stats panel", example: "Players online, peak today, record, last 24 h", result: "1 min" },
+          { name: "/player", example: "name:Speedy_8 · account, reports, ban", result: "Lookup" },
+          { name: "/kick", example: "player:Speedy_8 reason:AFK farming", result: "Instant" },
           { name: "/ban", example: "player:Speedy_8 duration:7d reason:Exploiting", result: "Global" },
-          { name: "/unban", example: "player:Speedy_8 · logged with who and when", result: "Instant" },
         ],
       },
       {
-        id: "server",
-        label: "Server",
+        id: "servers",
+        label: "Servers",
+        rows: [
+          { name: "/servers", example: "Every live server, its players and its version", result: "Live" },
+          { name: "/restart", example: "servers:Outdated · players move to fresh servers", result: "10 s" },
+          { name: "/config set", example: "key:xp_multiplier value:2", result: "Instant" },
+          { name: "/errors", example: "Script errors from live servers, grouped", result: "Live" },
+        ],
+      },
+      {
+        id: "setup",
+        label: "Setup",
         rows: [
           { name: "/template", example: "4 categories, 11 channels and a Staff role", result: "Once" },
           { name: "/setup", example: "Connect your game, pick the channels", result: "Once" },
-          { name: "/help", example: "Every command in one card", result: "Any time" },
+          { name: "/studio", example: "Pair Roblox Studio with a one-time code", result: "Once" },
+          { name: "/status", example: "Checks the key, the module and the channels", result: "Any time" },
         ],
       },
     ],
@@ -184,12 +196,38 @@ export const en: Dict = {
     },
     module: {
       title: "Game module",
-      muted: "One script. Paste it, publish, done.",
+      muted: "One script. Paste it, or let the Studio plugin install it.",
       items: [
         { title: "Keeps working when the bot is offline", body: "Events are saved in your game's data stores. Each server starts and ends them on time by itself." },
-        { title: "Your keys stay private", body: "Your Open Cloud key is stored encrypted. The module carries a key for your server only, and you can replace it any time." },
+        { title: "Your keys stay private", body: "Your Open Cloud key is stored encrypted. Studio pairs with a one-time code, and only a hash of its token is kept." },
+        { title: "Every action is logged", body: "/audit shows who created a code, banned a player, restarted servers or changed a setting." },
       ],
       file: "LiveOps.server.luau",
+    },
+  },
+  dev: {
+    label: "For developers",
+    title: ["Built for the ", "people who build", " the game."],
+    body: "Tune values without publishing, see script errors as they happen, and keep Roblox Studio connected to your Discord server.",
+    cards: [
+      { title: "Live config", body: "Change a number, a switch or a text from Discord. Your game reads it as an attribute, live in every server within seconds." },
+      { title: "Game errors", body: "Script errors from your live servers arrive in your dev channel, grouped and counted, with the script and the stack trace." },
+      { title: "Studio plugin", body: "Pair Studio with a one-time code. Install the module in one click, see your live codes and servers, post update notes." },
+    ],
+    ill: {
+      configTitle: "Live config",
+      config: [
+        ["xp_multiplier", "2"],
+        ["pvp", "false"],
+        ["motd", "\"Hello builders\""],
+      ],
+      errorTitle: "New game error",
+      errorText: "attempt to index nil with 'Gems'",
+      errorMeta: "ServerScriptService.Shop · v215 · 6×",
+      studioTitle: "Brickops",
+      studioPaired: "Paired with Tower Tycoon",
+      studioInstall: "Install or update the game module",
+      studioNotes: "Post to Discord",
     },
   },
   setup: {
@@ -200,7 +238,7 @@ export const en: Dict = {
       { title: "Add the bot", body: "Invite it to your Discord server with the Add to Discord button." },
       { title: "Run /template", body: "The bot builds the channels, the Staff role and the permissions, then wires itself to them." },
       { title: "Connect your game", body: "In /setup, paste your experience ID and an Open Cloud key limited to that experience." },
-      { title: "Add the module", body: "Paste one script in ServerScriptService, allow HTTP requests and publish." },
+      { title: "Add the module", body: "Paste one script in ServerScriptService, or let the Studio plugin install it. Then publish." },
     ],
   },
   banner: { titleLines: ["Your game, run from Discord.", "Start with one command."] },
@@ -246,6 +284,14 @@ export const en: Dict = {
       {
         q: "Can I remove it later?",
         a: "Yes. Remove the bot from your server, delete the key on Roblox and take the module out of your game.",
+      },
+      {
+        q: "Does it work with Roblox Studio?",
+        a: "Yes. A Studio plugin pairs with your Discord server through a one-time code. It installs the game module for you, shows your codes, events, config and servers, and posts update notes to Discord.",
+      },
+      {
+        q: "How are my keys protected?",
+        a: "Your Open Cloud key is stored encrypted and tested before it is saved. The Studio token is shown once and only its hash is kept. Both can be replaced or revoked from Discord, and /audit lists every sensitive action.",
       },
       { q: "What does the Free plan include?", a: "One game and live stats, at no cost." },
       { q: "Can the bot use my studio's name?", a: "Yes. On the Studio plan, the bot runs under your studio's name." },

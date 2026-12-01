@@ -137,6 +137,23 @@ export type Dict = {
       file: string;
     };
   };
+  dev: {
+    label: string;
+    title: Accent;
+    body: string;
+    cards: [Card, Card, Card];
+    ill: {
+      configTitle: string;
+      config: [string, string][];
+      errorTitle: string;
+      errorText: string;
+      errorMeta: string;
+      studioTitle: string;
+      studioPaired: string;
+      studioInstall: string;
+      studioNotes: string;
+    };
+  };
   setup: {
     label: string;
     title: Accent;
