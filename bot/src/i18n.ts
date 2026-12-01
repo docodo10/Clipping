@@ -312,6 +312,38 @@ export const t = {
   galleryFailed: "This screen couldn't be posted here. Check the bot's permissions (attach files, embed links).",
   galleryInert: "Preview only: buttons in the UI test don't do anything.",
 
+  // Webhooks Roblox
+  webhooksTitle: "Roblox webhooks",
+  webhooksIntro: "Roblox tells the bot when a player asks to delete their data, and about subscriptions and refunds.",
+  webhooksSteps: [
+    "Open **Creator Dashboard › Webhooks** and add a webhook.",
+    "Paste the **URL** and the **secret** below.",
+    "Pick the triggers you want. **Right to Erasure Request** is the one every game should have.",
+    "Press **Test Response**: a confirmation shows up in the staff channel.",
+  ],
+  webhooksUrl: "URL",
+  webhooksSecret: "Secret",
+  webhooksSeen: (when: string) => `Last notification ${when}`,
+  webhooksNone: "No notification yet.",
+  webhooksNoUrl: "Roblox needs a public address to reach the bot.",
+  webhooksNoUrlHint: "Host the bot (or set PUBLIC_URL), then run `/webhooks` again.",
+  webhooksRotate: "New secret",
+  webhooksGuide: "How it works",
+  webhooksRotated: "New secret. Paste it in the Creator Dashboard: the old one no longer works.",
+  webhookTestTitle: "Roblox webhook connected",
+  webhookTestNote: "Test notification received. Data deletion requests will show up here.",
+  erasureTitle: "Data deletion request",
+  erasureNote:
+    "A player asked Roblox to delete their data. Delete it from your game's data stores too. Roblox can do it for you with right-to-be-forgotten templates.",
+  fGames: "Games",
+  erasureDone: (reports: number, bans: number) =>
+    `Brickops removed this player from its own records: ${reports} report${reports === 1 ? "" : "s"}, ${bans} ban${bans === 1 ? "" : "s"}.`,
+  erasureGuide: "Guide",
+  robloxEventTitle: (type: string) => `Roblox: ${type}`,
+  robloxEventEmpty: "No details in this notification.",
+  erasedRecordTitle: (id: number) => `Report #${id} · erased`,
+  erasedRecordNote: "Removed at the player's request (Roblox right to erasure).",
+
   // Audit
   auditTitle: "Audit log",
   auditEmpty: "Nothing yet. Codes, events, bans, restarts and settings changes are recorded here.",
@@ -339,6 +371,7 @@ export const t = {
     "studio.update": "Update notes posted",
     "errors.clear": "Errors cleared",
     message: "Message posted",
+    "webhook.secret": "Webhook secret replaced",
   } as Record<string, string>,
 
   // Help
@@ -347,7 +380,7 @@ export const t = {
     ["Live ops", ["`/code create` `/code list` `/code end` Promo codes", "`/event create` Schedule an event", "`/announce` Message every player in game", "`/config set` `/config list` Tune the game live"]],
     ["Players", ["`/stats panel` Live player stats", "`/player` Look up a player", "`/kick` Remove from their server", "`/ban` `/unban` Ban in every server"]],
     ["Servers", ["`/servers` Live servers and versions", "`/restart` Move players to the latest version", "`/errors` Script errors from the game"]],
-    ["Setup", ["`/template` Build the server", "`/setup` Connect your game", "`/studio` Pair Roblox Studio", "`/status` Check everything works", "`/audit` Who did what"]],
+    ["Setup", ["`/template` Build the server", "`/setup` Connect your game", "`/studio` Pair Roblox Studio", "`/webhooks` Roblox notifications", "`/status` Check everything works", "`/audit` Who did what"]],
   ] as [string, string[]][],
   helpSetup: "Open setup",
 };

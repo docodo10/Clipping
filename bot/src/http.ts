@@ -5,7 +5,8 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Client } from "discord.js";
-import { safeEqual } from "./lib/crypto";
+import { safeEqual, unseal } from "./lib/crypto";
+import { handleNotification, parseNotification, verifySignature } from "./features/webhooks";
 import { post } from "./discord";
 import { findGuild, save } from "./store";
 import { audit } from "./features/audit";
@@ -38,6 +39,23 @@ setInterval(() => {
 export function reply(res: ServerResponse, status: number, body: Record<string, unknown>) {
   res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
+}
+
+/** Corps brut (32 Ko au plus) : la signature des webhooks Roblox porte sur le texte exact. */
+export function readRaw(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY) {
+        reject(new Error("too large"));
+        req.destroy();
+      } else chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
 }
 
 export function readJson(req: IncomingMessage): Promise<unknown> {
@@ -123,6 +141,21 @@ export function startHttp(client: Client, port: number) {
       if (!allow(`ip:${ip}`, 120, 60)) return reply(res, 429, { error: "slow_down" });
 
       if (url.pathname.startsWith("/v1/studio/")) return await studio(client, req, res, url.pathname, ip);
+
+      // Webhooks Roblox : signature vérifiée, réponse tout de suite (Roblox attend moins de 5 s), traitement ensuite.
+      const hook = /^\/v1\/roblox\/(\d{5,25})$/.exec(url.pathname);
+      if (hook) {
+        const sealed = findGuild(hook[1])?.config.webhookSecret;
+        const raw = await readRaw(req).catch(() => null);
+        if (raw === null) return reply(res, 400, { error: "bad_body" });
+        const header = req.headers["roblox-signature"];
+        if (!sealed || !verifySignature(unseal(sealed), Array.isArray(header) ? header[0] : header, raw)) return reply(res, 401, { error: "bad_signature" });
+        const notification = parseNotification(raw);
+        if (!notification) return reply(res, 400, { error: "bad_notification" });
+        reply(res, 200, { ok: true });
+        void handleNotification(client, hook[1], notification).catch((err) => console.warn("Webhook Roblox :", (err as Error).message));
+        return;
+      }
 
       const guildId = authenticate(req);
       if (!guildId) return reply(res, 401, { error: "unauthorized" });

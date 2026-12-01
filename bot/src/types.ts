@@ -95,6 +95,9 @@ export type GuildConfig = {
   /** Dates de la clé Open Cloud et de la clé du module, pour rappeler de les renouveler */
   apiKeyAt?: number;
   moduleKeyAt?: number;
+  /** Secret des webhooks Roblox (/webhooks), chiffré ; dernière notification reçue */
+  webhookSecret?: string;
+  webhookSeenAt?: number;
   /** Roblox Studio relié par le plugin : on ne garde que l'empreinte du jeton */
   studio?: StudioLink;
   statsMessage?: MessageRef;

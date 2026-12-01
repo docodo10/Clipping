@@ -130,6 +130,7 @@ export const COMMANDS: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
   },
   { ...base("errors", "Script errors from your live servers", MANAGE) },
   { ...base("studio", "Pair Roblox Studio with this server", MANAGE) },
+  { ...base("webhooks", "Roblox notifications: data deletion requests, subscriptions", MANAGE) },
   { ...base("status", "Check that everything works", MANAGE) },
   { ...base("audit", "Who did what: codes, events, bans, settings", MANAGE) },
   { ...base("setup", "Connect your game and pick channels", MANAGE) },

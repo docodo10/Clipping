@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
@@ -26,6 +27,8 @@ const { validateMessage } = await import("../src/ui/validate");
 const { handleInteraction } = await import("../src/interactions");
 const { startHttp } = await import("../src/http");
 const { startApi } = await import("../src/api");
+const { webhookSecret } = await import("../src/features/webhooks");
+const { eventsAfter } = await import("../src/features/hub");
 const { expireCodes } = await import("../src/features/codes");
 const { tickEvents } = await import("../src/features/events");
 const { pollStats } = await import("../src/features/stats");
@@ -992,6 +995,72 @@ test("parcours complet d'un studio", async (t) => {
       for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
       Object.assign(process.env, saved);
     }
+  });
+
+  await t.test("webhooks Roblox : /webhooks, signature, test, doublon, effacement des données d'un joueur", async () => {
+    const view = text(find(await run("command", { command: "webhooks" }), "reply")!.payload);
+    const secret = webhookSecret(GUILD);
+    assert.ok(view.includes(`https://bot.example.com/v1/roblox/${GUILD}`), "adresse à coller dans le Creator Dashboard");
+    assert.ok(view.includes(secret), "secret à coller");
+    assert.ok(guild(GUILD).config.webhookSecret && !JSON.stringify(guild(GUILD).config).includes(secret), "secret chiffré dans les données");
+
+    const server = startHttp(client, 0);
+    await once(server, "listening");
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const sign = (raw: string, at = Math.floor(Date.now() / 1000), key = secret) => `t=${at},v1=${createHmac("sha256", key).update(`${at}.${raw}`).digest("base64")}`;
+    const hook = (body: unknown, signature?: string) => {
+      const raw = JSON.stringify(body);
+      return realFetch(`${base}/v1/roblox/${GUILD}`, { method: "POST", headers: { "content-type": "application/json", "roblox-signature": signature ?? sign(raw) }, body: raw });
+    };
+    const settle = () => new Promise((r) => setTimeout(r, 50));
+    try {
+      const ops = guild(GUILD).config.layout!.channels.ops;
+      const sample = { NotificationId: "n-1", EventType: "SampleNotification", EventTime: new Date().toISOString(), EventPayload: { UserId: 1 } };
+      assert.equal((await hook(sample, sign(JSON.stringify(sample), undefined, "not-the-secret"))).status, 401, "signature fausse");
+      assert.equal((await hook(sample, sign(JSON.stringify(sample), Math.floor(Date.now() / 1000) - 3600))).status, 401, "signature trop vieille");
+      assert.equal((await hook(sample, `t=${Math.floor(Date.now() / 1000)}`)).status, 401, "sans secret configuré chez Roblox");
+      const before = sent.length;
+      assert.equal((await hook(sample)).status, 200);
+      await settle();
+      assert.equal((await hook(sample)).status, 200, "Roblox renvoie : on répond oui");
+      await settle();
+      const posted = sent.slice(before);
+      assert.equal(posted.length, 1, "un seul message pour une notification renvoyée");
+      assert.equal(posted[0].channelId, ops);
+      assert.match(text(posted[0].payload), /Roblox webhook connected/);
+      assert.ok(guild(GUILD).config.webhookSeenAt);
+
+      // Effacement : le joueur signalé et banni plus tôt disparaît des données du bot.
+      const g = guild(GUILD);
+      const reports = Object.values(g.reports).filter((r) => r.reportedId === 4821133 || r.reporterId === 4821133);
+      assert.ok(reports.length > 0 && g.bans["4821133"], "il y a de quoi effacer");
+      const reportMessage = reports.find((r) => r.message)!.message!;
+      const erase = { NotificationId: "n-2", EventType: "RightToErasureRequest", EventTime: new Date().toISOString(), EventPayload: { UserId: 4821133, GameIds: [5813342910] } };
+      const before2 = sent.length;
+      assert.equal((await hook(erase)).status, 200);
+      for (let n = 0; n < 50 && sent.length === before2; n++) await settle();
+      assert.equal(Object.values(g.reports).filter((r) => r.reportedId === 4821133 || r.reporterId === 4821133).length, 0, "signalements retirés");
+      assert.equal(g.bans["4821133"], undefined, "ban retiré");
+      assert.equal(g.audit.some((a) => a.detail.includes("Player_4821")), false, "nom retiré du journal");
+      assert.ok(edits.some((e) => e.messageId === reportMessage.messageId && /erased/.test(text(e.payload))), "message du signalement remplacé");
+      const card = text(sent.at(-1)!.payload);
+      assert.match(card, /Data deletion request/);
+      assert.match(card, /4821133/);
+      assert.match(card, new RegExp(`${reports.length} report`));
+      assert.ok(eventsAfter(0, { types: ["roblox.*"] }).some((e) => e.type === "roblox.RightToErasureRequest"), "transmis aux scripts");
+
+      // Autre type : montré tel quel.
+      await hook({ NotificationId: "n-3", EventType: "SomethingNew", EventPayload: { UserId: 7, Note: "`x`" } });
+      for (let n = 0; n < 50 && !/SomethingNew/.test(text(sent.at(-1)!.payload)); n++) await settle();
+      assert.match(text(sent.at(-1)!.payload), /Roblox: SomethingNew/);
+      assert.equal((await hook({ EventType: "x" })).status, 400, "notification mal formée");
+    } finally {
+      server.close();
+    }
+
+    const rotated = await run("button", { customId: "webhooks:rotate" });
+    assert.notEqual(webhookSecret(GUILD), secret, "nouveau secret");
+    assert.match(text(find(rotated, "followUp")!.payload), /old one no longer works/);
   });
 
   await t.test("aucun message n'a de sous-titre", () => {

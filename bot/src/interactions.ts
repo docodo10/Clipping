@@ -16,6 +16,8 @@ import {
 } from "discord.js";
 import { t } from "./i18n";
 import { GALLERY_PREFIX } from "./gallery";
+import { webhookSecret, webhookUrl } from "./features/webhooks";
+import { webhooksView } from "./views/webhooks";
 import { lookupPlayer } from "./roblox/openCloud";
 import { guild, save } from "./store";
 import type { MessageRef, TemplateStyle } from "./types";
@@ -282,6 +284,12 @@ async function onCommand(i: GuildInteraction<ChatInputCommandInteraction>) {
       return;
     }
 
+    case "webhooks": {
+      const url = process.env.PUBLIC_URL ? webhookUrl(process.env.PUBLIC_URL, guildId) : null;
+      await i.reply(asReply(webhooksView(g.config, url, url ? webhookSecret(guildId) : null)));
+      return;
+    }
+
     case "audit":
       await i.reply(asReply(auditView(recentAudit(guildId))));
       return;
@@ -516,6 +524,17 @@ async function onButton(i: GuildInteraction<ButtonInteraction>) {
     need(i, MANAGE);
     if (action === "clear") audit(guildId, i.user.id, "errors.clear", String(clearErrors(guildId)));
     await i.update(asEdit(errorsView(topErrors(guildId))));
+    return;
+  }
+
+  if (scope === "webhooks" && action === "rotate") {
+    need(i, MANAGE);
+    const url = process.env.PUBLIC_URL ? webhookUrl(process.env.PUBLIC_URL, guildId) : null;
+    if (!url) return;
+    const secret = webhookSecret(guildId, true);
+    audit(guildId, i.user.id, "webhook.secret");
+    await i.update(asEdit(webhooksView(g.config, url, secret)));
+    await i.followUp(asReply(doneView(t.webhooksRotated)));
     return;
   }
 

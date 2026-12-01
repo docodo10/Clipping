@@ -22,7 +22,8 @@ export type AuditAction =
   | "studio.unpair"
   | "studio.update"
   | "errors.clear"
-  | "message";
+  | "message"
+  | "webhook.secret";
 
 const KEEP = 200;
 

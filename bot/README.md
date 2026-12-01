@@ -21,6 +21,7 @@ Le bot pilote un jeu Roblox depuis Discord, sans toucher au code du jeu, une foi
 | `/config set key value`, `/config list`, `/config remove` | Configuration en direct : le jeu lit `ReplicatedStorage.LiveOps.Config:GetAttribute("xp_multiplier")`, sans mise à jour à publier. |
 | `/errors` | Erreurs de script des serveurs en ligne, regroupées et comptées. Chaque nouvelle erreur est publiée dans le salon de développement. |
 | `/studio` | Relie Roblox Studio au serveur Discord (plugin, code à usage unique). |
+| `/webhooks` | Webhooks Roblox : adresse et secret pour le Creator Dashboard (demandes d'effacement des données, abonnements…). |
 | `/status` | Bilan : la clé marche-t-elle (essais réels), le module répond-il, le bot peut-il écrire dans ses salons, Studio est-il relié. |
 | `/audit` | Journal : qui a créé un code, banni, redémarré les serveurs, changé un réglage. |
 | `/setup`, `/help` | Connexion du jeu, choix des salons, liste des commandes. |
@@ -129,9 +130,14 @@ Ce qu'un serveur à vous permet en plus d'un hébergeur de bot classique :
   - `brickops enable daily-report` : un rapport du jour dans game-ops.
   - `brickops enable market-watch` : les joueurs de vos concurrents, gardés sur le disque, leurs mises à jour, un comparatif chaque semaine.
   - `brickops add <nom> <commande>` : le vôtre.
-- **Relire toute l'interface** : `brickops ui-test` poste chaque écran du bot, numéroté (47 aujourd'hui), dans le salon `ui-test`
+- **Relire toute l'interface** : `brickops ui-test` poste chaque écran du bot, numéroté (52 aujourd'hui), dans le salon `ui-test`
   (ou celui que vous nommez : `brickops ui-test design`). `brickops ui-test ui-test 07 12` ne reposte que ceux-là.
   Leurs boutons ne font rien : un clic répond « aperçu seulement », pour ne jamais toucher au vrai jeu. Le même catalogue sert à l'aperçu local (`npm run preview`).
+- **Webhooks Roblox** (`/webhooks`) : l'adresse et le secret à coller dans *Creator Dashboard › Webhooks*.
+  Chaque notification est vérifiée (signature HMAC-SHA256, moins de 10 minutes) : personne ne peut en forger.
+  Une **demande d'effacement des données** d'un joueur (*Right to Erasure Request*) arrive dans game-ops avec ce qu'il reste à faire dans le jeu ;
+  le bot retire de lui-même ce joueur de ses signalements, de ses bans et du journal. Les autres notifications (abonnements, remboursements…)
+  sont montrées telles que Roblox les envoie et transmises aux scripts (`roblox.<type>`).
 - **Une sauvegarde chaque jour** des données du bot et des dossiers des scripts, 14 gardées dans `/var/backups/brickops`.
   `brickops backup` en fait une tout de suite ; `brickops restore <fichier>` y revient, en mettant les données actuelles de côté.
 

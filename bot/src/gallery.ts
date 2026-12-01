@@ -27,6 +27,7 @@ import { banConfirmView, banDoneView, reportAgainView, reportView, statsPanelVie
 import { announceView, kickView, playerView, restartAskView, restartDoneView, serversView } from "./views/ops";
 import { doneView, errorView, helpView, moduleView, setupChannelsView, setupView, welcomeView } from "./views/setup";
 import { templateDoneView, templatePermsView, templateView } from "./views/template";
+import { erasedRecordView, erasureView, robloxEventView, webhookTestView, webhooksView } from "./views/webhooks";
 
 export type GalleryItem = {
   /** « 07 » : numéro affiché dans le salon de test */
@@ -207,6 +208,22 @@ export async function gallery(ids: GalleryIds = DEMO_IDS, now = Date.now()): Pro
         { at: now - 3 * H, by: u1, action: "game.connect", detail: "Tower Tycoon" },
       ]),
     },
+    // Webhooks Roblox
+    {
+      slug: "webhooks",
+      title: "/webhooks — adresse et secret pour le Creator Dashboard",
+      shown: { command: "webhooks", user: 0 },
+      payload: webhooksView({ ...cfg, webhookSeenAt: now - 3 * H }, `https://136-113-8-228.sslip.io/v1/roblox/${ids.guildId}`, "q3Vx8mZ1rT5yK0bN7cW2aE4dF6gH9jL"),
+    },
+    { slug: "webhook-test", title: "Test Response reçu depuis Roblox", shown: { channel: "game-ops" }, payload: webhookTestView() },
+    { slug: "erasure", title: "Demande d'effacement des données d'un joueur", shown: { channel: "game-ops" }, payload: erasureView(4821133, ["5813342910"], { reports: 2, bans: 1, audit: 1 }) },
+    {
+      slug: "roblox-event",
+      title: "Autre notification Roblox, montrée telle quelle",
+      shown: { channel: "game-ops" },
+      payload: robloxEventView({ NotificationId: "n1", EventType: "SubscriptionPurchased", EventTime: new Date(now - 60_000).toISOString(), EventPayload: { UserId: 1290554 } }),
+    },
+    { slug: "erased-report", title: "Signalement effacé à la demande du joueur", shown: { channel: "reports" }, payload: erasedRecordView(214) },
     // Réponses courtes
     { slug: "done", title: "Réponse courte : fait", shown: { command: "setup", user: 0 }, payload: doneView("Channels saved.") },
     { slug: "error", title: "Réponse courte : erreur, avec une piste", shown: { command: "code create", user: 0 }, payload: errorView("Roblox refused this API key.", "Copy the whole key again from the Creator Dashboard.") },
