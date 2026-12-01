@@ -4,7 +4,7 @@ import type { Check } from "../features/dev";
 import { num, t } from "../i18n";
 import { ts } from "../lib/time";
 import type { AuditEntry, ConfigValue, ErrorGroup, GuildConfig } from "../types";
-import { btn, card, channelSelect, divider, fields, file, iconLine, message, row, text, title } from "../ui/kit";
+import { btn, card, channelSelect, divider, fields, file, message, row, text, title } from "../ui/kit";
 
 const md = (s: string) => escapeMarkdown(s, { heading: true, bulletedList: true, numberedList: true, maskedLink: true });
 /** Texte venu du jeu dans un bloc de code : on neutralise les accents graves pour qu'il n'en sorte pas. */
@@ -17,7 +17,7 @@ export function configListView(values: Record<string, ConfigValue>) {
   return message(
     [
       card([
-        title("tile_setup", t.configTitle),
+        title(t.configTitle),
         divider(),
         keys.length ? text(...keys.map((k) => `\`${k}\` ${md(shown(values[k]))}`)) : text(t.configEmpty),
         keys.length ? text(t.configRead) : null,
@@ -30,7 +30,7 @@ export function configListView(values: Record<string, ConfigValue>) {
 export function configSetView(key: string, value: ConfigValue, by: string) {
   return message([
     card([
-      title("tile_setup", t.configSetTitle(key)),
+      title(t.configSetTitle(key)),
       divider(),
       fields([
         [t.fValue, md(shown(value))],
@@ -43,18 +43,18 @@ export function configSetView(key: string, value: ConfigValue, by: string) {
 }
 
 export function configRemovedView(key: string, by: string) {
-  return message([card([title("tile_setup", t.configRemovedTitle(key)), divider(), fields([[t.fBy, t.who(by)]]), text(t.configLive)])]);
+  return message([card([title(t.configRemovedTitle(key)), divider(), fields([[t.fBy, t.who(by)]]), text(t.configLive)])]);
 }
 
 export function errorsView(groups: ErrorGroup[]) {
-  if (!groups.length) return message([card([title("tile_error", t.errorsTitle), divider(), text(t.errorsEmpty)])], { ephemeral: true });
+  if (!groups.length) return message([card([title(t.errorsTitle), divider(), text(t.errorsEmpty)])], { ephemeral: true });
   return message(
     [
       card([
-        title("tile_error", t.errorsTitle),
+        title(t.errorsTitle),
         divider(),
         ...groups.flatMap((g) => [text(`**${md(g.text.slice(0, 160))}**`, t.errorLine(num(g.count), md(g.script), ts(g.lastAt, "R")))]),
-        row(btn.plain({ id: "errors:refresh", label: t.refresh, emoji: "ic_refresh" }), btn.danger({ id: "errors:clear", label: t.errorsClear, emoji: "ic_trash" })),
+        row(btn.plain({ id: "errors:refresh", label: t.refresh }), btn.danger({ id: "errors:clear", label: t.errorsClear })),
       ]),
     ],
     { ephemeral: true },
@@ -65,7 +65,7 @@ export function errorsView(groups: ErrorGroup[]) {
 export function errorNewView(g: ErrorGroup) {
   return message([
     card([
-      title("tile_error", t.errorNewTitle),
+      title(t.errorNewTitle),
       divider(),
       text(code(g.text)),
       fields([
@@ -85,14 +85,14 @@ export function studioView(cfg: GuildConfig) {
   return message(
     [
       card([
-        title("tile_module", t.studioTitle),
+        title(t.studioTitle),
         divider(),
-        text(s ? iconLine("ic_check", t.studioOn(s.user ? md(s.user) : undefined, ts(s.pairedAt, "R"))) : t.studioOff, s?.seenAt ? t.studioSeen(ts(s.seenAt, "R")) : null),
+        text(s ? t.studioOn(s.user ? md(s.user) : undefined, ts(s.pairedAt, "R")) : t.studioOff, s?.seenAt ? t.studioSeen(ts(s.seenAt, "R")) : null),
         text(...t.studioDoes.map((line) => `- ${line}`)),
         row(
-          btn.plain({ id: "studio:plugin", label: t.studioPlugin, emoji: "ic_download" }),
-          btn.plain({ id: "studio:pair", label: t.studioPair, emoji: "ic_login" }),
-          ...(s ? [btn.danger({ id: "studio:unpair", label: t.studioUnpair, emoji: "ic_logout" })] : []),
+          btn.plain({ id: "studio:plugin", label: t.studioPlugin }),
+          btn.plain({ id: "studio:pair", label: t.studioPair }),
+          ...(s ? [btn.danger({ id: "studio:unpair", label: t.studioUnpair })] : []),
         ),
         divider(),
         text(`### ${t.studioDevLabel}`, t.studioDevNote),
@@ -104,35 +104,36 @@ export function studioView(cfg: GuildConfig) {
 }
 
 export function pairView(codeValue: string, until: number) {
-  return message([card([title("tile_connect", t.pairTitle), divider(), text(t.pairCode(codeValue)), text(t.pairNote(ts(until, "R")), t.pairWarn)])], { ephemeral: true });
+  return message([card([title(t.pairTitle), divider(), text(t.pairCode(codeValue)), text(t.pairNote(ts(until, "R")), t.pairWarn)])], { ephemeral: true });
 }
 
 export function pluginView(fileName: string, content: Buffer) {
-  return message([card([title("tile_module", t.pluginTitle), divider(), file(fileName), text(...t.pluginSteps.map((s, i) => `${i + 1}. ${s}`))])], {
+  return message([card([title(t.pluginTitle), divider(), file(fileName), text(...t.pluginSteps.map((s, i) => `${i + 1}. ${s}`))])], {
     ephemeral: true,
     files: [{ attachment: content, name: fileName }],
   });
 }
 
 export function unpairedView() {
-  return message([card([title("tile_success", t.unpairedTitle), divider(), text(t.unpairedNote)])], { ephemeral: true });
+  return message([card([title(t.unpairedTitle), divider(), text(t.unpairedNote)])], { ephemeral: true });
 }
 
 /** Notes de mise à jour écrites dans Studio, publiées dans le salon de développement. */
 export function updateNotesView(u: { version?: number; notes: string }, user?: string) {
-  return message([card([title("tile_game", t.updateTitle(u.version)), divider(), text(md(u.notes)), divider(), text(t.updateFrom(user ? md(user) : undefined))])]);
+  return message([card([title(t.updateTitle(u.version)), divider(), text(md(u.notes)), divider(), text(t.updateFrom(user ? md(user) : undefined))])]);
 }
 
-const ICON = { ok: "ic_check", warn: "ic_warning", bad: "ic_error" } as const;
+/** État de chaque vérification : un point de couleur, le seul repère visuel de /status. */
+const ICON = { ok: "🟢", warn: "🟡", bad: "🔴" } as const;
 
 export function statusView(checks: Check[]) {
   return message(
     [
       card([
-        title("tile_info", t.statusTitle),
+        title(t.statusTitle),
         divider(),
-        ...checks.map((c) => text(iconLine(ICON[c.state], c.state === "ok" ? c.label : `**${c.label}**`), c.hint ?? null)),
-        row(btn.plain({ id: "status:refresh", label: t.refresh, emoji: "ic_refresh" })),
+        ...checks.map((c) => text(`${ICON[c.state]} ${c.state === "ok" ? c.label : `**${c.label}**`}`, c.hint ?? null)),
+        row(btn.plain({ id: "status:refresh", label: t.refresh })),
       ]),
     ],
     { ephemeral: true },
@@ -143,7 +144,7 @@ export function auditView(entries: AuditEntry[]) {
   return message(
     [
       card([
-        title("tile_time", t.auditTitle),
+        title(t.auditTitle),
         divider(),
         entries.length
           ? text(

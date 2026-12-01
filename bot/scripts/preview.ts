@@ -7,7 +7,9 @@ import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { ROOT } from "../src/env";
+import { COMMANDS } from "../src/commands";
 import { DEMO_IDS, gallery } from "../src/gallery";
+import { setCommandIds } from "../src/ui/commands";
 import { SITE_NAME } from "../src/site";
 import { usePreviewEmojis } from "../src/ui/emoji";
 import type { MessagePayload } from "../src/ui/kit";
@@ -15,6 +17,9 @@ import { validateMessage } from "../src/ui/validate";
 import { page, type MockMessage } from "./discord-mock";
 
 usePreviewEmojis();
+// Identifiants fictifs : les « /commandes » s'affichent en bleu, comme dans Discord.
+setCommandIds(COMMANDS.map((c, i) => ({ name: c.name, id: String(1000 + i) })));
+process.env.DISCORD_APP_ID ??= DEMO_IDS.appId;
 // L'aperçu montre le bot hébergé (bouton du plugin Studio visible).
 process.env.PUBLIC_URL = "https://brickops.up.railway.app";
 

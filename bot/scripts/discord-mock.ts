@@ -62,6 +62,7 @@ function inline(src: string, ctx: MockContext) {
   s = esc(s);
   s = s.replace(/&lt;a?:([a-zA-Z0-9_]+):(\d+)&gt;/g, (_, name: string) => `<img class="emoji" src="${ctx.emojiDir}/${name}.png" alt=":${name}:">`);
   s = s.replace(/&lt;t:(\d+)(?::([tTdDfFR]))?&gt;/g, (_, sec: string, style?: string) => `<span class="ts">${esc(timestamp(Number(sec) * 1000, style ?? "f", ctx))}</span>`);
+  s = s.replace(/&lt;\/([a-z -]+):\d+&gt;/g, (_, name: string) => `<span class="command">/${esc(name)}</span>`);
   s = s.replace(/&lt;#(\d+)&gt;/g, (_, id: string) => `<span class="mention">#${esc(ctx.channels[id] ?? "salon")}</span>`);
   s = s.replace(/&lt;@&amp;(\d+)&gt;/g, (_, id: string) => `<span class="mention">@${esc(ctx.roles?.[id] ?? "role")}</span>`);
   s = s.replace(/&lt;@!?(\d+)&gt;/g, (_, id: string) => `<span class="mention">@${esc(ctx.users[id] ?? "user")}</span>`);
@@ -232,6 +233,7 @@ h2 .emoji{width:28px;height:28px;vertical-align:-6px}
 h1 .emoji{width:32px;height:32px;vertical-align:-7px}
 .ts{background:rgba(255,255,255,.06);border-radius:3px;padding:0 2px}
 .mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 2px;font-weight:500}
+.command{background:rgba(88,101,242,.15);color:#a5b4fc;border-radius:3px;padding:0 2px;font-weight:500}
 .section{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .stext{display:flex;flex-direction:column;gap:2px;min-width:0}
 .acc{flex:none}

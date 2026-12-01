@@ -24,17 +24,17 @@ import {
   type ChannelType,
   SelectMenuDefaultValueType,
 } from "discord.js";
-import { e, emojiRef } from "./emoji";
-import type { EmojiName } from "./emoji-manifest";
+import { linkCommands } from "./commands";
 
 export type Block = APIComponentInContainer;
 type Maybe<T> = T | false | null | undefined;
 
+/** Texte : les « `/commande` » deviennent des mentions bleues, cliquables. */
 export function text(...lines: Maybe<string>[]): APITextDisplayComponent {
-  return { type: ComponentType.TextDisplay, content: lines.filter((l): l is string => typeof l === "string").join("\n") };
+  return { type: ComponentType.TextDisplay, content: linkCommands(lines.filter((l): l is string => typeof l === "string").join("\n")) };
 }
 
-/** Ligne fine entre deux blocs. */
+/** Trait fin entre deux sections (comme entre les étapes de /setup). */
 export function divider(large = false): APISeparatorComponent {
   return { type: ComponentType.Separator, divider: true, spacing: large ? SeparatorSpacingSize.Large : SeparatorSpacingSize.Small };
 }
@@ -63,10 +63,11 @@ export function gallery(...items: { url: string; alt?: string }[]): APIMediaGall
   return { type: ComponentType.MediaGallery, items: items.map((i) => ({ media: { url: i.url }, description: i.alt })) };
 }
 
-type ButtonOpts = { id: string; label?: string; emoji?: EmojiName; disabled?: boolean };
+type ButtonOpts = { id: string; label?: string; disabled?: boolean };
 
+/** Boutons sans icône : le libellé suffit. */
 function button(style: ButtonStyle.Primary | ButtonStyle.Secondary | ButtonStyle.Success | ButtonStyle.Danger, o: ButtonOpts): APIButtonComponent {
-  return { type: ComponentType.Button, style, custom_id: o.id, label: o.label, emoji: o.emoji ? emojiRef(o.emoji) : undefined, disabled: o.disabled };
+  return { type: ComponentType.Button, style, custom_id: o.id, label: o.label, disabled: o.disabled };
 }
 
 export const btn = {
@@ -76,13 +77,8 @@ export const btn = {
   go: (o: ButtonOpts) => button(ButtonStyle.Success, o),
   /** Bouton rouge : action destructive. Glyphes blancs. */
   danger: (o: ButtonOpts) => button(ButtonStyle.Danger, o),
-  link: (url: string, label: string, emoji?: EmojiName): APIButtonComponent => ({
-    type: ComponentType.Button,
-    style: ButtonStyle.Link,
-    url,
-    label,
-    emoji: emoji ? emojiRef(emoji) : undefined,
-  }),
+  /** Lien : Discord ajoute lui-même la petite flèche. */
+  link: (url: string, label: string): APIButtonComponent => ({ type: ComponentType.Button, style: ButtonStyle.Link, url, label }),
 };
 
 export function row(...components: APIComponentInMessageActionRow[]): APIActionRowComponent<APIComponentInMessageActionRow> {
@@ -109,7 +105,7 @@ export function channelSelect(id: string, placeholder: string, types: ChannelTyp
 export function stringSelect(
   id: string,
   placeholder: string,
-  options: { value: string; label: string; description?: string; emoji?: EmojiName; selected?: boolean }[],
+  options: { value: string; label: string; description?: string; selected?: boolean }[],
 ): APIActionRowComponent<APIStringSelectComponent> {
   return {
     type: ComponentType.ActionRow,
@@ -122,7 +118,6 @@ export function stringSelect(
           value: o.value,
           label: o.label,
           description: o.description,
-          emoji: o.emoji ? emojiRef(o.emoji) : undefined,
           default: o.selected,
         })),
       },
@@ -138,9 +133,9 @@ export function card(blocks: Maybe<Block>[]): APIContainerComponent {
   };
 }
 
-/** Titre de carte : l'icône de la fonction, le titre, puis une ligne d'infos. Bouton optionnel à droite. */
-export function title(icon: EmojiName | null, heading: string, body?: Maybe<string>, accessory?: APIButtonComponent): Block {
-  const content = [`## ${icon ? `${e(icon)} ` : ""}${heading}`.replace("##  ", "## "), body || null].filter(Boolean).join("\n");
+/** Titre de carte, sans icône et de taille moyenne, puis une ligne d'infos. Bouton optionnel à droite. */
+export function title(heading: string, body?: Maybe<string>, accessory?: APIButtonComponent): Block {
+  const content = [`### ${heading}`, body || null].filter(Boolean).join("\n");
   return accessory ? section(content, accessory) : text(content);
 }
 
@@ -152,9 +147,6 @@ export function fields(pairs: Maybe<[string, Maybe<string>]>[]): APITextDisplayC
       .map(([label, value]) => `**${label}**\u2002${value}`),
   );
 }
-
-/** Une ligne précédée de son icône (sans icône tant que les emojis ne sont pas envoyés à Discord). */
-export const iconLine = (icon: EmojiName, content: string) => `${e(icon)} ${content}`.trimStart();
 
 /** Une ligne d'infos : « 500 gems · ends in 2 days · 128 uses ». */
 export const line = (...parts: Maybe<string>[]) => parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(" · ");

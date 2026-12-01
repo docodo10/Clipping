@@ -133,8 +133,16 @@ export const t = {
   setupDone: "All set. Try `/code create` or `/event create`.",
   setupBack: "Back",
   welcomeTitle: "Thanks for adding Brickops",
-  welcomeBody: "Three steps: build the server, connect your game, add the game module.",
-  welcomeNote: "Setup needs the Manage Server permission.",
+  welcomeBody: "Brickops runs your Roblox game from Discord: promo codes, live events, bans and player stats, in every server at once, without publishing an update.",
+  welcomeStepsTitle: "Get started in 3 steps",
+  welcomeSteps: [
+    "**Build the server**: channels, a Staff role and permissions, in one click.",
+    "**Connect your game** with its link and an Open Cloud key.",
+    "**Add the game module** in Roblox Studio, then publish.",
+  ],
+  welcomeNote: "Setup needs the Manage Server permission. `/help` lists every command.",
+  website: "Website",
+  invite: "Invite",
   welcomeBtn: "Start setup",
   setupModuleOff: "Add it once in Roblox Studio, then publish.",
   setupModuleOn: "Installed and running.",
@@ -376,12 +384,50 @@ export const t = {
 
   // Help
   helpTitle: "Commands",
+  helpIntro: "Brickops runs your Roblox game from Discord: promo codes, live events, bans and player stats, in every server at once, without publishing an update.",
   helpGroups: [
-    ["Live ops", ["`/code create` `/code list` `/code end` Promo codes", "`/event create` Schedule an event", "`/announce` Message every player in game", "`/config set` `/config list` Tune the game live"]],
-    ["Players", ["`/stats panel` Live player stats", "`/player` Look up a player", "`/kick` Remove from their server", "`/ban` `/unban` Ban in every server"]],
-    ["Servers", ["`/servers` Live servers and versions", "`/restart` Move players to the latest version", "`/errors` Script errors from the game"]],
-    ["Setup", ["`/template` Build the server", "`/setup` Connect your game", "`/studio` Pair Roblox Studio", "`/webhooks` Roblox notifications", "`/status` Check everything works", "`/audit` Who did what"]],
-  ] as [string, string[]][],
+    [
+      "Live ops",
+      [
+        ["`/code create`", "Create a promo code"],
+        ["`/code list`", "Every code and its uses"],
+        ["`/code end`", "Turn a code off"],
+        ["`/event create`", "Schedule an event in every server"],
+        ["`/announce`", "Show a message to every player"],
+        ["`/config set`", "Change a setting in the live game"],
+        ["`/config list`", "The live settings"],
+      ],
+    ],
+    [
+      "Players",
+      [
+        ["`/stats panel`", "Live player stats in a channel"],
+        ["`/player`", "Look up a player: account, reports, ban"],
+        ["`/kick`", "Remove a player from their server"],
+        ["`/ban`", "Ban a player from every server"],
+        ["`/unban`", "Lift a ban"],
+      ],
+    ],
+    [
+      "Servers",
+      [
+        ["`/servers`", "Live servers, players and versions"],
+        ["`/restart`", "Move players to the latest version"],
+        ["`/errors`", "Script errors from the game"],
+      ],
+    ],
+    [
+      "Setup",
+      [
+        ["`/setup`", "Connect your game, pick channels"],
+        ["`/template`", "Build the server for you"],
+        ["`/studio`", "Pair Roblox Studio"],
+        ["`/webhooks`", "Roblox notifications"],
+        ["`/status`", "Check that everything works"],
+        ["`/audit`", "Who did what"],
+      ],
+    ],
+  ] as [string, [string, string][]][],
   helpSetup: "Open setup",
 };
 

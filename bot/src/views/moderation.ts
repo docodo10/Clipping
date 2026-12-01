@@ -21,7 +21,7 @@ export function reportView(r: Report) {
   const handledAt = ts(r.handledAt ?? Date.now(), "R");
   return message([
     card([
-      title("tile_reports", t.reportTitle(r.id, md(r.reportedName))),
+      title(t.reportTitle(r.id, md(r.reportedName))),
       divider(),
       fields([
         [t.fReason, md(r.reason)],
@@ -32,8 +32,8 @@ export function reportView(r: Report) {
       r.comment ? text(quote(r.comment)) : null,
       open
         ? row(
-            btn.danger({ id: `report:ban:${r.id}`, label: t.reportBan, emoji: "ic_hammer" }),
-            btn.plain({ id: `report:dismiss:${r.id}`, label: t.reportDismiss, emoji: "ic_end" }),
+            btn.danger({ id: `report:ban:${r.id}`, label: t.reportBan }),
+            btn.plain({ id: `report:dismiss:${r.id}`, label: t.reportDismiss }),
             btn.link(profileUrl(r.reportedId), t.profile),
             ...(r.placeId && r.jobId ? [btn.link(joinUrl(r.placeId, r.jobId), t.reportJoin)] : []),
           )
@@ -89,14 +89,14 @@ export function banConfirmView(b: Ban & { draftId: string }) {
   return message(
     [
       card([
-        title("tile_bans", t.banConfirmTitle(md(b.userName))),
+        title(t.banConfirmTitle(md(b.userName))),
         divider(),
         fields([
           [t.fDuration, banLength(b)],
           [t.fShown, `“${md(b.reason)}”`],
         ]),
         row(
-          btn.danger({ id: `ban:confirm:${b.draftId}`, label: t.banAction, emoji: "ic_hammer" }),
+          btn.danger({ id: `ban:confirm:${b.draftId}`, label: t.banAction }),
           btn.plain({ id: `ban:dismiss:${b.draftId}`, label: t.cancel }),
         ),
       ]),
@@ -110,19 +110,19 @@ export function banDoneView(b: Ban, unbanned = false) {
   const name = md(b.userName);
   if (unbanned) {
     return message([
-      card([title("tile_success", t.unbanDoneTitle(name)), divider(), fields([[t.fBy, t.who(b.by)]]), row(btn.link(profileUrl(b.userId), t.profile))]),
+      card([title(t.unbanDoneTitle(name)), divider(), fields([[t.fBy, t.who(b.by)]]), row(btn.link(profileUrl(b.userId), t.profile))]),
     ]);
   }
   return message([
     card([
-      title("tile_bans", t.banDoneTitle(name)),
+      title(t.banDoneTitle(name)),
       divider(),
       fields([
         [t.fDuration, banLength(b)],
         [t.fShown, `“${md(b.reason)}”`],
         [t.fBy, t.who(b.by)],
       ]),
-      row(btn.plain({ id: `ban:unban:${b.userId}`, label: t.unban, emoji: "ic_user_add" }), btn.link(profileUrl(b.userId), t.profile)),
+      row(btn.plain({ id: `ban:unban:${b.userId}`, label: t.unban }), btn.link(profileUrl(b.userId), t.profile)),
     ]),
   ]);
 }
@@ -131,8 +131,8 @@ const shortDate = (ms: number, timeZone: string) => new Intl.DateTimeFormat("en-
 
 /** Panneau du salon de stats : la carte (chiffres et courbe) et un bouton pour actualiser. */
 export async function statsPanelView(s: StatsSnapshot | null, game?: string, timeZone = "UTC") {
-  const refresh = row(btn.plain({ id: "stats:refresh", label: t.refresh, emoji: "ic_refresh" }));
-  if (!s) return message([card([title("tile_stats", t.statsTitle), divider(), text(t.statsWaiting), refresh])]);
+  const refresh = row(btn.plain({ id: "stats:refresh", label: t.refresh }));
+  if (!s) return message([card([title(t.statsTitle), divider(), text(t.statsWaiting), refresh])]);
   const png = await statsCard({
     online: num(s.online),
     peak: num(s.peakToday),

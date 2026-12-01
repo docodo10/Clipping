@@ -37,11 +37,11 @@ export function eventConfirmView(draft: GameEvent & { draftId: string }, _timezo
   return message(
     [
       card([
-        title("tile_events", draft.name),
+        title(draft.name),
         divider(),
         details(draft),
         row(
-          btn.go({ id: `event:confirm:${draft.draftId}`, label: t.eventSchedule, emoji: "ic_check" }),
+          btn.go({ id: `event:confirm:${draft.draftId}`, label: t.eventSchedule }),
           btn.plain({ id: `event:dismiss:${draft.draftId}`, label: t.cancel }),
         ),
       ]),
@@ -54,16 +54,16 @@ export function eventConfirmView(draft: GameEvent & { draftId: string }, _timezo
 export async function eventStatusView(ev: GameEvent) {
   return message([
     card([
-      title(ev.status === "live" ? "tile_live" : "tile_events", ev.name),
+      title(ev.name),
       divider(),
       details(ev),
       ev.status === "scheduled"
         ? row(
-            btn.go({ id: `event:start:${ev.id}`, label: t.eventStartNow, emoji: "ic_live" }),
-            btn.plain({ id: `event:cancel:${ev.id}`, label: t.eventCancel, emoji: "ic_end" }),
+            btn.go({ id: `event:start:${ev.id}`, label: t.eventStartNow }),
+            btn.plain({ id: `event:cancel:${ev.id}`, label: t.eventCancel }),
           )
         : null,
-      ev.status === "live" ? row(btn.danger({ id: `event:end:${ev.id}`, label: t.eventEndNow, emoji: "ic_end" })) : null,
+      ev.status === "live" ? row(btn.danger({ id: `event:end:${ev.id}`, label: t.eventEndNow })) : null,
     ]),
   ]);
 }

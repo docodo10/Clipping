@@ -1,7 +1,7 @@
 import { t } from "../i18n";
 import { STYLES, TEMPLATE, categoryName, channelName, type TemplateResult } from "../features/template";
 import type { TemplateStyle } from "../types";
-import { btn, card, divider, iconLine, message, row, stringSelect, text, title } from "../ui/kit";
+import { btn, card, divider, message, row, stringSelect, text, title } from "../ui/kit";
 
 /** Le serveur tel qu'il sera créé, dans le style choisi. */
 function preview(style: TemplateStyle) {
@@ -14,7 +14,7 @@ export function templateView(style: TemplateStyle, exists: boolean) {
   return message(
     [
       card([
-        title("tile_flow", t.templateTitle),
+        title(t.templateTitle),
         divider(),
         text("```", preview(style), "```"),
         text(t.templateStyleLabel),
@@ -23,7 +23,7 @@ export function templateView(style: TemplateStyle, exists: boolean) {
           t.templateStylePh,
           STYLES.map((s) => ({ value: s, label: channelName(sample, s), selected: s === style })),
         ),
-        row(btn.go({ id: `template:create:${style}`, label: exists ? t.templateUpdate : t.templateCreate, emoji: "ic_check" })),
+        row(btn.go({ id: `template:create:${style}`, label: exists ? t.templateUpdate : t.templateCreate })),
       ]),
     ],
     { ephemeral: true },
@@ -40,7 +40,7 @@ export function templateDoneView(r: TemplateResult) {
   return message(
     [
       card([
-        title("tile_success", t.templateDoneTitle),
+        title(t.templateDoneTitle),
         divider(),
         text(...(done.length ? done : [t.templateUpToDate])),
         text(`**${t.templateBotChannels}**`, `<#${r.channels.announcements}>`, `<#${r.channels.stats}>`, `<#${r.channels.reports}>`),
@@ -53,5 +53,5 @@ export function templateDoneView(r: TemplateResult) {
 
 /** Il manque au bot le droit de créer salons et rôles : un bouton pour le lui donner. */
 export function templatePermsView(grantUrl: string) {
-  return message([card([text(iconLine("tile_warning", t.templateNeedsPerms)), row(btn.link(grantUrl, t.templateGrant))])], { ephemeral: true });
+  return message([card([text(t.templateNeedsPerms), row(btn.link(grantUrl, t.templateGrant))])], { ephemeral: true });
 }

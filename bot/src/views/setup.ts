@@ -1,13 +1,13 @@
 import { ChannelType, ComponentType, TextInputStyle, type APIModalInteractionResponseCallbackData } from "discord.js";
 import { t } from "../i18n";
+import { SITE_URL, inviteUrl } from "../site";
 import { tzOffsetMinutes } from "../lib/time";
 import type { GuildConfig } from "../types";
-import { e } from "../ui/emoji";
-import { btn, card, channelSelect, divider, file, iconLine, message, row, stringSelect, text, title } from "../ui/kit";
+import { btn, card, channelSelect, divider, file, message, row, stringSelect, text, title } from "../ui/kit";
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 /** Titre d'étape, avec une coche une fois faite. */
-const step = (done: boolean, label: string) => `### ${done ? `${e("ic_check")} ` : ""}${label}`;
+const step = (done: boolean, label: string) => `**${done ? "✓ " : ""}${label}**`;
 
 /** Fuseaux proposés pour lire « samedi 15h » (25 au plus : limite d'un menu Discord). */
 export const TIMEZONES: [string, string][] = [
@@ -69,30 +69,30 @@ export function setupView(cfg: GuildConfig) {
   return message(
     [
       card([
-        title("tile_setup", t.setupTitleProgress(done)),
+        title(t.setupTitleProgress(done)),
         divider(),
         text(step(p.server, t.setupStepServer), p.server ? t.setupServerOn(`<#${ch.announcements}>`, `<#${ch.stats}>`, `<#${ch.reports}>`) : t.setupServerOff),
         row(
           p.server
-            ? btn.plain({ id: "setup:channels", label: t.setupEditBtn, emoji: "ic_slider" })
-            : main("server")({ id: "setup:build", label: t.setupBuildBtn, emoji: "ic_flow" }),
-          ...(p.server ? [] : [btn.plain({ id: "setup:channels", label: t.setupPickBtn, emoji: "ic_slider" })]),
+            ? btn.plain({ id: "setup:channels", label: t.setupEditBtn })
+            : main("server")({ id: "setup:build", label: t.setupBuildBtn }),
+          ...(p.server ? [] : [btn.plain({ id: "setup:channels", label: t.setupPickBtn })]),
         ),
         divider(),
         text(step(p.game, t.setupStepGame), p.game ? t.setupGameOn(cfg.universeId!, cfg.gameName) : t.setupGameHow),
         row(
-          p.game ? btn.plain({ id: "setup:connect", label: t.setupChangeBtn, emoji: "ic_edit" }) : main("game")({ id: "setup:connect", label: t.setupConnectBtn, emoji: "ic_login" }),
+          p.game ? btn.plain({ id: "setup:connect", label: t.setupChangeBtn }) : main("game")({ id: "setup:connect", label: t.setupConnectBtn }),
           ...(p.game ? [] : [btn.link(KEY_URL, t.setupKeyLink)]),
         ),
         divider(),
         text(step(p.module, t.setupStepModule), p.module ? t.setupModuleOn : hosted ? t.setupModuleOff : t.setupModuleOffline),
         row(
-          main("module")({ id: "setup:module", label: t.setupModuleBtn, emoji: "ic_download" }),
-          ...(hosted ? [btn.plain({ id: "studio:plugin", label: t.setupPluginBtn, emoji: "ic_module" })] : []),
+          main("module")({ id: "setup:module", label: t.setupModuleBtn }),
+          ...(hosted ? [btn.plain({ id: "studio:plugin", label: t.setupPluginBtn })] : []),
         ),
         divider(),
-        done === 3 ? text(iconLine("ic_check", t.setupDone)) : null,
-        row(btn.plain({ id: "setup:check", label: t.setupCheckBtn, emoji: "ic_check" })),
+        done === 3 ? text(t.setupDone) : null,
+        row(btn.plain({ id: "setup:check", label: t.setupCheckBtn })),
       ]),
     ],
     { ephemeral: true },
@@ -104,7 +104,7 @@ export function setupChannelsView(cfg: GuildConfig) {
   return message(
     [
       card([
-        title("tile_setup", t.setupStepChannels),
+        title(t.setupStepChannels),
         divider(),
         text(t.setupAnnLabel),
         channelSelect("setup:ch:announcements", t.setupAnnPh, TEXT_CHANNELS, cfg.channels.announcements),
@@ -118,22 +118,24 @@ export function setupChannelsView(cfg: GuildConfig) {
           t.setupTzPh,
           TIMEZONES.map(([tz, label]) => ({ value: tz, label: tz === "UTC" ? "UTC" : `${label} · ${utcLabel(tz)}`, selected: tz === cfg.timezone })),
         ),
-        row(btn.plain({ id: "setup:back", label: t.setupBack, emoji: "ic_home" })),
+        row(btn.plain({ id: "setup:back", label: t.setupBack })),
       ]),
     ],
     { ephemeral: true },
   );
 }
 
-/** Message public à l'arrivée du bot : ce qui l'attend, et un bouton pour commencer. */
+/** Message public à l'arrivée du bot : ce qu'il fait, les trois étapes, et de quoi commencer. Les liens sous la carte. */
 export function welcomeView() {
   return message([
     card([
-      title("tile_success", t.welcomeTitle),
+      title(t.welcomeTitle),
+      text(t.welcomeBody),
       divider(),
-      text(t.welcomeBody, t.welcomeNote),
-      row(btn.go({ id: "setup:start", label: t.welcomeBtn, emoji: "ic_cog" })),
+      text(`• **${t.welcomeStepsTitle}**`, ...t.welcomeSteps.map((s, i) => `${i + 1}. ${s}`)),
+      text(t.welcomeNote),
     ]),
+    row(btn.go({ id: "setup:start", label: t.welcomeBtn }), btn.link(SITE_URL, t.website)),
   ]);
 }
 
@@ -168,16 +170,18 @@ export function connectModal(cfg: GuildConfig): APIModalInteractionResponseCallb
   };
 }
 
-/** Les commandes, une par ligne. */
+/** Les commandes par groupe, une par ligne : « /commande - ce qu'elle fait », en bleu et cliquables. Les liens sous la carte. */
 export function helpView() {
+  const appId = process.env.DISCORD_APP_ID;
   return message(
     [
       card([
-        title("tile_help", t.helpTitle),
+        title(t.helpTitle),
+        text(t.helpIntro),
         divider(),
-        ...t.helpGroups.map(([group, lines]) => text(`### ${group}`, ...lines)),
-        row(btn.plain({ id: "help:setup", label: t.helpSetup, emoji: "ic_cog" })),
+        ...t.helpGroups.map(([group, lines]) => text(`• **${group}**`, ...lines.map(([command, what]) => `${command} - ${what}`))),
       ]),
+      row(btn.plain({ id: "help:setup", label: t.helpSetup }), btn.link(SITE_URL, t.website), ...(appId ? [btn.link(inviteUrl(appId), t.invite)] : [])),
     ],
     { ephemeral: true },
   );
@@ -188,13 +192,13 @@ export function moduleView(fileName: string, content: Buffer, offline = false) {
   return message(
     [
       card([
-        title("tile_module", t.moduleTitle),
+        title(t.moduleTitle),
         divider(),
         file(fileName),
         text(...t.moduleSteps.map((s, i) => `${i + 1}. ${s}`)),
-        offline ? text(iconLine("ic_info", t.moduleOffline)) : null,
+        offline ? text(t.moduleOffline) : null,
         text(t.modulePrivate),
-        row(btn.plain({ id: "setup:module-rotate", label: t.moduleRotate, emoji: "ic_refresh" })),
+        row(btn.plain({ id: "setup:module-rotate", label: t.moduleRotate })),
       ]),
     ],
     { ephemeral: true, files: [{ attachment: content, name: fileName }] },
@@ -203,10 +207,10 @@ export function moduleView(fileName: string, content: Buffer, offline = false) {
 
 /** Confirmation courte, visible par la seule personne qui a agi. */
 export function doneView(detail: string) {
-  return message([card([text(iconLine("tile_success", detail))])], { ephemeral: true });
+  return message([card([text(detail)])], { ephemeral: true });
 }
 
 /** Erreur : ce qui bloque, et quoi faire. */
 export function errorView(detail: string, hint?: string) {
-  return message([card([text(iconLine("tile_warning", detail), hint ?? null)])], { ephemeral: true });
+  return message([card([text(detail, hint ?? null)])], { ephemeral: true });
 }

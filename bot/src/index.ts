@@ -5,6 +5,7 @@
  */
 import { Client, Events, GatewayIntentBits, type ApplicationCommand } from "discord.js";
 import { COMMANDS } from "./commands";
+import { setCommandIds } from "./ui/commands";
 import { botSecret, extKey, loadEnv } from "./env";
 import { startApi } from "./api";
 import { handleInteraction } from "./interactions";
@@ -50,9 +51,9 @@ client.once(Events.ClientReady, async (c) => {
     const have = new Set([...live.values()].map((cmd: ApplicationCommand) => sig({ name: cmd.name, description: cmd.description, options: cmd.options })));
     const want = COMMANDS.map((cmd) => sig({ name: cmd.name, description: cmd.description ?? "", options: cmd.options }));
     if (want.length !== have.size || want.some((s) => !have.has(s))) {
-      await c.application.commands.set(COMMANDS);
+      setCommandIds((await c.application.commands.set(COMMANDS)).values());
       console.log(`Commandes slash mises à jour : ${COMMANDS.length}`);
-    }
+    } else setCommandIds(live.values());
   } catch (err) {
     console.warn("Synchronisation des commandes impossible :", (err as Error).message);
   }

@@ -5,14 +5,14 @@ import { num, t } from "../i18n";
 import { formatDuration, ts } from "../lib/time";
 import type { PlayerProfile } from "../roblox/openCloud";
 import type { Ban, Report } from "../types";
-import { btn, card, divider, fields, iconLine, message, row, section, text, thumbnail, title } from "../ui/kit";
+import { btn, card, divider, fields, message, row, section, text, thumbnail, title } from "../ui/kit";
 
 const md = (s: string) => escapeMarkdown(s, { heading: true, bulletedList: true, numberedList: true, maskedLink: true });
 const profileUrl = (userId: number) => `https://www.roblox.com/users/${userId}/profile`;
 const SHOWN = 8;
 
 export function serversView(s: { list: LiveServer[]; players: number; latest: number; outdated: number }) {
-  if (!s.list.length) return message([card([title("tile_flow", t.serversTitle), divider(), text(t.serversEmpty)])], { ephemeral: true });
+  if (!s.list.length) return message([card([title(t.serversTitle), divider(), text(t.serversEmpty)])], { ephemeral: true });
   const now = Date.now();
   const rows = s.list
     .slice(0, SHOWN)
@@ -21,13 +21,13 @@ export function serversView(s: { list: LiveServer[]; players: number; latest: nu
   return message(
     [
       card([
-        title("tile_flow", t.serversTitle, t.serversLine(s.list.length, num(s.players))),
+        title(t.serversTitle, t.serversLine(s.list.length, num(s.players))),
         divider(),
-        text(s.outdated ? iconLine("ic_warning", t.serversOutdated(s.outdated, s.latest)) : iconLine("ic_check", t.serversAllLatest(s.latest))),
+        text(s.outdated ? t.serversOutdated(s.outdated, s.latest) : t.serversAllLatest(s.latest)),
         text(...rows),
         row(
-          btn.plain({ id: "ops:servers", label: t.refresh, emoji: "ic_refresh" }),
-          s.outdated ? btn.plain({ id: "ops:ask:old", label: t.restartOld, emoji: "ic_live" }) : btn.plain({ id: "ops:ask:all", label: t.restartAll, emoji: "ic_live" }),
+          btn.plain({ id: "ops:servers", label: t.refresh }),
+          s.outdated ? btn.plain({ id: "ops:ask:old", label: t.restartOld }) : btn.plain({ id: "ops:ask:all", label: t.restartAll }),
         ),
       ]),
     ],
@@ -39,10 +39,10 @@ export function restartAskView(scope: RestartScope) {
   return message(
     [
       card([
-        title("tile_warning", t.restartAskTitle(scope === "all")),
+        title(t.restartAskTitle(scope === "all")),
         divider(),
         text(t.restartAskNote),
-        row(btn.danger({ id: `ops:restart:${scope}`, label: t.restartConfirm, emoji: "ic_live" }), btn.plain({ id: "ops:dismiss", label: t.cancel })),
+        row(btn.danger({ id: `ops:restart:${scope}`, label: t.restartConfirm }), btn.plain({ id: "ops:dismiss", label: t.cancel })),
       ]),
     ],
     { ephemeral: true },
@@ -50,17 +50,17 @@ export function restartAskView(scope: RestartScope) {
 }
 
 export function restartDoneView(scope: RestartScope, by: string) {
-  return message([card([title("tile_live", t.restartDoneTitle), divider(), text(t.restartDoneNote(scope === "all")), fields([[t.fBy, t.who(by)]])])]);
+  return message([card([title(t.restartDoneTitle), divider(), text(t.restartDoneNote(scope === "all")), fields([[t.fBy, t.who(by)]])])]);
 }
 
 export function announceView(textShown: string, by: string) {
-  return message([card([title("tile_announce", t.announceTitle), divider(), text(`“${md(textShown)}”`), fields([[t.fBy, t.who(by)]]), text(t.announceNote)])]);
+  return message([card([title(t.announceTitle), divider(), text(`“${md(textShown)}”`), fields([[t.fBy, t.who(by)]]), text(t.announceNote)])]);
 }
 
 export function kickView(p: { id: number; name: string; reason: string }, by: string) {
   return message([
     card([
-      title("tile_players", t.kickTitle(md(p.name))),
+      title(t.kickTitle(md(p.name))),
       divider(),
       fields([p.reason ? [t.fReason, `“${md(p.reason)}”`] : null, [t.fBy, t.who(by)]]),
       text(t.kickNote),
@@ -84,8 +84,8 @@ export function playerView(p: PlayerProfile & { ban?: Ban; reports: number; last
         p.avatar ? section(heading, thumbnail(p.avatar, p.name)) : text(heading),
         divider(),
         info,
-        p.isBanned ? text(iconLine("ic_warning", t.playerRobloxBanned)) : null,
-        row(...(p.ban ? [btn.plain({ id: `ban:unban:${p.id}`, label: t.unban, emoji: "ic_user_add" })] : []), btn.link(profileUrl(p.id), t.profile)),
+        p.isBanned ? text(t.playerRobloxBanned) : null,
+        row(...(p.ban ? [btn.plain({ id: `ban:unban:${p.id}`, label: t.unban })] : []), btn.link(profileUrl(p.id), t.profile)),
       ]),
     ],
     { ephemeral: true },

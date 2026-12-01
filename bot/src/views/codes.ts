@@ -28,7 +28,7 @@ const endsValue = (c: PromoCode) => (c.expiresAt ? ts(c.expiresAt, "R") : t.code
 export async function codeCreatedView(c: PromoCode, announceChannel?: string, announceFailed = false) {
   return message([
     card([
-      title("tile_codes", t.codeLiveTitle(c.code)),
+      title(t.codeLiveTitle(c.code)),
       divider(),
       fields([
         [t.fReward, c.reward],
@@ -39,9 +39,9 @@ export async function codeCreatedView(c: PromoCode, announceChannel?: string, an
       announceChannel && announceFailed ? text(t.codeNotPosted(`<#${announceChannel}>`)) : null,
       announceChannel ? null : text(t.codeNoChannel),
       row(
-        btn.plain({ id: `code:refresh:${c.code}`, label: t.refresh, emoji: "ic_refresh" }),
-        btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy, emoji: "ic_copy" }),
-        btn.danger({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "ic_end" }),
+        btn.plain({ id: `code:refresh:${c.code}`, label: t.refresh }),
+        btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy }),
+        btn.danger({ id: `code:end:${c.code}`, label: t.codeEnd }),
       ),
     ]),
   ]);
@@ -51,7 +51,7 @@ export async function codeCreatedView(c: PromoCode, announceChannel?: string, an
 export async function codeEndedView(c: PromoCode) {
   return message([
     card([
-      title("tile_codes", c.endedBy ? t.codeEndedTitle(c.code) : t.codeExpiredTitle(c.code)),
+      title(c.endedBy ? t.codeEndedTitle(c.code) : t.codeExpiredTitle(c.code)),
       divider(),
       fields([
         [t.fReward, c.reward],
@@ -80,7 +80,7 @@ export async function codeAnnouncementView(c: PromoCode) {
               [t.fEnds, endsValue(c)],
             ]),
         ended ? null : text(t.codeRedeem(c.code)),
-        ended ? null : row(btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy, emoji: "ic_copy" })),
+        ended ? null : row(btn.plain({ id: `code:copy:${c.code}`, label: t.codeCopy })),
       ]),
     ],
     { files: [{ attachment: await codeImage(c), name }] },
@@ -100,13 +100,13 @@ export function codeListView(codes: PromoCode[]) {
   return message(
     [
       card([
-        title("tile_codes", t.codeListTitle),
+        title(t.codeListTitle),
         divider(),
         ...(active.length
           ? active.slice(0, 8).map((c) =>
               section(
                 [`**\`${c.code}\`** ${c.reward}`, `${num(c.uses)} ${c.uses === 1 ? "use" : "uses"} · ${c.expiresAt ? t.codeEnds(ts(c.expiresAt, "R")) : t.codeNoExpiry}`].join("\n"),
-                btn.plain({ id: `code:end:${c.code}`, label: t.codeEnd, emoji: "ic_end" }),
+                btn.plain({ id: `code:end:${c.code}`, label: t.codeEnd }),
               ),
             )
           : [text(t.codeListEmpty)]),
