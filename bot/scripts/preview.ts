@@ -15,17 +15,21 @@ import { validateMessage } from "../src/ui/validate";
 import { codeAnnouncementView, codeCopyView, codeCreatedView, codeEndedView, codeListView } from "../src/views/codes";
 import { eventAnnouncementView, eventConfirmView, eventStatusView } from "../src/views/events";
 import { banConfirmView, banDoneView, reportView, statsPanelView } from "../src/views/moderation";
-import { helpView, moduleView, setupView } from "../src/views/setup";
+import { auditView, configSetView, statusView, studioView } from "../src/views/dev";
+import { serversView } from "../src/views/ops";
+import { helpView, moduleView, setupChannelsView, setupView, welcomeView } from "../src/views/setup";
 import { templateDoneView, templateView } from "../src/views/template";
 import { page, type MockMessage } from "./discord-mock";
 
 usePreviewEmojis();
+// L'aperçu montre le bot hébergé (bouton du plugin Studio visible).
+process.env.PUBLIC_URL = "https://brickops.up.railway.app";
 
 const NOW = Date.UTC(2026, 11, 1, 15, 21); // Tuesday, December 1, 2026, 10:21 AM in New York
 const H = 3600_000;
 const TZ = "America/New_York";
 const USERS = { "111": "theo", "222": "maya" };
-const CHANNELS = { "901": "announcements", "902": "game-ops", "903": "live-stats", "904": "reports", "905": "mod-log", "911": "📢｜announcements", "912": "📊｜live-stats", "913": "🚩｜reports" };
+const CHANNELS = { "900": "general", "901": "announcements", "902": "game-ops", "903": "live-stats", "904": "reports", "905": "mod-log", "911": "📢｜announcements", "912": "📊｜live-stats", "913": "🚩｜reports" };
 const ROLES = { "777": "Staff" };
 
 const xmas: PromoCode = { code: "XMAS", rewardAmount: 500, reward: "500 gems", createdBy: "111", createdAt: NOW, expiresAt: NOW + 48 * H, uses: 128, status: "active" };
@@ -75,10 +79,68 @@ async function scenes(): Promise<Scene[]> {
     { name: "10-report", messages: [{ channel: "reports", payload: reportView(report) }] },
     { name: "11-ban-confirm", messages: [{ command: { user: "maya", name: "ban" }, payload: banConfirmView({ ...ban, draftId: "b1" }) }] },
     { name: "12-ban-done", messages: [{ channel: "mod-log", payload: banDoneView(ban) }] },
-    { name: "13-setup", messages: [{ command: { user: "theo", name: "setup" }, payload: setupView(cfg) }] },
+    { name: "00-welcome", messages: [{ channel: "general", payload: welcomeView() }] },
+    { name: "13-setup", messages: [{ command: { user: "theo", name: "setup" }, payload: setupView({ timezone: TZ, channels: {} }) }] },
+    {
+      name: "13b-setup-progress",
+      messages: [{ command: { user: "theo", name: "setup" }, payload: setupView({ ...cfg, gameName: "Tower Tycoon", channels: { announcements: "911", stats: "912", reports: "913" } }) }],
+    },
+    { name: "13c-setup-channels", messages: [{ command: { user: "theo", name: "setup" }, payload: setupChannelsView(cfg) }] },
     { name: "14-module", messages: [{ command: { user: "theo", name: "setup" }, payload: moduleView("LiveOps.server.luau", moduleSource) }] },
     { name: "15-help", messages: [{ command: { user: "theo", name: "help" }, payload: helpView() }] },
     { name: "16-template", messages: [{ command: { user: "theo", name: "template" }, payload: templateView("bar", false) }] },
+    {
+      name: "18-servers",
+      messages: [
+        {
+          command: { user: "theo", name: "servers" },
+          payload: serversView({
+            list: [
+              { jobId: "07c3e1a2-5b6d", placeVersion: 215, players: 28, maxPlayers: 30, startedAt: NOW - 40 * 60_000, seenAt: NOW },
+              { jobId: "b81f0c33-2a90", placeVersion: 215, players: 24, maxPlayers: 30, startedAt: NOW - 95 * 60_000, seenAt: NOW },
+              { jobId: "4d2e9a10-77c1", placeVersion: 214, players: 19, maxPlayers: 30, startedAt: NOW - 26 * H, seenAt: NOW },
+            ],
+            players: 71,
+            latest: 215,
+            outdated: 1,
+          }),
+        },
+      ],
+    },
+    {
+      name: "19-status",
+      messages: [
+        {
+          command: { user: "theo", name: "status" },
+          payload: statusView([
+            { state: "ok", label: "Open Cloud key works: messaging and data stores" },
+            { state: "ok", label: "The key can ban players" },
+            { state: "ok", label: "3 servers online · 71 players" },
+            { state: "ok", label: "Announcements in <#911>" },
+            { state: "ok", label: "Live stats in <#912>" },
+            { state: "ok", label: "Reports in <#913>" },
+            { state: "ok", label: "The game and Studio can reach the bot" },
+            { state: "warn", label: "Studio not paired. Run `/studio`." },
+          ]),
+        },
+      ],
+    },
+    { name: "20-studio", messages: [{ command: { user: "theo", name: "studio" }, payload: studioView(cfg) }] },
+    { name: "21-config", messages: [{ command: { user: "theo", name: "config set" }, payload: configSetView("xp_multiplier", 2, "111") }] },
+    {
+      name: "22-audit",
+      messages: [
+        {
+          command: { user: "theo", name: "audit" },
+          payload: auditView([
+            { at: NOW - 2 * 60_000, by: "111", action: "config.set", detail: "xp_multiplier = 2" },
+            { at: NOW - 30 * 60_000, by: "222", action: "ban", detail: "Player_4821 · Exploiting" },
+            { at: NOW - 2 * H, by: "111", action: "code.create", detail: "XMAS · 500 gems" },
+            { at: NOW - 3 * H, by: "111", action: "game.connect", detail: "Tower Tycoon" },
+          ]),
+        },
+      ],
+    },
     {
       name: "17-template-done",
       messages: [

@@ -235,9 +235,9 @@ export const en: Dict = {
     title: ["", "Set up", " once. Then just type."],
     body: "Four steps, done once by whoever manages the server and the game.",
     steps: [
-      { title: "Add the bot", body: "Invite it to your Discord server with the Add to Discord button." },
-      { title: "Run /template", body: "The bot builds the channels, the Staff role and the permissions, then wires itself to them." },
-      { title: "Connect your game", body: "In /setup, paste your experience ID and an Open Cloud key limited to that experience." },
+      { title: "Add the bot", body: "Invite it with Add to Discord. It greets you with a Start setup button." },
+      { title: "Build the server", body: "One click builds the channels, the Staff role and the permissions, and wires the bot to them." },
+      { title: "Connect your game", body: "Paste your game's link and an Open Cloud key. A button opens the page that creates the key." },
       { title: "Add the module", body: "Paste one script in ServerScriptService, or let the Studio plugin install it. Then publish." },
     ],
   },

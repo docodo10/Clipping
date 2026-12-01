@@ -186,9 +186,9 @@ export const fr: Dict = {
     title: ["", "Installez", " une fois. Ensuite, tapez."],
     body: "Quatre étapes, faites une seule fois par la personne qui gère le serveur et le jeu.",
     steps: [
-      { title: "Ajoutez le bot", body: "Invitez-le sur votre serveur Discord avec le bouton Ajouter à Discord." },
-      { title: "Lancez /template", body: "Le bot crée les salons, le rôle Staff et les permissions, puis s’y branche." },
-      { title: "Connectez le jeu", body: "Dans /setup, collez l’identifiant de l’expérience et une clé Open Cloud limitée à cette expérience." },
+      { title: "Ajoutez le bot", body: "Invitez-le avec Ajouter à Discord. Il vous accueille avec un bouton Start setup." },
+      { title: "Construisez le serveur", body: "Un clic crée les salons, le rôle Staff et les permissions, et y branche le bot." },
+      { title: "Connectez le jeu", body: "Collez le lien du jeu et une clé Open Cloud. Un bouton ouvre la page qui crée la clé." },
       { title: "Ajoutez le module", body: "Collez un script dans ServerScriptService, ou laissez le plugin Studio l’installer. Puis publiez." },
     ],
   },

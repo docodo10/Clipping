@@ -154,3 +154,11 @@ export async function playerProfile(player: { id: number; name: string }): Promi
     avatar: avatar && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(avatar) ? avatar : undefined,
   };
 }
+
+/** Identifiant de lieu (celui des liens roblox.com/games/…) → identifiant d'expérience. API publique, sans clé. */
+export async function placeToUniverse(placeId: string): Promise<string | null> {
+  const res = await fetch(`https://apis.roblox.com/universes/v1/places/${encodeURIComponent(placeId)}/universe`, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) return null;
+  const j = (await res.json()) as { universeId?: number | null };
+  return j.universeId ? String(j.universeId) : null;
+}

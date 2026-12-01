@@ -4,7 +4,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./env";
+import { dataDir } from "./env";
 import type { AuditEntry, Ban, ConfigValue, ErrorGroup, GameEvent, GuildConfig, PromoCode, Report } from "./types";
 
 export type StatsState = {
@@ -45,7 +45,7 @@ export type GuildData = {
 };
 
 /** DATA_DIR : dossier des données (volume persistant en production). Par défaut bot/data. */
-const DIR = join(process.env.DATA_DIR || join(ROOT, "data"), "guilds");
+const DIR = join(dataDir(), "guilds");
 const guilds = new Map<string, GuildData>();
 const timers = new Map<string, NodeJS.Timeout>();
 

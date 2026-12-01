@@ -48,6 +48,9 @@ globalThis.fetch = (async (input: string | URL | Request, init: RequestInit = {}
   const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
   const headers = (init.headers ?? {}) as Record<string, string>;
   requests.push({ url, method, body, headers });
+  if (url.startsWith("https://apis.roblox.com/universes/v1/places/")) {
+    return url.includes("/places/1818/") ? json({ universeId: 5813342910 }) : json({ errors: [{ message: "Not found" }] }, 404);
+  }
   if (url.startsWith("https://apis.roblox.com/") && headers["x-api-key"] !== API_KEY) return json({ message: "Invalid API Key" }, 401);
   if (url.startsWith("https://games.roblox.com/v1/games")) {
     return json({ data: [{ id: 5813342910, rootPlaceId: 1818, name: "Tower Tycoon", playing: players, updated: "2026-11-29T10:00:00Z" }] });
@@ -274,10 +277,12 @@ test("parcours complet d'un studio", async (t) => {
     const calls = await run("command", { command: "setup" });
     const reply = find(calls, "reply")!;
     assert.ok(isEphemeral(reply.payload));
-    assert.match(text(reply.payload), /Setup/);
-    assert.match(text(reply.payload), /1 · Game/);
-    assert.match(text(reply.payload), /Not connected yet/);
-    assert.match(text(reply.payload), /Announcements/, "étiquette au-dessus du menu");
+    assert.match(text(reply.payload), /Setup · 0\/3/);
+    for (const label of ["1 · Server", "2 · Game", "3 · Game module", "Build my server", "Create a key", "User Restrictions"]) assert.ok(text(reply.payload).includes(label), label);
+    assert.match(text(reply.payload), /"style":3,"custom_id":"setup:build"/, "la prochaine étape est en vert");
+    const channels = find(await run("button", { customId: "setup:channels" }), "update")!.payload;
+    assert.match(text(channels), /Announcements/, "étiquette au-dessus du menu");
+    assert.match(text(find(await run("button", { customId: "setup:back" }), "update")!.payload), /1 · Server/);
     assert.equal(guild(GUILD).config.timezone, "Europe/Paris", "fuseau proposé d'après la langue de Discord");
   });
 
@@ -289,9 +294,12 @@ test("parcours complet d'un studio", async (t) => {
     assert.equal(guild(GUILD).config.apiKey, undefined);
   });
 
-  await t.test("une bonne clé est essayée, chiffrée, et le nom du jeu lu", async () => {
-    const calls = await run("modal", { customId: "setup:connect-modal", fields: { universe: "5813342910", apikey: API_KEY } });
-    assert.match(text(find(calls, "editReply")?.payload), /Connected · `5813342910`/);
+  await t.test("une bonne clé est essayée, chiffrée, et le nom du jeu lu ; le lien du jeu suffit", async () => {
+    const nonsense = await run("modal", { customId: "setup:connect-modal", fields: { universe: "my game", apikey: API_KEY } });
+    assert.match(text(find(nonsense, "followUp")?.payload), /Paste your game's link/);
+    const calls = await run("modal", { customId: "setup:connect-modal", fields: { universe: "https://www.roblox.com/games/1818/Tower-Tycoon", apikey: API_KEY } });
+    assert.match(text(find(calls, "editReply")?.payload), /Connected · `5813342910` · Tower Tycoon/);
+    assert.equal(guild(GUILD).config.universeId, "5813342910", "identifiant de lieu converti en identifiant d'expérience");
     assert.ok(lastCloud(":publishMessage", "POST"), "message de test publié");
     assert.equal(lastCloud(":publishMessage")!.body.topic, "liveops.ping");
     assert.ok(lastCloud("/data-stores/LiveOps_Meta/entries/bot", "PATCH"));
@@ -790,6 +798,55 @@ test("parcours complet d'un studio", async (t) => {
     assert.ok(isEphemeral(reply));
     for (const label of ["Studio unpaired", "Update notes posted", "Studio paired", "Errors cleared", "Servers restarted", "Kick", "Config removed", "Config set", "Announcement"]) {
       assert.ok(text(reply).includes(label), label);
+    }
+  });
+
+  await t.test("Build my server depuis /setup : construit le serveur et coche l'étape", async () => {
+    const calls = await run("button", { customId: "setup:build" });
+    const view = text(find(calls, "editReply")!.payload);
+    assert.match(view, /Codes and events in <#/);
+    assert.match(view, /Setup · all set/, "serveur, jeu et module : les trois étapes sont faites à ce stade du parcours");
+    assert.match(view, /All set\. Try `\/code create`/);
+    const check = await run("button", { customId: "setup:check" });
+    assert.match(text(find(check, "editReply")!.payload), /Status/);
+  });
+
+  await t.test("bienvenue à l'arrivée du bot, une seule fois, avec Start setup", async () => {
+    const { welcome } = await import("../src/features/setup");
+    const posted: any[] = [];
+    const channel = { type: ChannelType.GuildText, permissionsFor: () => ({ has: () => true }), isSendable: () => true, send: async (p: any) => posted.push(p) };
+    const server: any = { id: "777000000000000001", members: { me: {} }, systemChannel: channel, channels: { cache: new Map() } };
+    await welcome(server);
+    await welcome(server);
+    assert.equal(posted.length, 1);
+    assert.match(JSON.stringify(posted[0].components), /setup:start/);
+    payloads.push({ where: "welcome", payload: posted[0] });
+    const start = find(await run("button", { customId: "setup:start" }), "reply")!.payload;
+    assert.ok(isEphemeral(start));
+    assert.match(text(start), /Setup · /);
+  });
+
+  await t.test("hébergement : seul le token est indispensable", async () => {
+    const { loadEnv, botSecret } = await import("../src/env");
+    const saved = { ...process.env };
+    try {
+      for (const k of ["PUBLIC_URL", "DISCORD_APP_ID", "BOT_SECRET", "RAILWAY_PUBLIC_DOMAIN", "RENDER_EXTERNAL_URL", "FLY_APP_NAME"]) delete process.env[k];
+      process.env.DISCORD_TOKEN = `${Buffer.from("1577030864968089620").toString("base64")}.abc.def`;
+      let env = loadEnv();
+      assert.equal(env.DISCORD_APP_ID, "1577030864968089620", "identifiant lu dans le token");
+      assert.equal(env.PUBLIC_URL, undefined, "pas d'adresse inventée (ni le texte « undefined »)");
+      delete process.env.DISCORD_APP_ID;
+      process.env.RAILWAY_PUBLIC_DOMAIN = "brickops-production.up.railway.app";
+      env = loadEnv();
+      assert.equal(env.PUBLIC_URL, "https://brickops-production.up.railway.app", "adresse donnée par Railway");
+      const first = botSecret(env);
+      const again = botSecret(env);
+      assert.ok(first.secret.length >= 32);
+      assert.equal(again.secret, first.secret, "créé une fois, puis relu");
+      assert.equal(again.created, false);
+    } finally {
+      for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+      Object.assign(process.env, saved);
     }
   });
 

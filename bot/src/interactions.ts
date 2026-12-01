@@ -44,7 +44,7 @@ import { MissingTemplatePermissions, STYLES, buildTemplate, grantUrl } from "./f
 import { codeAnnouncementView, codeCopyView, codeEndedView, codeListView } from "./views/codes";
 import { eventConfirmView, eventStatusView } from "./views/events";
 import { banConfirmView, banDoneView, banModal, reportView } from "./views/moderation";
-import { TIMEZONES, connectModal, doneView, errorView, helpView, moduleView, setupView } from "./views/setup";
+import { TIMEZONES, connectModal, doneView, errorView, helpView, moduleView, setupChannelsView, setupView } from "./views/setup";
 import { templateDoneView, templatePermsView, templateView } from "./views/template";
 import { auditView, configListView, configRemovedView, configSetView, errorsView, pairView, pluginView, statusView, studioView } from "./views/dev";
 import { announceView, kickView, playerView, restartAskView, restartDoneView, serversView } from "./views/ops";
@@ -435,6 +435,31 @@ async function onButton(i: GuildInteraction<ButtonInteraction>) {
 
   if (scope === "setup") {
     need(i, MANAGE);
+    if (action === "start") {
+      await i.reply(asReply(setupView(g.config)));
+      return;
+    }
+    if (action === "channels" || action === "back") {
+      await i.update(asEdit(action === "channels" ? setupChannelsView(g.config) : setupView(g.config)));
+      return;
+    }
+    if (action === "check") {
+      await i.deferReply({ flags: MessageFlags.Ephemeral });
+      await i.editReply(asEdit(statusView(await healthCheck(i.client, guildId, process.env.PUBLIC_URL))));
+      return;
+    }
+    if (action === "build") {
+      await i.deferUpdate();
+      try {
+        const server = i.guild ?? (await i.client.guilds.fetch(guildId));
+        await buildTemplate(server, g.config.layout?.style ?? "bar", i.user.id);
+        await i.editReply(asEdit(setupView(g.config)));
+      } catch (err) {
+        if (!(err instanceof MissingTemplatePermissions)) throw err;
+        await i.followUp(asReply(templatePermsView(grantUrl(i.applicationId, guildId))));
+      }
+      return;
+    }
     if (action === "connect") {
       await i.showModal(connectModal(g.config));
     } else if (action === "module" || action === "module-rotate") {
@@ -542,13 +567,13 @@ async function onChannelSelect(i: GuildInteraction<ChannelSelectMenuInteraction>
   const channelId = i.values[0];
   const missing = await missingPermissions(i.client, channelId, kind === "reports" ? "reports" : "post");
   if (missing.length) {
-    await i.update(asEdit(setupView(g.config)));
+    await i.update(asEdit(setupChannelsView(g.config)));
     await i.followUp(asReply(errorView(t.setupChannelPerms(`<#${channelId}>`, missing.join(", ")))));
     return;
   }
   g.config.channels[kind] = channelId;
   save(i.guildId);
-  await i.update(asEdit(setupView(g.config)));
+  await i.update(asEdit(setupChannelsView(g.config)));
   if (kind === "stats" && isConnected(g.config)) {
     if (!g.stats.updatedAt) await pollOne(i.guildId).catch(() => {});
     await postPanel(i.client, i.guildId, channelId);
@@ -570,7 +595,7 @@ async function onStringSelect(i: GuildInteraction<StringSelectMenuInteraction>) 
     g.config.timezone = tz;
     save(i.guildId);
   }
-  await i.update(asEdit(setupView(g.config)));
+  await i.update(asEdit(setupChannelsView(g.config)));
 }
 
 // ———————————————————————————————————————— Fenêtres

@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +20,26 @@ export type Env = {
   DATA_DIR?: string;
 };
 
-/** Lit .env (clé=valeur) sans dépendance ; les variables déjà présentes dans l'environnement gagnent. */
+/** Adresse publique fournie par l'hébergeur, quand il en donne une : Railway, Render, Fly.io. */
+function platformUrl() {
+  const e = process.env;
+  if (e.RAILWAY_PUBLIC_DOMAIN) return `https://${e.RAILWAY_PUBLIC_DOMAIN}`;
+  if (e.RENDER_EXTERNAL_URL) return e.RENDER_EXTERNAL_URL;
+  if (e.FLY_APP_NAME) return `https://${e.FLY_APP_NAME}.fly.dev`;
+  return undefined;
+}
+
+/** L'identifiant de l'application est écrit dans le token du bot (première partie, en base64). */
+function appIdFromToken(token: string) {
+  const id = Buffer.from(token.split(".")[0] ?? "", "base64").toString("utf8");
+  return /^\d{15,25}$/.test(id) ? id : undefined;
+}
+
+/**
+ * Lit .env (clé=valeur) sans dépendance ; les variables déjà présentes dans l'environnement gagnent.
+ * Seul DISCORD_TOKEN est indispensable : l'identifiant de l'application se lit dans le token,
+ * l'adresse publique vient de l'hébergeur, et BOT_SECRET est créé au premier démarrage (voir botSecret).
+ */
 export function loadEnv(): Env {
   const file = join(ROOT, ".env");
   if (existsSync(file)) {
@@ -30,5 +50,29 @@ export function loadEnv(): Env {
       if (process.env[m[1]] === undefined) process.env[m[1]] = value;
     }
   }
+  for (const key of ["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET", "PUBLIC_URL", "DEV_GUILD_ID", "HTTP_PORT", "DATA_DIR"]) {
+    if (process.env[key] === "") delete process.env[key];
+  }
+  // process.env convertit tout en texte : on n'y écrit qu'une vraie valeur, jamais undefined (qui deviendrait "undefined").
+  const appId = !process.env.DISCORD_APP_ID && process.env.DISCORD_TOKEN ? appIdFromToken(process.env.DISCORD_TOKEN) : undefined;
+  if (appId) process.env.DISCORD_APP_ID = appId;
+  const url = process.env.PUBLIC_URL ? undefined : platformUrl();
+  if (url) process.env.PUBLIC_URL = url;
   return process.env as Env;
+}
+
+export const dataDir = () => process.env.DATA_DIR || join(ROOT, "data");
+
+/**
+ * Clé de chiffrement des clés Open Cloud. Si BOT_SECRET n'est pas fourni, elle est créée une fois et gardée dans le dossier
+ * des données (fichier bot-secret, lisible par le seul propriétaire). Elle suit donc les données : même volume, même clé.
+ */
+export function botSecret(env: Env): { secret: string; created: boolean } {
+  if (env.BOT_SECRET) return { secret: env.BOT_SECRET, created: false };
+  const file = join(dataDir(), "bot-secret");
+  if (existsSync(file)) return { secret: readFileSync(file, "utf8").trim(), created: false };
+  mkdirSync(dataDir(), { recursive: true });
+  const secret = randomBytes(48).toString("base64url");
+  writeFileSync(file, secret, { mode: 0o600 });
+  return { secret, created: true };
 }

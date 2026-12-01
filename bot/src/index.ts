@@ -5,8 +5,9 @@
  */
 import { Client, Events, GatewayIntentBits, type ApplicationCommand } from "discord.js";
 import { COMMANDS } from "./commands";
-import { loadEnv } from "./env";
+import { botSecret, loadEnv } from "./env";
 import { handleInteraction } from "./interactions";
+import { welcome } from "./features/setup";
 import { initCrypto } from "./lib/crypto";
 import { startHttp } from "./http";
 import { startScheduler } from "./scheduler";
@@ -14,13 +15,14 @@ import { flushStore, loadStore } from "./store";
 import { loadEmojiIds } from "./ui/emoji";
 
 const env = loadEnv();
-const missing = (["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET"] as const).filter((k) => !env[k]);
-if (missing.length) {
-  console.error(`Il manque ${missing.join(", ")} : copiez .env.example vers .env et remplissez-le.`);
+if (!env.DISCORD_TOKEN || !env.DISCORD_APP_ID) {
+  console.error("Il manque DISCORD_TOKEN (portail développeur Discord › Bot › Reset Token) : ajoutez-le aux variables de l'hébergeur ou à .env.");
   process.exit(1);
 }
 
-initCrypto(env.BOT_SECRET);
+const secret = botSecret(env);
+if (secret.created) console.log("BOT_SECRET créé et gardé dans le dossier des données (bot-secret). Gardez ce dossier : il déchiffre les clés des jeux.");
+initCrypto(secret.secret);
 const configured = loadStore();
 const emojis = loadEmojiIds(env.DISCORD_APP_ID!);
 if (!emojis) console.warn("Emojis pas encore envoyés : lancez `npm run emojis:sync`. L'interface s'affiche sans icônes en attendant.");
@@ -55,6 +57,7 @@ client.once(Events.ClientReady, async (c) => {
   }
 });
 client.on(Events.InteractionCreate, (i) => void handleInteraction(i));
+client.on(Events.GuildCreate, (server) => void welcome(server).catch((err) => console.warn("Bienvenue impossible :", (err as Error).message)));
 client.on(Events.Error, (err) => console.error("Discord :", err));
 
 startHttp(client, Number(env.HTTP_PORT) || Number(process.env.PORT) || 8080);

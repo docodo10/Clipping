@@ -45,27 +45,69 @@ function utcLabel(timeZone: string) {
   return `UTC${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, "0")}` : ""}`;
 }
 
-/** Installation en trois étapes, chacune avec son bouton dessous ; une étiquette au-dessus de chaque menu. */
-export function setupView(cfg: GuildConfig, moduleUrl?: string) {
-  const connected = Boolean(cfg.universeId && cfg.apiKey);
-  const installed = Boolean(cfg.moduleSeenAt);
-  const channels = Boolean(cfg.channels.announcements && cfg.channels.stats && cfg.channels.reports);
+const KEY_URL = "https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab";
+
+/** Les trois étapes faites ou non, dans l'ordre. */
+export function setupProgress(cfg: GuildConfig) {
+  return {
+    server: Boolean(cfg.channels.announcements && cfg.channels.stats && cfg.channels.reports),
+    game: Boolean(cfg.universeId && cfg.apiKey),
+    module: Boolean(cfg.moduleSeenAt),
+  };
+}
+
+/**
+ * Assistant d'installation : trois étapes, chacune avec ce qu'il faut savoir et un bouton.
+ * Le bouton de la prochaine étape à faire est vert, les autres gris. Les réglages fins (salons, fuseau) sont sur un second écran.
+ */
+export function setupView(cfg: GuildConfig) {
+  const p = setupProgress(cfg);
+  const done = [p.server, p.game, p.module].filter(Boolean).length;
+  const next = !p.server ? "server" : !p.game ? "game" : !p.module ? "module" : null;
+  const main = (step: string) => (next === step ? btn.go : btn.plain);
+  const hosted = Boolean(process.env.PUBLIC_URL);
+  const ch = cfg.channels;
+  return message(
+    [
+      card(done === 3 ? accent.success : null, [
+        title("tile_setup", t.setupTitleProgress(done)),
+        divider(),
+        text(step(p.server, t.setupStepServer), p.server ? t.setupServerOn(`<#${ch.announcements}>`, `<#${ch.stats}>`, `<#${ch.reports}>`) : t.setupServerOff),
+        row(
+          p.server
+            ? btn.plain({ id: "setup:channels", label: t.setupEditBtn, emoji: "ic_slider" })
+            : main("server")({ id: "setup:build", label: t.setupBuildBtn, emoji: "ic_flow" }),
+          ...(p.server ? [] : [btn.plain({ id: "setup:channels", label: t.setupPickBtn, emoji: "ic_slider" })]),
+        ),
+        divider(),
+        text(step(p.game, t.setupStepGame), p.game ? t.setupGameOn(cfg.universeId!, cfg.gameName) : t.setupGameHow),
+        row(
+          p.game ? btn.plain({ id: "setup:connect", label: t.setupChangeBtn, emoji: "ic_edit" }) : main("game")({ id: "setup:connect", label: t.setupConnectBtn, emoji: "ic_login" }),
+          ...(p.game ? [] : [btn.link(KEY_URL, t.setupKeyLink)]),
+        ),
+        divider(),
+        text(step(p.module, t.setupStepModule), p.module ? t.setupModuleOn : hosted ? t.setupModuleOff : t.setupModuleOffline),
+        row(
+          main("module")({ id: "setup:module", label: t.setupModuleBtn, emoji: "ic_download" }),
+          ...(hosted ? [btn.plain({ id: "studio:plugin", label: t.setupPluginBtn, emoji: "ic_module" })] : []),
+        ),
+        divider(),
+        done === 3 ? text(iconLine("ic_check", t.setupDone)) : null,
+        row(btn.plain({ id: "setup:check", label: t.setupCheckBtn, emoji: "ic_check" })),
+      ]),
+    ],
+    { ephemeral: true },
+  );
+}
+
+/** Réglages fins : les trois salons et le fuseau horaire, une étiquette au-dessus de chaque menu. */
+export function setupChannelsView(cfg: GuildConfig) {
   return message(
     [
       card(null, [
-        title("tile_setup", t.setupTitle),
+        title("tile_setup", t.setupStepChannels),
         divider(),
-        text(step(connected, t.setupStepGame), connected ? t.setupGameOn(cfg.universeId!) : t.setupGameOff),
-        row(
-          connected
-            ? btn.plain({ id: "setup:connect", label: t.setupChangeBtn, emoji: "ic_edit" })
-            : btn.go({ id: "setup:connect", label: t.setupConnectBtn, emoji: "ic_login" }),
-        ),
-        divider(),
-        text(step(installed, t.setupStepModule), installed ? t.setupModuleOn : t.setupModuleOff),
-        row(moduleUrl ? btn.link(moduleUrl, t.setupModuleBtn, "ic_download") : btn.plain({ id: "setup:module", label: t.setupModuleBtn, emoji: "ic_download" })),
-        divider(),
-        text(step(channels, t.setupStepChannels), t.setupAnnLabel),
+        text(t.setupAnnLabel),
         channelSelect("setup:ch:announcements", t.setupAnnPh, TEXT_CHANNELS, cfg.channels.announcements),
         text(t.setupStatsLabel),
         channelSelect("setup:ch:stats", t.setupStatsPh, TEXT_CHANNELS, cfg.channels.stats),
@@ -77,10 +119,23 @@ export function setupView(cfg: GuildConfig, moduleUrl?: string) {
           t.setupTzPh,
           TIMEZONES.map(([tz, label]) => ({ value: tz, label: tz === "UTC" ? "UTC" : `${label} · ${utcLabel(tz)}`, selected: tz === cfg.timezone })),
         ),
+        row(btn.plain({ id: "setup:back", label: t.setupBack, emoji: "ic_home" })),
       ]),
     ],
     { ephemeral: true },
   );
+}
+
+/** Message public à l'arrivée du bot : ce qui l'attend, et un bouton pour commencer. */
+export function welcomeView() {
+  return message([
+    card(null, [
+      title("tile_success", t.welcomeTitle),
+      divider(),
+      text(t.welcomeBody, t.welcomeNote),
+      row(btn.go({ id: "setup:start", label: t.welcomeBtn, emoji: "ic_cog" })),
+    ]),
+  ]);
 }
 
 /** Fenêtre de connexion du jeu : identifiant de l'expérience et clé Open Cloud. */

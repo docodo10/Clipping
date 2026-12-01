@@ -73,18 +73,18 @@ quand le code change : il n'y a rien à relancer à la main.
    Dans le service : la branche du bot, et *Settings › Root Directory* sur `bot`. Railway lit `railway.json` et construit le `Dockerfile`.
    (Si le fichier n'est pas détecté : *Settings › Config-as-code* sur `bot/railway.json`.)
 2. **Volume.** *Add Volume*, monté sur `/data`. Sans volume, les réglages des serveurs disparaissent à chaque déploiement.
-3. **Adresse publique.** *Settings › Networking › Generate Domain*. Le bot écoute sur le port que fournit Railway (`PORT`).
-4. **Variables** (*Variables*) :
-   - `DISCORD_TOKEN` : le token du bot (portail développeur › *Bot* › *Reset Token*) ;
-   - `DISCORD_APP_ID` : `1577030864968089620` ;
-   - `BOT_SECRET` : 32 caractères ou plus, à générer une fois (`openssl rand -base64 48`) et à ne plus jamais changer ;
-   - `PUBLIC_URL` : l'adresse donnée à l'étape 3, en `https://…`.
+3. **Adresse publique.** *Settings › Networking › Generate Domain*. Le bot la lit tout seul (`RAILWAY_PUBLIC_DOMAIN`).
+4. **Une seule variable** (*Variables*) : `DISCORD_TOKEN`, le token du bot (portail développeur › *Bot* › *Reset Token*).
 
-   `DATA_DIR` vaut déjà `/data` dans l'image.
+   Le reste se règle tout seul : l'identifiant de l'application se lit dans le token, `BOT_SECRET` est créé au premier
+   démarrage et gardé sur le volume (fichier `bot-secret`), `DATA_DIR` vaut `/data` et le port vient de Railway.
+   Render (`RENDER_EXTERNAL_URL`) et Fly.io (`FLY_APP_NAME`) sont reconnus de la même façon.
 
 Au démarrage, le journal doit afficher `Connecté : … · 72 emojis`, et `/status` dans Discord doit être vert pour l'adresse publique.
 
-Ensuite, dans Discord : `/setup` (connecter le jeu), *Get module* (à coller dans le jeu, ou via le plugin), `/studio` (plugin et appairage).
+Ensuite, dans Discord : le bot poste un message de bienvenue à son arrivée. *Start setup* (ou `/setup`) ouvre l'assistant en trois étapes :
+**Build my server** (salons, rôle Staff, permissions, en un clic), **Connect** (le lien du jeu et une clé Open Cloud, avec un bouton
+qui ouvre la page de création de clé), **Get module** (ou le plugin Studio, qui l'installe tout seul). *Check everything* lance `/status`.
 
 **Ailleurs que sur Railway** : l'image tourne telle quelle sur Fly.io, Render ou un serveur avec Docker
 (`docker build -t brickops-bot . && docker run -v brickops-data:/data -p 8080:8080 --env-file .env brickops-bot`).

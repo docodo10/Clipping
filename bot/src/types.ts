@@ -78,6 +78,8 @@ export type StatsSnapshot = {
 export type GuildConfig = {
   /** Première commande sur ce serveur : on y propose un fuseau d'après la langue de Discord */
   firstSeenAt?: number;
+  /** Message de bienvenue publié à l'arrivée du bot */
+  welcomedAt?: number;
   /** Fuseau IANA utilisé pour lire « samedi 15h » */
   timezone: string;
   universeId?: string;
