@@ -59,7 +59,7 @@ export const t = {
   codeBadName: "Use 3 to 20 letters, digits, dashes or underscores.",
   codeBadDuration: "Write the duration like `48h`, `2d` or `30m`.",
   codeNotFound: (code: string) => `No active code named \`${code}\`.`,
-  codeCard: { label: "Promo code", active: "Active", ended: "Ended", valid: (d: string) => `Valid ${d}`, noExpiry: "No end date" },
+  codeCard: { label: "Promo code", active: "Active", ended: "Ended", valid: (d: string) => `Valid ${d}`, noExpiry: "No end date", reward: "Reward" },
 
   // Events
   eventSchedule: "Schedule",
@@ -76,7 +76,7 @@ export const t = {
   eventBadWhen: "I couldn't read that date. Try `saturday 3pm` or `tomorrow 18:00`.",
   eventPast: "That time has already passed.",
   eventBadDuration: "Write the duration like `2h`, `90m` or `1d`.",
-  eventCard: { label: "Live event", scheduled: "Scheduled", live: "Live", ended: "Ended", cancelled: "Cancelled", servers: "Every server" },
+  eventCard: { label: "Event", scheduled: "Scheduled", live: "Live", ended: "Ended", cancelled: "Cancelled", servers: "Every server" },
 
   // Stats
   statsTitle: "Live stats",
