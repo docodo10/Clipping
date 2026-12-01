@@ -26,6 +26,7 @@ APP=/opt/brickops
 BOT="$APP/bot"
 DATA=/var/lib/brickops
 ENV_FILE=/etc/brickops.env
+EXT_ENV=/etc/brickops-ext.env
 UNIT=/etc/systemd/system/brickops.service
 NODE_MAJOR=22
 PORT=8080
@@ -74,7 +75,7 @@ preflight() {
 
 packages() {
   local missing=()
-  for p in git curl ca-certificates gnupg; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
+  for p in git curl ca-certificates gnupg python3 tzdata; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
   [ ${#missing[@]} = 0 ] && return
   apt-get update -qq
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${missing[@]}" >/dev/null
@@ -175,6 +176,19 @@ setup_token() {
   env_write DISCORD_TOKEN "$token"
 }
 
+# Clé de l'API d'extensions, à part du token : vos scripts la lisent (groupe brickops-ext), jamais le token Discord.
+setup_ext_key() {
+  getent group brickops-ext >/dev/null || groupadd --system brickops-ext
+  if [ ! -f "$EXT_ENV" ] || ! grep -q '^BRICKOPS_KEY=.\{24,\}' "$EXT_ENV"; then
+    printf 'BRICKOPS_URL=http://127.0.0.1:8081\nBRICKOPS_KEY=%s\n' "$(head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n')" >"$EXT_ENV"
+    ok "Clé de l'API d'extensions créée"
+  fi
+  chown root:brickops-ext "$EXT_ENV"
+  chmod 640 "$EXT_ENV"
+  # Celui qui installe peut lancer ses scripts à la main (après s'être reconnecté). Les services, eux, la reçoivent de systemd.
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ] && id -u "$SUDO_USER" >/dev/null 2>&1; then usermod -aG brickops-ext "$SUDO_USER"; fi
+}
+
 public_ip() {
   local ip
   ip=$(curl -fsS4 --max-time 10 https://checkip.amazonaws.com 2>/dev/null | tr -d '[:space:]') || true
@@ -273,10 +287,12 @@ User=brickops
 Group=brickops
 WorkingDirectory=$BOT
 EnvironmentFile=$ENV_FILE
+EnvironmentFile=-$EXT_ENV
 Environment=NODE_ENV=production
 Environment=DATA_DIR=$DATA
 Environment=HTTP_HOST=127.0.0.1
 Environment=HTTP_PORT=$PORT
+Environment=API_PORT=8081
 ExecStart=$(command -v node) --import tsx src/index.ts
 Restart=always
 RestartSec=5
@@ -309,30 +325,36 @@ UMask=0077
 [Install]
 WantedBy=multi-user.target
 EOF
-  cat >/usr/local/bin/brickops <<EOF
-#!/usr/bin/env bash
-# Brickops : commandes du serveur. Écrit par bot/deploy/install.sh.
-set -euo pipefail
-case "\${1:-}" in
-  status) systemctl --no-pager status brickops ;;
-  logs) exec journalctl -u brickops -n "\${2:-50}" -f -o cat ;;
-  restart) sudo systemctl restart brickops && echo "Bot redémarré." ;;
-  stop) sudo systemctl stop brickops && echo "Bot arrêté (brickops restart pour le relancer)." ;;
-  update) exec sudo BRICKOPS_BRANCH="$BRANCH" bash "$BOT/deploy/install.sh" ;;
-  token) exec sudo BRICKOPS_BRANCH="$BRANCH" bash "$BOT/deploy/install.sh" --token ;;
-  *)
-    echo "brickops status   état du bot"
-    echo "brickops logs     journal en direct (Ctrl+C pour sortir)"
-    echo "brickops restart  redémarrer"
-    echo "brickops stop     arrêter"
-    echo "brickops update   dernière version du bot"
-    echo "brickops token    changer le token"
-    ;;
-esac
-EOF
-  chmod 755 /usr/local/bin/brickops
+  install -m 755 "$BOT/deploy/brickops" /usr/local/bin/brickops
+  # Sauvegarde chaque jour (données du bot et dossiers des scripts), 14 gardées dans /var/backups/brickops.
+  cat >/etc/systemd/system/brickops-backup.service <<UNIT
+[Unit]
+Description=Brickops backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/brickops backup --quiet
+UNIT
+  cat >/etc/systemd/system/brickops-backup.timer <<UNIT
+[Unit]
+Description=Brickops daily backup
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
   systemctl daemon-reload
   systemctl enable -q brickops
+  systemctl enable -q --now brickops-backup.timer
+  # Les scripts reprennent la clé et la nouvelle version du SDK.
+  local u
+  for u in /etc/systemd/system/brickops-script-*.service; do
+    if [ -e "$u" ]; then systemctl try-restart "$(basename "$u")"; fi
+  done
 }
 
 # Ligne « Connecté : … » du journal depuis le démarrage (vide tant que le bot n'est pas connecté).
@@ -387,10 +409,11 @@ main() {
   say "Adresse publique"
   setup_https
   say "Démarrage"
+  setup_ext_key
   write_service
   start_and_check
   printf '\n\033[1;32mBrickops est en ligne.\033[0m Il redémarre tout seul avec la machine et en cas de panne.\n'
-  printf 'Dans Discord : /setup. Sur ce serveur : brickops (status, logs, restart, update, token).\n\n'
+  printf 'Dans Discord : /setup. Sur ce serveur : brickops (status, logs, update…), et brickops scripts pour vos programmes.\n\n'
 }
 
 # Tout le script est lu avant de commencer : un téléchargement coupé ou une mise à jour en cours ne l'exécutent pas à moitié.

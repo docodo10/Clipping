@@ -1,0 +1,13 @@
+[package]
+name = "brickops"
+version = "1.0.0"
+edition = "2021"
+description = "Client de l'API d'extensions du bot Brickops : état du jeu, actions d'admin, événements en direct."
+license = "MIT"
+publish = false
+
+[dependencies]
+# HTTP bloquant, léger : compile vite, même sur une petite machine.
+ureq = { version = "2", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

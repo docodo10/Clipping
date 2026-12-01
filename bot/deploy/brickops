@@ -1,0 +1,245 @@
+#!/usr/bin/env bash
+# Brickops : commandes du serveur, installées par deploy/install.sh dans /usr/local/bin/brickops.
+#
+#   brickops status | logs | restart | stop | update | token     le bot
+#   brickops scripts | enable | add | disable | logs <nom>        vos programmes, 24 h/24 à côté du bot
+#   brickops key                                                  la clé de l'API d'extensions
+#   brickops backup | backups | restore <fichier>                 sauvegardes (une par jour, 14 gardées)
+#
+# BRICKOPS_TEST_ROOT préfixe tous les chemins : il ne sert qu'aux essais du script.
+set -euo pipefail
+
+ROOT=${BRICKOPS_TEST_ROOT:-}
+APP=$ROOT/opt/brickops
+BOT=$APP/bot
+DATA=$ROOT/var/lib/brickops
+BACKUPS=$ROOT/var/backups/brickops
+EXT_ENV=$ROOT/etc/brickops-ext.env
+UNITS=$ROOT/etc/systemd/system
+KEEP_BACKUPS=14
+# Scripts fournis avec le bot : « brickops enable <nom> » en copie un dans ~/brickops-scripts et le lance.
+declare -A BUNDLED=([milestones]=milestones.py [daily-report]=daily_report.py [market-watch]=market_watch.py)
+
+die() {
+  printf '\033[31m✗ %s\033[0m\n' "$*" >&2
+  exit 1
+}
+ok() { printf '\033[32m✓\033[0m %s\n' "$*"; }
+as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+
+# Celui qui tape la commande, même via sudo : ses scripts tournent sous son nom, pas en root.
+owner() { if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then echo "$SUDO_USER"; else id -un; fi; }
+home_of() { getent passwd "$1" | cut -d: -f6; }
+check_name() { [[ $1 =~ ^[a-z0-9][a-z0-9-]{0,31}$ ]] || die "Nom invalide : lettres minuscules, chiffres et tirets (ex. milestones)."; }
+unit() { echo "brickops-script-$1"; }
+unit_file() { echo "$UNITS/$(unit "$1").service"; }
+
+# Un argument tel que systemd le lit dans ExecStart : entre guillemets, avec \ " % et $ protégés.
+sd_quote() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//%/%%}
+  s=${s//\$/\$\$}
+  printf '"%s"' "$s"
+}
+
+# Service d'un script : redémarre en cas de panne, reçoit l'adresse et la clé de l'API, ne peut pas devenir root.
+write_unit() {
+  local name=$1 user=$2 dir=$3 exec="" arg tmp
+  shift 3
+  for arg in "$@"; do exec+=" $(sd_quote "$arg")"; done
+  tmp=$(mktemp)
+  cat >"$tmp" <<EOF
+# Brickops : script « $name », écrit par la commande brickops. Le retirer : brickops disable $name
+[Unit]
+Description=Brickops script: $name
+After=network-online.target brickops.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$user
+WorkingDirectory=$dir
+EnvironmentFile=$EXT_ENV
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/env$exec
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  as_root install -D -m 644 "$tmp" "$(unit_file "$name")"
+  rm -f "$tmp"
+  as_root systemctl daemon-reload
+  as_root systemctl enable -q "$(unit "$name")"
+  as_root systemctl restart "$(unit "$name")"
+}
+
+cmd_add() {
+  [ $# -ge 2 ] || die "Usage : brickops add <nom> <commande…>   (ex. brickops add alerts python3 alerts.py)"
+  local name=$1
+  shift
+  check_name "$name"
+  [ -z "${BUNDLED[$name]:-}" ] || die "« $name » est un script fourni : brickops enable $name"
+  write_unit "$name" "$(owner)" "$PWD" "$@"
+  ok "« $name » tourne depuis $PWD et redémarre tout seul. Journal : brickops logs $name"
+}
+
+cmd_enable() {
+  local name=${1:-} file user dir
+  [ -n "$name" ] || die "Usage : brickops enable <${!BUNDLED[*]// /|}>"
+  file=${BUNDLED[$name]:-}
+  [ -n "$file" ] || die "Script inconnu : $name. Fournis : ${!BUNDLED[*]}. Pour le vôtre : brickops add <nom> <commande>."
+  user=$(owner)
+  dir="$ROOT$(home_of "$user")/brickops-scripts"
+  as_root install -d -o "$user" -g "$(id -gn "$user")" "$dir"
+  # La copie est à vous : vos réglages ne sont jamais écrasés par une mise à jour.
+  if [ ! -f "$dir/$file" ]; then as_root install -o "$user" -g "$(id -gn "$user")" -m 644 "$BOT/sdk/examples/python/$file" "$dir/$file"; fi
+  write_unit "$name" "$user" "$dir" python3 "$file"
+  ok "« $name » tourne. Réglages : en haut de $dir/$file, puis brickops restart $name"
+}
+
+cmd_disable() {
+  local name=${1:-}
+  [ -n "$name" ] || die "Usage : brickops disable <nom>"
+  check_name "$name"
+  [ -f "$(unit_file "$name")" ] || die "Pas de script « $name » (brickops scripts pour la liste)."
+  as_root systemctl disable -q --now "$(unit "$name")" || true
+  as_root rm -f "$(unit_file "$name")"
+  as_root systemctl daemon-reload
+  ok "« $name » arrêté et retiré (ses fichiers sont gardés)."
+}
+
+cmd_scripts() {
+  local f name state found=0
+  for f in "$UNITS"/brickops-script-*.service; do
+    [ -e "$f" ] || continue
+    found=1
+    name=$(basename "$f" .service)
+    name=${name#brickops-script-}
+    state=$(systemctl is-active "$(unit "$name")" 2>/dev/null || true)
+    printf '  %-16s %-10s %s\n' "$name" "${state:-?}" "$(sed -n 's/^WorkingDirectory=//p' "$f")"
+  done
+  [ "$found" = 1 ] || echo "  Aucun script pour l'instant."
+  echo
+  echo "Fournis avec le bot : brickops enable <nom>"
+  echo "  milestones     code promo automatique à chaque palier de joueurs (100, 250, 500…)"
+  echo "  daily-report   rapport du jour dans game-ops"
+  echo "  market-watch   joueurs de vos concurrents, mises à jour, comparatif chaque semaine"
+  echo "Le vôtre : brickops add <nom> <commande>   (depuis son dossier, ex. brickops add alerts python3 alerts.py)"
+}
+
+# Données du bot et dossiers des scripts (leurs fichiers d'état : milestones.json, market.db…).
+cmd_backup() {
+  local stamp file paths=() f dir
+  [ -d "$DATA" ] || die "Pas de données à sauvegarder dans $DATA."
+  paths+=("${DATA#/}")
+  for f in "$UNITS"/brickops-script-*.service; do
+    [ -e "$f" ] || continue
+    dir=$(sed -n 's/^WorkingDirectory=//p' "$f")
+    [ -d "$dir" ] && paths+=("${dir#/}")
+  done
+  stamp=$(date +%Y%m%d-%H%M%S)
+  file="$BACKUPS/brickops-$stamp.tar.gz"
+  as_root install -d -m 700 "$BACKUPS"
+  as_root tar -czf "$file" -C / --exclude='*.tmp' "${paths[@]}"
+  as_root chmod 600 "$file"
+  # On garde les 14 plus récentes.
+  as_root find "$BACKUPS" -maxdepth 1 -name 'brickops-*.tar.gz' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP_BACKUPS + 1)) | cut -d' ' -f2- | while read -r old; do as_root rm -f "$old"; done
+  [ "${1:-}" = --quiet ] || ok "Sauvegarde : $file ($(as_root du -h "$file" | cut -f1))"
+}
+
+cmd_backups() {
+  as_root find "$BACKUPS" -maxdepth 1 -name 'brickops-*.tar.gz' -printf '%TY-%Tm-%Td %TH:%TM  %s octets  %p\n' 2>/dev/null | sort -r || true
+}
+
+cmd_restore() {
+  local file=${1:-} answer units
+  [ -n "$file" ] || die "Usage : brickops restore <fichier>   (brickops backups pour la liste)"
+  as_root test -f "$file" || die "Fichier introuvable : $file"
+  read -r -p "Remplacer les données actuelles par $file ? Elles sont mises de côté, pas effacées. [o/N] " answer </dev/tty
+  [[ $answer =~ ^[oOyY] ]] || die "Rien n'a été changé."
+  units=$(cd "$UNITS" && ls brickops-script-*.service 2>/dev/null || true)
+  as_root systemctl stop brickops $units
+  as_root mv "$DATA" "$DATA.before-restore-$(date +%Y%m%d-%H%M%S)"
+  as_root tar -xzf "$file" -C /
+  as_root chown -R brickops:brickops "$DATA"
+  as_root chmod 700 "$DATA"
+  as_root systemctl start brickops $units
+  ok "Données restaurées. Les précédentes sont dans $DATA.before-restore-…"
+}
+
+cmd_key() {
+  as_root sed -n 's/^BRICKOPS_KEY=//p' "$EXT_ENV" | grep . || die "Pas de clé dans $EXT_ENV : relancez brickops update."
+}
+
+usage() {
+  cat <<'EOF'
+Le bot
+  brickops status            état du bot
+  brickops logs              journal en direct (Ctrl+C pour sortir)
+  brickops restart           redémarrer
+  brickops stop              arrêter
+  brickops update            dernière version du bot
+  brickops token             changer le token Discord
+
+Vos scripts (24 h/24, à côté du bot)
+  brickops scripts           liste, et scripts fournis
+  brickops enable <nom>      lancer un script fourni : milestones, daily-report, market-watch
+  brickops add <nom> <cmd>   lancer le vôtre depuis son dossier (ex. brickops add alerts python3 alerts.py)
+  brickops logs <nom>        son journal
+  brickops restart <nom>     le relancer (après avoir changé ses réglages)
+  brickops disable <nom>     l'arrêter et le retirer
+  brickops key               clé de l'API d'extensions (BRICKOPS_KEY)
+
+Sauvegardes (automatiques, une par jour, 14 gardées)
+  brickops backup            en faire une maintenant
+  brickops backups           la liste
+  brickops restore <fichier> revenir à une sauvegarde
+EOF
+}
+
+main() {
+  local cmd=${1:-} branch
+  [ $# -gt 0 ] && shift
+  case "$cmd" in
+    status) systemctl --no-pager status brickops ;;
+    logs)
+      if [ -n "${1:-}" ]; then
+        check_name "$1"
+        exec journalctl -u "$(unit "$1")" -n 50 -f -o cat
+      fi
+      exec journalctl -u brickops -n 50 -f -o cat
+      ;;
+    restart)
+      if [ -n "${1:-}" ]; then
+        check_name "$1"
+        as_root systemctl restart "$(unit "$1")" && ok "« $1 » relancé."
+      else
+        as_root systemctl restart brickops && ok "Bot redémarré."
+      fi
+      ;;
+    stop) as_root systemctl stop brickops && ok "Bot arrêté (brickops restart pour le relancer)." ;;
+    update | token)
+      branch=$(as_root git -C "$APP" rev-parse --abbrev-ref HEAD)
+      [ "$cmd" = token ] && exec as_root env BRICKOPS_BRANCH="$branch" bash "$BOT/deploy/install.sh" --token
+      exec as_root env BRICKOPS_BRANCH="$branch" bash "$BOT/deploy/install.sh"
+      ;;
+    scripts) cmd_scripts ;;
+    enable) cmd_enable "$@" ;;
+    add) cmd_add "$@" ;;
+    disable | remove) cmd_disable "$@" ;;
+    key) cmd_key ;;
+    backup) cmd_backup "$@" ;;
+    backups) cmd_backups ;;
+    restore) cmd_restore "$@" ;;
+    *) usage ;;
+  esac
+}
+
+main "$@"

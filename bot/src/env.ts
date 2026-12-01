@@ -20,6 +20,10 @@ export type Env = {
   PUBLIC_URL?: string;
   /** Dossier des données des serveurs (par défaut bot/data). */
   DATA_DIR?: string;
+  /** Clé de l'API d'extensions (scripts Python, Rust…). Sinon créée au premier démarrage (fichier ext-key). */
+  BRICKOPS_KEY?: string;
+  /** Port de l'API d'extensions, toujours sur 127.0.0.1 (8081 par défaut, « off » pour la couper). */
+  API_PORT?: string;
 };
 
 /** Adresse publique fournie par l'hébergeur, quand il en donne une : Railway, Render, Fly.io. */
@@ -52,7 +56,7 @@ export function loadEnv(): Env {
       if (process.env[m[1]] === undefined) process.env[m[1]] = value;
     }
   }
-  for (const key of ["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET", "PUBLIC_URL", "DEV_GUILD_ID", "HTTP_PORT", "HTTP_HOST", "DATA_DIR"]) {
+  for (const key of ["DISCORD_TOKEN", "DISCORD_APP_ID", "BOT_SECRET", "PUBLIC_URL", "DEV_GUILD_ID", "HTTP_PORT", "HTTP_HOST", "DATA_DIR", "BRICKOPS_KEY", "API_PORT"]) {
     if (process.env[key] === "") delete process.env[key];
   }
   // process.env convertit tout en texte : on n'y écrit qu'une vraie valeur, jamais undefined (qui deviendrait "undefined").
@@ -77,4 +81,18 @@ export function botSecret(env: Env): { secret: string; created: boolean } {
   const secret = randomBytes(48).toString("base64url");
   writeFileSync(file, secret, { mode: 0o600 });
   return { secret, created: true };
+}
+
+/**
+ * Clé de l'API d'extensions : BRICKOPS_KEY (le script d'installation la met dans /etc/brickops-ext.env, lisible par vos scripts),
+ * sinon créée une fois dans le dossier des données (fichier ext-key, lisible par le seul propriétaire).
+ */
+export function extKey(env: Env): string {
+  if (env.BRICKOPS_KEY && env.BRICKOPS_KEY.length >= 24) return env.BRICKOPS_KEY;
+  const file = join(dataDir(), "ext-key");
+  if (existsSync(file)) return readFileSync(file, "utf8").trim();
+  mkdirSync(dataDir(), { recursive: true });
+  const key = randomBytes(32).toString("base64url");
+  writeFileSync(file, key, { mode: 0o600 });
+  return key;
 }

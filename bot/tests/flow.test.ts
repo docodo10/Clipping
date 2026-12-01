@@ -4,12 +4,14 @@
  *   npm test
  */
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { promisify } from "node:util";
 import { ChannelType, PermissionFlagsBits } from "discord.js";
 
 // L'environnement doit être prêt avant de charger le stockage (son dossier est lu au chargement).
@@ -23,6 +25,7 @@ const { usePreviewEmojis } = await import("../src/ui/emoji");
 const { validateMessage } = await import("../src/ui/validate");
 const { handleInteraction } = await import("../src/interactions");
 const { startHttp } = await import("../src/http");
+const { startApi } = await import("../src/api");
 const { expireCodes } = await import("../src/features/codes");
 const { tickEvents } = await import("../src/features/events");
 const { pollStats } = await import("../src/features/stats");
@@ -81,6 +84,8 @@ const CHANNEL_TYPES: Record<string, ChannelType> = { "901": ChannelType.GuildAnn
 function fakeChannel(id: string) {
   return {
     id,
+    // Le salon 777… appartient à un autre serveur Discord.
+    guildId: id.startsWith("777") ? "777000000000000000" : GUILD,
     type: CHANNEL_TYPES[id] ?? ChannelType.GuildText,
     isSendable: () => true,
     permissionsFor: () => ({ has: () => true }),
@@ -111,7 +116,7 @@ function fakeChannel(id: string) {
   };
 }
 
-const client: any = { user: { id: "999" }, channels: { fetch: async (id: string) => fakeChannel(id) } };
+const client: any = { user: { id: "999" }, guilds: { cache: new Map([[GUILD, { name: "Tower Tycoon Community" }]]) }, channels: { fetch: async (id: string) => fakeChannel(id) } };
 
 // Faux serveur pour /template : salons, rôles et permissions du bot.
 const guildChannels = new Map<string, any>();
@@ -813,6 +818,107 @@ test("parcours complet d'un studio", async (t) => {
     assert.ok(isEphemeral(reply));
     for (const label of ["Studio unpaired", "Update notes posted", "Studio paired", "Errors cleared", "Servers restarted", "Kick", "Config removed", "Config set", "Announcement"]) {
       assert.ok(text(reply).includes(label), label);
+    }
+  });
+
+  await t.test("API d'extensions : clé, lecture, actions au nom du script, messages, événements en direct", async () => {
+    const KEY = "extension-key-for-tests-0123456789";
+    const server = startApi(client, 0, KEY);
+    await once(server, "listening");
+    const addr = server.address() as AddressInfo;
+    assert.equal(addr.address, "127.0.0.1", "jamais joignable hors de la machine");
+    const base = `http://127.0.0.1:${addr.port}`;
+    const headers = (key = KEY) => ({ authorization: `Bearer ${key}`, "content-type": "application/json", "x-brickops-client": "milestones" });
+    const api = async (path: string, o: { method?: string; body?: unknown; key?: string } = {}) => {
+      const res = await realFetch(`${base}${path}`, { method: o.method ?? "GET", headers: headers(o.key), body: o.body === undefined ? undefined : JSON.stringify(o.body) });
+      return { status: res.status, body: (await res.json()) as any };
+    };
+    const ctrl = new AbortController();
+    try {
+      assert.equal((await api("/v1/guilds", { key: "not-the-key-not-the-key-not-the-key" })).status, 401);
+      const list = await api("/v1/guilds");
+      assert.deepEqual(list.body.guilds, [{ id: GUILD, name: "Tower Tycoon Community", connected: true, game: { universeId: "5813342910", name: "Tower Tycoon" } }]);
+      assert.equal((await api("/v1/guilds/42/stats")).status, 404);
+      const overview = await api("/v1/guilds/default");
+      assert.equal(overview.status, 200);
+      assert.ok(overview.body.stats && overview.body.servers);
+      assert.equal(JSON.stringify(overview.body).includes("moduleSecret"), false, "aucun secret dans les réponses");
+
+      // Flux en direct : on s'abonne aux codes, puis un script en crée un.
+      const stream = await realFetch(`${base}/v1/events/stream?guild=default&types=code.*`, { headers: headers(), signal: ctrl.signal });
+      assert.equal(stream.headers.get("content-type"), "text/event-stream");
+      const reader = stream.body!.getReader();
+      let received = "";
+      const waitFor = async (pattern: RegExp) => {
+        const until = Date.now() + 3000;
+        while (!pattern.test(received) && Date.now() < until) received += new TextDecoder().decode((await reader.read()).value ?? new Uint8Array());
+        return pattern.test(received);
+      };
+
+      const before = sent.length;
+      const created = await api("/v1/guilds/default/codes", { method: "POST", body: { code: "party1k", reward: "500 coins", duration: "1d" } });
+      assert.equal(created.status, 201);
+      assert.equal(created.body.code.code, "PARTY1K");
+      assert.equal(created.body.code.message, undefined, "pas de références internes");
+      assert.equal(lastCloud("/data-stores/LiveOps_Codes/entries/PARTY1K", "PATCH")!.body.value.active, true);
+      const ops = guild(GUILD).config.layout!.channels.ops;
+      assert.ok(sent.slice(before).some((m) => m.channelId === guild(GUILD).config.channels.announcements && /PARTY1K/.test(text(m.payload))), "annoncé aux joueurs");
+      assert.ok(sent.slice(before).some((m) => m.channelId === ops && /PARTY1K/.test(text(m.payload))), "montré au staff dans game-ops");
+      assert.ok(await waitFor(/event: code\.create\ndata: .*PARTY1K/), "événement reçu en direct");
+      assert.deepEqual(guild(GUILD).audit.at(-1)!.by, "api:milestones");
+
+      const again = await api("/v1/guilds/default/codes", { method: "POST", body: { code: "PARTY1K", reward: "500 coins" } });
+      assert.equal(again.status, 400);
+      assert.equal(again.body.error, "refused", "mêmes contrôles que la commande Discord");
+      assert.equal((await api("/v1/guilds/default/codes", { method: "POST", body: { reward: "x" } })).status, 400);
+
+      const cfg = await api("/v1/guilds/default/config/event_boost", { method: "PUT", body: { value: 3 } });
+      assert.equal(cfg.status, 200);
+      assert.equal(lastCloud("/data-stores/LiveOps_Config/entries/values", "PATCH")!.body.value.values.event_boost, 3);
+
+      const msg = await api("/v1/guilds/default/message", { method: "POST", body: { text: "Daily report: 1,204 players @everyone" } });
+      assert.equal(msg.status, 201);
+      const posted = sent.at(-1)!;
+      assert.equal(posted.channelId, ops);
+      assert.match(text(posted.payload), /Daily report/);
+      assert.match(text(posted.payload), /Script `milestones`/);
+      assert.deepEqual(posted.payload.allowedMentions, { parse: [] }, "aucune mention ne sonne");
+      const foreign = await api("/v1/guilds/default/message", { method: "POST", body: { text: "hi", channel: "777123456789012345" } });
+      assert.equal(foreign.status, 400, "pas de message dans le salon d'un autre serveur");
+
+      // Le SDK Python (bibliothèque standard seulement) contre la vraie API.
+      const sdk = join(import.meta.dirname, "..", "sdk", "python");
+      const script = [
+        `import sys; sys.path.insert(0, ${JSON.stringify(sdk)})`,
+        "from brickops import Brickops, BrickopsError",
+        'bot = Brickops(name="pytest")',
+        'print(bot.guilds()[0]["name"])',
+        'print(bot.create_code("PYCODE", "10 gems", duration="2h", announce=False)["code"])',
+        "try:",
+        '    bot.create_code("PYCODE", "10 gems")',
+        "except BrickopsError as e:",
+        '    print("refused", e.code)',
+        'print(bot.set_config("py_flag", True)["value"])',
+        'ev = next(e for e in bot.events(types=["code.create"], after=0) if "PYCODE" in e["data"]["detail"])',
+        'print(ev["type"], ev["data"]["by"])',
+      ].join("\n");
+      const py = await promisify(execFile)("python3", ["-I", "-c", script], { env: { ...process.env, BRICKOPS_URL: base, BRICKOPS_KEY: KEY }, timeout: 15_000 }).catch(
+        (err) => ({ stdout: "", stderr: String(err) }),
+      );
+      assert.equal(py.stdout.trim(), ["Tower Tycoon Community", "PYCODE", "refused refused", "True", "code.create api:pytest"].join("\n"), py.stderr);
+
+      const polled = await api("/v1/events?after=0&guild=default&types=code.create,config.set");
+      assert.deepEqual(
+        polled.body.events.slice(-2).map((e: any) => [e.type, e.data.by]),
+        [
+          ["code.create", "api:pytest"],
+          ["config.set", "api:pytest"],
+        ],
+      );
+    } finally {
+      ctrl.abort();
+      server.closeAllConnections();
+      server.close();
     }
   });
 

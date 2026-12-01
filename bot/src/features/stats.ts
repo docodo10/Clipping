@@ -1,6 +1,7 @@
 import type { Client } from "discord.js";
 import { publicGames, type PublicGame } from "../roblox/openCloud";
 import { allGuilds, guild, save } from "../store";
+import { emit } from "./hub";
 import type { MessageRef, StatsSnapshot } from "../types";
 import { deleteRef, editRef, post } from "../discord";
 import { statsPanelView } from "../views/moderation";
@@ -32,6 +33,7 @@ export function recordSample(guildId: string, game: PublicGame) {
   if (Number.isFinite(updated)) s.gameUpdatedAt = updated;
   if (game.name) g.config.gameName = game.name;
   save(guildId);
+  emit(guildId, "players", { online: game.playing, peakToday: s.peakToday.value, record: s.record });
 }
 
 /** Version du lieu signalée par le module au démarrage d'un serveur (la plus récente l'emporte). */

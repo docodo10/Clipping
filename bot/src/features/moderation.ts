@@ -4,6 +4,7 @@ import { newId } from "../lib/crypto";
 import { parseDuration } from "../lib/time";
 import { lookupPlayer } from "../roblox/openCloud";
 import { dropDraft, getDraft, guild, putDraft, save, type GuildData } from "../store";
+import { emit } from "./hub";
 import type { Ban, Report } from "../types";
 import { asSend, editRef, post } from "../discord";
 import { banDoneView, reportAgainView, reportView } from "../views/moderation";
@@ -52,7 +53,10 @@ export async function receiveReport(client: Client, guildId: string, input: Inco
   );
   if (recent?.threadId) {
     const ok = await post(client, recent.threadId, reportAgainView({ ...input, createdAt: now() }));
-    if (ok) return recent.id;
+    if (ok) {
+      emit(guildId, "report.repeat", { id: recent.id, ...input });
+      return recent.id;
+    }
   }
 
   const r: Report = {
@@ -83,7 +87,9 @@ export async function receiveReport(client: Client, guildId: string, input: Inco
   const ids = Object.keys(g.reports).map(Number).sort((a, b) => a - b);
   for (const id of ids.slice(0, Math.max(0, ids.length - 500))) delete g.reports[String(id)];
   save(guildId);
-  return r.message ? r.id : null;
+  if (!r.message) return null;
+  emit(guildId, "report.new", { id: r.id, ...input });
+  return r.id;
 }
 
 export function getReport(guildId: string, id: string) {

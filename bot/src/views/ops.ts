@@ -51,11 +51,11 @@ export function restartAskView(scope: RestartScope) {
 }
 
 export function restartDoneView(scope: RestartScope, by: string) {
-  return message([card(accent.success, [title("tile_live", t.restartDoneTitle), divider(), text(t.restartDoneNote(scope === "all")), fields([[t.fBy, `<@${by}>`]])])]);
+  return message([card(accent.success, [title("tile_live", t.restartDoneTitle), divider(), text(t.restartDoneNote(scope === "all")), fields([[t.fBy, t.who(by)]])])]);
 }
 
 export function announceView(textShown: string, by: string) {
-  return message([card(accent.events, [title("tile_announce", t.announceTitle), divider(), text(`“${md(textShown)}”`), fields([[t.fBy, `<@${by}>`]]), text(t.announceNote)])]);
+  return message([card(accent.events, [title("tile_announce", t.announceTitle), divider(), text(`“${md(textShown)}”`), fields([[t.fBy, t.who(by)]]), text(t.announceNote)])]);
 }
 
 export function kickView(p: { id: number; name: string; reason: string }, by: string) {
@@ -63,7 +63,7 @@ export function kickView(p: { id: number; name: string; reason: string }, by: st
     card(accent.reports, [
       title("tile_players", t.kickTitle(md(p.name))),
       divider(),
-      fields([p.reason ? [t.fReason, `“${md(p.reason)}”`] : null, [t.fBy, `<@${by}>`]]),
+      fields([p.reason ? [t.fReason, `“${md(p.reason)}”`] : null, [t.fBy, t.who(by)]]),
       text(t.kickNote),
       row(btn.link(profileUrl(p.id), t.profile)),
     ]),

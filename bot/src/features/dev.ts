@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { newPairingCode, newSecret, safeEqual, sha256 } from "../lib/crypto";
 import { GAME } from "../roblox/openCloud";
 import { findGuild, guild, save } from "../store";
+import { emit } from "./hub";
 import type { ConfigValue, ErrorGroup } from "../types";
 import { UserError, cloudFor, explainCloudError, isConnected, unix } from "./common";
 import { serverSummary } from "./ops";
@@ -116,6 +117,7 @@ export async function receiveErrors(client: Client, guildId: string, body: unkno
       version: typeof b.placeVersion === "number" ? b.placeVersion : undefined,
     };
     g.errors[id] = group;
+    emit(guildId, "error.new", { id, text, script, count, version: group.version ?? null });
     const channel = g.config.channels.dev;
     const recent = (posted.get(guildId) ?? []).filter((at) => now - at < 600_000);
     if (channel && recent.length < 6) {

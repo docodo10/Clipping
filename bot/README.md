@@ -122,6 +122,16 @@ Une machine Linux gratuite suffit : le bot prend peu de mémoire. Le script `dep
 4. **Ensuite**, sur la machine : `brickops status`, `brickops logs`, `brickops restart`, `brickops update` (dernière version du code),
    `brickops token` (changer le token). Dans Discord : `/setup`.
 
+Ce qu'un serveur à vous permet en plus d'un hébergeur de bot classique :
+- **Vos programmes à côté du bot, 24 h/24.** Une API d'extensions locale (`127.0.0.1:8081`, protégée par une clé) leur donne l'état du jeu,
+  les événements en direct et les actions d'un admin. SDK Python (rien à installer) et Rust, exemples, référence : [`sdk/README.md`](sdk/README.md).
+  - `brickops enable milestones` : un code promo automatique à chaque palier de joueurs.
+  - `brickops enable daily-report` : un rapport du jour dans game-ops.
+  - `brickops enable market-watch` : les joueurs de vos concurrents, gardés sur le disque, leurs mises à jour, un comparatif chaque semaine.
+  - `brickops add <nom> <commande>` : le vôtre.
+- **Une sauvegarde chaque jour** des données du bot et des dossiers des scripts, 14 gardées dans `/var/backups/brickops`.
+  `brickops backup` en fait une tout de suite ; `brickops restore <fichier>` y revient, en mettant les données actuelles de côté.
+
 L'adresse sslip.io suit l'IP de la machine : laissez la machine allumée. Si l'IP change, `brickops update` recalcule
 l'adresse ; reprenez alors le module (*Get module*), ou mettez-le à jour avec le plugin Studio.
 

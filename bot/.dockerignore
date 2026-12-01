@@ -6,3 +6,5 @@ data
 previews/out
 tests
 *.log
+sdk/rust/target
+__pycache__

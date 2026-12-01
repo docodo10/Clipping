@@ -9,6 +9,7 @@ import { safeEqual } from "./lib/crypto";
 import { post } from "./discord";
 import { findGuild, save } from "./store";
 import { audit } from "./features/audit";
+import { emit } from "./features/hub";
 import { pairStudio, parseUpdate, receiveErrors, studioAuth, studioModule, studioState } from "./features/dev";
 import { parseIncomingReport, receiveReport } from "./features/moderation";
 import { heartbeat } from "./features/ops";
@@ -19,7 +20,7 @@ const MAX_BODY = 32 * 1024;
 
 /** Seau de jetons : `perMinute` jetons par minute, `burst` d'avance. */
 const buckets = new Map<string, { tokens: number; at: number }>();
-function allow(key: string, perMinute: number, burst: number) {
+export function allow(key: string, perMinute: number, burst: number) {
   const now = Date.now();
   const b = buckets.get(key) ?? { tokens: burst, at: now };
   b.tokens = Math.min(burst, b.tokens + ((now - b.at) / 60_000) * perMinute);
@@ -34,12 +35,12 @@ setInterval(() => {
   for (const [k, b] of buckets) if (b.at < old) buckets.delete(k);
 }, 60_000).unref();
 
-function reply(res: ServerResponse, status: number, body: Record<string, unknown>) {
+export function reply(res: ServerResponse, status: number, body: Record<string, unknown>) {
   res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
 }
 
-function readJson(req: IncomingMessage): Promise<unknown> {
+export function readJson(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -134,6 +135,8 @@ export function startHttp(client: Client, port: number) {
         g.config.moduleSeenAt = Date.now();
         if (typeof v === "number" && Number.isSafeInteger(v) && v > 0) recordVersion(guildId, v);
         save(guildId);
+        const job = (body as { jobId?: unknown }).jobId;
+        emit(guildId, "server.start", { placeVersion: typeof v === "number" ? v : null, jobId: typeof job === "string" ? job.slice(0, 64) : null });
         return reply(res, 200, { ok: true });
       }
 

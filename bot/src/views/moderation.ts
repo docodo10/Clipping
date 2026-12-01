@@ -27,8 +27,8 @@ export function reportView(r: Report) {
       fields([
         [t.fReason, md(r.reason)],
         [t.fReportedBy, `${md(r.reporterName)} · ${ts(r.createdAt, "R")}`],
-        r.status === "banned" ? [t.fStatus, t.reportBanned(`<@${r.handledBy}>`, handledAt)] : null,
-        r.status === "dismissed" ? [t.fStatus, t.reportDismissed(`<@${r.handledBy}>`, handledAt)] : null,
+        r.status === "banned" ? [t.fStatus, t.reportBanned(t.who(r.handledBy ?? ""), handledAt)] : null,
+        r.status === "dismissed" ? [t.fStatus, t.reportDismissed(t.who(r.handledBy ?? ""), handledAt)] : null,
       ]),
       r.comment ? text(quote(r.comment)) : null,
       open
@@ -111,7 +111,7 @@ export function banDoneView(b: Ban, unbanned = false) {
   const name = md(b.userName);
   if (unbanned) {
     return message([
-      card(null, [title("tile_success", t.unbanDoneTitle(name)), divider(), fields([[t.fBy, `<@${b.by}>`]]), row(btn.link(profileUrl(b.userId), t.profile))]),
+      card(null, [title("tile_success", t.unbanDoneTitle(name)), divider(), fields([[t.fBy, t.who(b.by)]]), row(btn.link(profileUrl(b.userId), t.profile))]),
     ]);
   }
   return message([
@@ -121,7 +121,7 @@ export function banDoneView(b: Ban, unbanned = false) {
       fields([
         [t.fDuration, banLength(b)],
         [t.fShown, `“${md(b.reason)}”`],
-        [t.fBy, `<@${b.by}>`],
+        [t.fBy, t.who(b.by)],
       ]),
       row(btn.plain({ id: `ban:unban:${b.userId}`, label: t.unban, emoji: "ic_user_add" }), btn.link(profileUrl(b.userId), t.profile)),
     ]),

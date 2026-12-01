@@ -5,7 +5,8 @@
  */
 import { Client, Events, GatewayIntentBits, type ApplicationCommand } from "discord.js";
 import { COMMANDS } from "./commands";
-import { botSecret, loadEnv } from "./env";
+import { botSecret, extKey, loadEnv } from "./env";
+import { startApi } from "./api";
 import { handleInteraction } from "./interactions";
 import { welcome } from "./features/setup";
 import { initCrypto } from "./lib/crypto";
@@ -61,6 +62,8 @@ client.on(Events.GuildCreate, (server) => void welcome(server).catch((err) => co
 client.on(Events.Error, (err) => console.error("Discord :", err));
 
 startHttp(client, Number(env.HTTP_PORT) || Number(process.env.PORT) || 8080);
+// API d'extensions pour vos scripts (Python, Rust…), sur 127.0.0.1 seulement. Voir sdk/README.md.
+if (env.API_PORT !== "off") startApi(client, Number(env.API_PORT) || 8081, extKey(env));
 
 const stop = () => {
   flushStore();

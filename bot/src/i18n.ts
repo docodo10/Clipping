@@ -313,6 +313,8 @@ export const t = {
   auditTitle: "Audit log",
   auditEmpty: "Nothing yet. Codes, events, bans, restarts and settings changes are recorded here.",
   auditStudio: "Studio",
+  /** Auteur d'une action : membre Discord, plugin Studio, ou programme branché sur l'API d'extensions (« api:nom »). */
+  who: (by: string) => (/^\d+$/.test(by) ? `<@${by}>` : by === "studio" ? "Studio" : by.startsWith("api:") ? `Script \`${by.slice(4)}\`` : by),
   auditActions: {
     "code.create": "Code created",
     "code.end": "Code ended",
@@ -333,6 +335,7 @@ export const t = {
     "studio.unpair": "Studio unpaired",
     "studio.update": "Update notes posted",
     "errors.clear": "Errors cleared",
+    message: "Message posted",
   } as Record<string, string>,
 
   // Help

@@ -4,3 +4,8 @@ node_modules/
 data/*
 !data/.gitkeep
 previews/out/
+
+# SDK : caches Python, état des exemples, compilation Rust
+__pycache__/
+sdk/examples/python/milestones.json
+sdk/rust/target/

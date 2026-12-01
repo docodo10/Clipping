@@ -36,7 +36,7 @@ export function configSetView(key: string, value: ConfigValue, by: string) {
       fields([
         [t.fValue, md(shown(value))],
         [t.fType, kind(value)],
-        [t.fBy, `<@${by}>`],
+        [t.fBy, t.who(by)],
       ]),
       text(t.configLive),
     ]),
@@ -44,7 +44,7 @@ export function configSetView(key: string, value: ConfigValue, by: string) {
 }
 
 export function configRemovedView(key: string, by: string) {
-  return message([card(null, [title("tile_setup", t.configRemovedTitle(key)), divider(), fields([[t.fBy, `<@${by}>`]]), text(t.configLive)])]);
+  return message([card(null, [title("tile_setup", t.configRemovedTitle(key)), divider(), fields([[t.fBy, t.who(by)]]), text(t.configLive)])]);
 }
 
 export function errorsView(groups: ErrorGroup[]) {
@@ -150,7 +150,7 @@ export function auditView(entries: AuditEntry[]) {
         entries.length
           ? text(
               ...entries.map(
-                (e) => `${ts(e.at, "R")} **${t.auditActions[e.action] ?? e.action}**${e.detail ? ` ${md(e.detail)}` : ""} ${e.by === "studio" ? t.auditStudio : `<@${e.by}>`}`,
+                (e) => `${ts(e.at, "R")} **${t.auditActions[e.action] ?? e.action}**${e.detail ? ` ${md(e.detail)}` : ""} ${t.who(e.by)}`,
               ),
             )
           : text(t.auditEmpty),
