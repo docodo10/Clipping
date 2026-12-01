@@ -121,8 +121,7 @@ function select(s: C, ctx: MockContext) {
 function component(c: C, ctx: MockContext): string {
   switch (c.type) {
     case ComponentType.Container: {
-      const accent = typeof c.accent_color === "number" ? `#${c.accent_color.toString(16).padStart(6, "0")}` : "transparent";
-      return `<div class="container" style="--accent:${accent}">${(c.components as C[]).map((k) => component(k, ctx)).join("")}</div>`;
+      return `<div class="container">${(c.components as C[]).map((k) => component(k, ctx)).join("")}</div>`;
     }
     case ComponentType.TextDisplay:
       return markdown(c.content as string, ctx);
@@ -213,7 +212,7 @@ body{margin:0;background:#313338;color:#dbdee1;font-family:Inter,"gg sans","Noto
 .name{color:#f2f3f5;font-weight:500}
 .app{background:#5865f2;color:#fff;font-size:10px;font-weight:600;line-height:15px;padding:0 4px;border-radius:4px}
 .time{font-size:12px;color:#949ba4;margin-left:2px}
-.container{max-width:560px;background:#2b2d31;border:1px solid #232428;border-left:4px solid var(--accent);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.container{max-width:560px;background:#2b2d31;border:1px solid #232428;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .md{min-width:0}
 .md .p,.md .li{min-height:22px}
 .md .li{padding-left:18px;position:relative}.md .li::before{content:"•";position:absolute;left:4px}

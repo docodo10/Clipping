@@ -3,7 +3,6 @@ import { num, t } from "../i18n";
 import { formatDuration, ts } from "../lib/time";
 import type { Ban, Report, StatsSnapshot } from "../types";
 import { statsCard } from "../ui/cards";
-import { accent } from "../ui/theme";
 import { btn, card, divider, fields, gallery, message, row, text, title } from "../ui/kit";
 
 /** Texte venu d'un joueur ou de Roblox : affiché tel quel, sans mise en forme ni faux lien. */
@@ -21,7 +20,7 @@ export function reportView(r: Report) {
   const open = r.status === "open";
   const handledAt = ts(r.handledAt ?? Date.now(), "R");
   return message([
-    card(open ? accent.reports : r.status === "banned" ? accent.bans : null, [
+    card([
       title("tile_reports", t.reportTitle(r.id, md(r.reportedName))),
       divider(),
       fields([
@@ -46,7 +45,7 @@ export function reportView(r: Report) {
 /** Un autre joueur signale la même personne : une ligne dans le fil existant. */
 export function reportAgainView(r: Pick<Report, "reporterName" | "reason" | "comment" | "createdAt">) {
   return message([
-    card(accent.reports, [
+    card([
       fields([
         [t.fReportedBy, `${md(r.reporterName)} · ${ts(r.createdAt, "R")}`],
         [t.fReason, md(r.reason)],
@@ -89,7 +88,7 @@ export function banModal(r: Report): APIModalInteractionResponseCallbackData {
 export function banConfirmView(b: Ban & { draftId: string }) {
   return message(
     [
-      card(accent.bans, [
+      card([
         title("tile_bans", t.banConfirmTitle(md(b.userName))),
         divider(),
         fields([
@@ -111,11 +110,11 @@ export function banDoneView(b: Ban, unbanned = false) {
   const name = md(b.userName);
   if (unbanned) {
     return message([
-      card(null, [title("tile_success", t.unbanDoneTitle(name)), divider(), fields([[t.fBy, t.who(b.by)]]), row(btn.link(profileUrl(b.userId), t.profile))]),
+      card([title("tile_success", t.unbanDoneTitle(name)), divider(), fields([[t.fBy, t.who(b.by)]]), row(btn.link(profileUrl(b.userId), t.profile))]),
     ]);
   }
   return message([
-    card(accent.bans, [
+    card([
       title("tile_bans", t.banDoneTitle(name)),
       divider(),
       fields([
@@ -133,7 +132,7 @@ const shortDate = (ms: number, timeZone: string) => new Intl.DateTimeFormat("en-
 /** Panneau du salon de stats : la carte (chiffres et courbe) et un bouton pour actualiser. */
 export async function statsPanelView(s: StatsSnapshot | null, game?: string, timeZone = "UTC") {
   const refresh = row(btn.plain({ id: "stats:refresh", label: t.refresh, emoji: "ic_refresh" }));
-  if (!s) return message([card(accent.stats, [title("tile_stats", t.statsTitle), divider(), text(t.statsWaiting), refresh])]);
+  if (!s) return message([card([title("tile_stats", t.statsTitle), divider(), text(t.statsWaiting), refresh])]);
   const png = await statsCard({
     online: num(s.online),
     peak: num(s.peakToday),
@@ -144,7 +143,7 @@ export async function statsPanelView(s: StatsSnapshot | null, game?: string, tim
     game,
     s: t.statsCard,
   });
-  return message([card(accent.stats, [gallery({ url: "attachment://stats.png", alt: t.statsAlt(num(s.online), game ?? t.statsTitle) }), refresh])], {
+  return message([card([gallery({ url: "attachment://stats.png", alt: t.statsAlt(num(s.online), game ?? t.statsTitle) }), refresh])], {
     files: [{ attachment: png, name: "stats.png" }],
   });
 }

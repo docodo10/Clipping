@@ -1,7 +1,6 @@
 import { num, t } from "../i18n";
 import { formatDuration, ts } from "../lib/time";
 import type { PromoCode } from "../types";
-import { accent } from "../ui/theme";
 import { codeCard } from "../ui/cards";
 import { btn, card, divider, fields, gallery, message, row, section, text, title } from "../ui/kit";
 
@@ -28,7 +27,7 @@ const endsValue = (c: PromoCode) => (c.expiresAt ? ts(c.expiresAt, "R") : t.code
 /** Réponse au staff après /code create. */
 export async function codeCreatedView(c: PromoCode, announceChannel?: string, announceFailed = false) {
   return message([
-    card(accent.success, [
+    card([
       title("tile_codes", t.codeLiveTitle(c.code)),
       divider(),
       fields([
@@ -51,7 +50,7 @@ export async function codeCreatedView(c: PromoCode, announceChannel?: string, an
 /** Le même message une fois le code terminé (à la main ou à échéance). */
 export async function codeEndedView(c: PromoCode) {
   return message([
-    card(null, [
+    card([
       title("tile_codes", c.endedBy ? t.codeEndedTitle(c.code) : t.codeExpiredTitle(c.code)),
       divider(),
       fields([
@@ -69,7 +68,7 @@ export async function codeAnnouncementView(c: PromoCode) {
   const ended = c.status === "ended";
   return message(
     [
-      card(ended ? null : accent.codes, [
+      card([
         gallery({ url: `attachment://${name}`, alt: `${c.code} · ${c.reward}` }),
         ended
           ? fields([
@@ -100,7 +99,7 @@ export function codeListView(codes: PromoCode[]) {
   const last = ended[0];
   return message(
     [
-      card(null, [
+      card([
         title("tile_codes", t.codeListTitle),
         divider(),
         ...(active.length

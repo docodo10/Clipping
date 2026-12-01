@@ -6,14 +6,13 @@ import { formatDuration, ts } from "../lib/time";
 import type { PlayerProfile } from "../roblox/openCloud";
 import type { Ban, Report } from "../types";
 import { btn, card, divider, fields, iconLine, message, row, section, text, thumbnail, title } from "../ui/kit";
-import { accent } from "../ui/theme";
 
 const md = (s: string) => escapeMarkdown(s, { heading: true, bulletedList: true, numberedList: true, maskedLink: true });
 const profileUrl = (userId: number) => `https://www.roblox.com/users/${userId}/profile`;
 const SHOWN = 8;
 
 export function serversView(s: { list: LiveServer[]; players: number; latest: number; outdated: number }) {
-  if (!s.list.length) return message([card(null, [title("tile_flow", t.serversTitle), divider(), text(t.serversEmpty)])], { ephemeral: true });
+  if (!s.list.length) return message([card([title("tile_flow", t.serversTitle), divider(), text(t.serversEmpty)])], { ephemeral: true });
   const now = Date.now();
   const rows = s.list
     .slice(0, SHOWN)
@@ -21,7 +20,7 @@ export function serversView(s: { list: LiveServer[]; players: number; latest: nu
   if (s.list.length > SHOWN) rows.push(t.serversMore(s.list.length - SHOWN));
   return message(
     [
-      card(s.outdated ? accent.reports : accent.success, [
+      card([
         title("tile_flow", t.serversTitle, t.serversLine(s.list.length, num(s.players))),
         divider(),
         text(s.outdated ? iconLine("ic_warning", t.serversOutdated(s.outdated, s.latest)) : iconLine("ic_check", t.serversAllLatest(s.latest))),
@@ -39,7 +38,7 @@ export function serversView(s: { list: LiveServer[]; players: number; latest: nu
 export function restartAskView(scope: RestartScope) {
   return message(
     [
-      card(accent.danger, [
+      card([
         title("tile_warning", t.restartAskTitle(scope === "all")),
         divider(),
         text(t.restartAskNote),
@@ -51,16 +50,16 @@ export function restartAskView(scope: RestartScope) {
 }
 
 export function restartDoneView(scope: RestartScope, by: string) {
-  return message([card(accent.success, [title("tile_live", t.restartDoneTitle), divider(), text(t.restartDoneNote(scope === "all")), fields([[t.fBy, t.who(by)]])])]);
+  return message([card([title("tile_live", t.restartDoneTitle), divider(), text(t.restartDoneNote(scope === "all")), fields([[t.fBy, t.who(by)]])])]);
 }
 
 export function announceView(textShown: string, by: string) {
-  return message([card(accent.events, [title("tile_announce", t.announceTitle), divider(), text(`“${md(textShown)}”`), fields([[t.fBy, t.who(by)]]), text(t.announceNote)])]);
+  return message([card([title("tile_announce", t.announceTitle), divider(), text(`“${md(textShown)}”`), fields([[t.fBy, t.who(by)]]), text(t.announceNote)])]);
 }
 
 export function kickView(p: { id: number; name: string; reason: string }, by: string) {
   return message([
-    card(accent.reports, [
+    card([
       title("tile_players", t.kickTitle(md(p.name))),
       divider(),
       fields([p.reason ? [t.fReason, `“${md(p.reason)}”`] : null, [t.fBy, t.who(by)]]),
@@ -81,7 +80,7 @@ export function playerView(p: PlayerProfile & { ban?: Ban; reports: number; last
   ]);
   return message(
     [
-      card(p.ban ? accent.bans : null, [
+      card([
         p.avatar ? section(heading, thumbnail(p.avatar, p.name)) : text(heading),
         divider(),
         info,

@@ -279,7 +279,7 @@ async function guildRoute(ctx: Ctx, method: string, id: string, rest: string[]):
     if (!channelId) throw new ApiError(400, "no_channel", `Pas de salon « ${name.slice(0, 30)} » sur ce serveur.`);
     const channel = await client.channels.fetch(channelId).catch(() => null);
     if (!channel || !("guildId" in channel) || channel.guildId !== guildId) throw new ApiError(400, "no_channel", "Ce salon n'est pas sur ce serveur.");
-    const sent = await post(client, channelId, message([card(null, [text(content), fields([[t.fBy, t.who(by)]])])]));
+    const sent = await post(client, channelId, message([card([text(content), fields([[t.fBy, t.who(by)]])])]));
     if (!sent) throw new ApiError(503, "cannot_post", "Le bot ne peut pas écrire dans ce salon.");
     audit(guildId, by, "message", content);
     return { status: 201, message: sent };

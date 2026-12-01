@@ -2,7 +2,6 @@ import { ChannelType, ComponentType, TextInputStyle, type APIModalInteractionRes
 import { t } from "../i18n";
 import { tzOffsetMinutes } from "../lib/time";
 import type { GuildConfig } from "../types";
-import { accent } from "../ui/theme";
 import { e } from "../ui/emoji";
 import { btn, card, channelSelect, divider, file, iconLine, message, row, stringSelect, text, title } from "../ui/kit";
 
@@ -69,7 +68,7 @@ export function setupView(cfg: GuildConfig) {
   const ch = cfg.channels;
   return message(
     [
-      card(done === 3 ? accent.success : null, [
+      card([
         title("tile_setup", t.setupTitleProgress(done)),
         divider(),
         text(step(p.server, t.setupStepServer), p.server ? t.setupServerOn(`<#${ch.announcements}>`, `<#${ch.stats}>`, `<#${ch.reports}>`) : t.setupServerOff),
@@ -104,7 +103,7 @@ export function setupView(cfg: GuildConfig) {
 export function setupChannelsView(cfg: GuildConfig) {
   return message(
     [
-      card(null, [
+      card([
         title("tile_setup", t.setupStepChannels),
         divider(),
         text(t.setupAnnLabel),
@@ -129,7 +128,7 @@ export function setupChannelsView(cfg: GuildConfig) {
 /** Message public à l'arrivée du bot : ce qui l'attend, et un bouton pour commencer. */
 export function welcomeView() {
   return message([
-    card(null, [
+    card([
       title("tile_success", t.welcomeTitle),
       divider(),
       text(t.welcomeBody, t.welcomeNote),
@@ -173,7 +172,7 @@ export function connectModal(cfg: GuildConfig): APIModalInteractionResponseCallb
 export function helpView() {
   return message(
     [
-      card(null, [
+      card([
         title("tile_help", t.helpTitle),
         divider(),
         ...t.helpGroups.map(([group, lines]) => text(`### ${group}`, ...lines)),
@@ -188,7 +187,7 @@ export function helpView() {
 export function moduleView(fileName: string, content: Buffer, offline = false) {
   return message(
     [
-      card(null, [
+      card([
         title("tile_module", t.moduleTitle),
         divider(),
         file(fileName),
@@ -204,10 +203,10 @@ export function moduleView(fileName: string, content: Buffer, offline = false) {
 
 /** Confirmation courte, visible par la seule personne qui a agi. */
 export function doneView(detail: string) {
-  return message([card(accent.success, [text(iconLine("tile_success", detail))])], { ephemeral: true });
+  return message([card([text(iconLine("tile_success", detail))])], { ephemeral: true });
 }
 
 /** Erreur : ce qui bloque, et quoi faire. */
 export function errorView(detail: string, hint?: string) {
-  return message([card(accent.danger, [text(iconLine("tile_warning", detail), hint ?? null)])], { ephemeral: true });
+  return message([card([text(iconLine("tile_warning", detail), hint ?? null)])], { ephemeral: true });
 }

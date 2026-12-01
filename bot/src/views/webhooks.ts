@@ -5,7 +5,6 @@ import { t } from "../i18n";
 import { ts } from "../lib/time";
 import type { GuildConfig } from "../types";
 import { btn, card, divider, fields, iconLine, message, row, text, title } from "../ui/kit";
-import { accent } from "../ui/theme";
 
 const md = (s: string) => escapeMarkdown(s, { heading: true, bulletedList: true, numberedList: true, maskedLink: true });
 /** Valeur envoyée par Roblox, montrée telle quelle dans un bloc de code (sans accent grave qui le casserait). */
@@ -18,7 +17,7 @@ export const ERASURE_GUIDE = "https://create.roblox.com/docs/cloud/webhooks/auto
 export function webhooksView(cfg: GuildConfig, url: string | null, secret: string | null) {
   return message(
     [
-      card(cfg.webhookSeenAt ? accent.success : null, [
+      card([
         title("tile_connect", t.webhooksTitle),
         divider(),
         text(t.webhooksIntro),
@@ -35,13 +34,13 @@ export function webhooksView(cfg: GuildConfig, url: string | null, secret: strin
 
 /** Bouton Test Response du Creator Dashboard : la liaison fonctionne. */
 export function webhookTestView() {
-  return message([card(accent.success, [title("tile_success", t.webhookTestTitle), divider(), text(t.webhookTestNote)])]);
+  return message([card([title("tile_success", t.webhookTestTitle), divider(), text(t.webhookTestNote)])]);
 }
 
 /** Demande d'effacement : ce que le bot a fait de son côté, et ce qu'il reste à faire dans le jeu. */
 export function erasureView(userId: number, games: string[], erased: { reports: number; bans: number; audit: number }) {
   return message([
-    card(accent.reports, [
+    card([
       title("tile_warning", t.erasureTitle),
       divider(),
       text(t.erasureNote),
@@ -59,7 +58,7 @@ export function erasureView(userId: number, games: string[], erased: { reports: 
 export function robloxEventView(n: RobloxNotification) {
   const entries = Object.entries(n.EventPayload).slice(0, 10);
   return message([
-    card(accent.neutral, [
+    card([
       title("tile_info", t.robloxEventTitle(md(n.EventType))),
       divider(),
       entries.length ? fields(entries.map(([k, v]): [string, string] => [md(k.slice(0, 40)), raw(v)])) : text(t.robloxEventEmpty),
@@ -70,5 +69,5 @@ export function robloxEventView(n: RobloxNotification) {
 
 /** Message d'un signalement effacé à la demande du joueur : plus aucune donnée personnelle. */
 export function erasedRecordView(id: number) {
-  return message([card(null, [title("tile_info", t.erasedRecordTitle(id)), divider(), text(t.erasedRecordNote)])]);
+  return message([card([title("tile_info", t.erasedRecordTitle(id)), divider(), text(t.erasedRecordNote)])]);
 }

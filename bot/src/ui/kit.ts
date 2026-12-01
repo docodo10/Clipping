@@ -130,11 +130,10 @@ export function stringSelect(
   };
 }
 
-/** Carte : un conteneur, avec une barre de couleur pour l'état (en direct, danger…) ou sans. */
-export function card(accent: number | null, blocks: Maybe<Block>[]): APIContainerComponent {
+/** Carte : un conteneur gris aux coins arrondis, sans barre de couleur sur le côté. L'état se lit dans l'icône et le texte. */
+export function card(blocks: Maybe<Block>[]): APIContainerComponent {
   return {
     type: ComponentType.Container,
-    ...(accent === null ? {} : { accent_color: accent }),
     components: blocks.filter((b): b is Block => Boolean(b)),
   };
 }

@@ -2,7 +2,6 @@ import { t } from "../i18n";
 import { formatDuration, ts } from "../lib/time";
 import type { GameEvent } from "../types";
 import { eventCard } from "../ui/cards";
-import { accent } from "../ui/theme";
 import { btn, card, divider, fields, gallery, message, row, title } from "../ui/kit";
 
 const fileName = (ev: GameEvent) => `event-${ev.id}.png`;
@@ -11,8 +10,6 @@ const endsAt = (ev: GameEvent) => ev.startsAt + ev.durationSec * 1000;
 async function eventImage(ev: GameEvent) {
   return eventCard({ name: ev.name, duration: formatDuration(ev.durationSec), status: ev.status, s: t.eventCard });
 }
-
-const color = (ev: GameEvent) => (ev.status === "live" ? accent.success : ev.status === "scheduled" ? accent.events : null);
 
 /** Quand, combien de temps, et l'état : les mêmes lignes partout. */
 function details(ev: GameEvent) {
@@ -39,7 +36,7 @@ function details(ev: GameEvent) {
 export function eventConfirmView(draft: GameEvent & { draftId: string }, _timezone: string) {
   return message(
     [
-      card(accent.events, [
+      card([
         title("tile_events", draft.name),
         divider(),
         details(draft),
@@ -56,7 +53,7 @@ export function eventConfirmView(draft: GameEvent & { draftId: string }, _timezo
 /** Message du staff : suit l'événement de « programmé » à « en cours » puis « terminé ». */
 export async function eventStatusView(ev: GameEvent) {
   return message([
-    card(color(ev), [
+    card([
       title(ev.status === "live" ? "tile_live" : "tile_events", ev.name),
       divider(),
       details(ev),
@@ -75,7 +72,7 @@ export async function eventStatusView(ev: GameEvent) {
 export async function eventAnnouncementView(ev: GameEvent) {
   const name = fileName(ev);
   return message(
-    [card(color(ev), [gallery({ url: `attachment://${name}`, alt: `${ev.name} · ${formatDuration(ev.durationSec)}` }), details(ev)])],
+    [card([gallery({ url: `attachment://${name}`, alt: `${ev.name} · ${formatDuration(ev.durationSec)}` }), details(ev)])],
     { files: [{ attachment: await eventImage(ev), name }] },
   );
 }
