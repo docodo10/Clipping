@@ -197,6 +197,10 @@ Le rôle Staff ouvre les salons privés, pas les commandes : celles-ci restent r
 
 ### Le module en jeu (`roblox/LiveOps.server.luau`)
 
+Pour un jeu de test : ajoutez aussi `roblox/TestGame.server.luau` dans ServerScriptService. Il crée les `leaderstats` Gems et Coins
+(les codes « 500 gems » s'y ajoutent), affiche événements, récompenses et config en direct dans la console du serveur (F9 › Server),
+et pose une brique rouge qui provoque une erreur de script, pour essayer `/errors`. À ne pas mettre dans un vrai jeu.
+
 - **Codes.** Le joueur tape `/code XMAS` dans le chat. Un menu *Codes* existant peut appeler `ReplicatedStorage.LiveOps.Redeem:InvokeServer("XMAS")`.
   - Un code ne sert qu'une fois par joueur.
   - Le compteur est tenu dans le data store `LiveOps_CodeUses`.
