@@ -1,0 +1,9 @@
+Satoshi (satoshi-400.woff2, satoshi-500.woff2)
+  Indian Type Foundry, distributed by Fontshare under the ITF Free Font License:
+  free for personal and commercial use. https://www.fontshare.com/fonts/satoshi
+
+Hanken Grotesk (hanken-grotesk-latin.woff2, hanken-grotesk-latin-ext.woff2)
+  Alfredo Marco Pradil and the Hanken Grotesk project authors, SIL Open Font License 1.1.
+  https://fonts.google.com/specimen/Hanken+Grotesk
+
+Technology icons in index.html: Simple Icons (https://simpleicons.org), CC0 1.0.
