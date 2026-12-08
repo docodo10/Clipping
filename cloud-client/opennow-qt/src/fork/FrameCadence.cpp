@@ -24,6 +24,9 @@ ForkFrameCadence::ForkFrameCadence(QObject *parent)
     : QObject(parent)
 {
     m_clock.start();
+    m_probe.setTimerType(Qt::PreciseTimer);
+    m_probe.setInterval(ProbeMs);
+    connect(&m_probe, &QTimer::timeout, this, [this] { tick(nowMs()); });
 }
 
 QObject *ForkFrameCadence::source() const
@@ -58,6 +61,24 @@ void ForkFrameCadence::setHitchMs(int hitchMs)
     emit hitchMsChanged();
 }
 
+bool ForkFrameCadence::probing() const
+{
+    return m_probe.isActive();
+}
+
+void ForkFrameCadence::setProbing(bool probing)
+{
+    if (m_probe.isActive() == probing) return;
+    // What the interface did before, or does once nobody looks, is unknown.
+    m_lastTickMs = probing ? nowMs() : -1;
+    m_stuckMs = 0;
+    if (probing)
+        m_probe.start();
+    else
+        m_probe.stop();
+    emit probingChanged();
+}
+
 double ForkFrameCadence::nowMs() const
 {
     return static_cast<double>(m_clock.nsecsElapsed()) / 1'000'000.0;
@@ -66,6 +87,7 @@ double ForkFrameCadence::nowMs() const
 void ForkFrameCadence::restart()
 {
     m_lastMs = -1;
+    m_stuckMs = 0;
 }
 
 QVariantList ForkFrameCadence::take()
@@ -73,16 +95,31 @@ QVariantList ForkFrameCadence::take()
     QVariantList taken;
     taken.reserve(m_pending.size());
     for (const auto &hitch : std::as_const(m_pending))
-        taken.append(QVariant(QVariantList{hitch.atMs, hitch.gapMs}));
+        taken.append(QVariant(QVariantList{hitch.atMs, hitch.gapMs, hitch.stuckMs}));
     m_pending.clear();
     return taken;
 }
 
 void ForkFrameCadence::observe(double atMs)
 {
-    if (m_lastMs >= 0 && atMs - m_lastMs >= m_hitchMs && m_pending.size() < MaximumPending)
-        m_pending.append({atMs, atMs - m_lastMs});
+    if (m_lastMs >= 0 && atMs - m_lastMs >= m_hitchMs && m_pending.size() < MaximumPending) {
+        const double gapMs = atMs - m_lastMs;
+        // An interface that was stuck until this very image has not been
+        // seen running again yet: that silence counts as well.
+        const double open = m_lastTickMs >= 0 && atMs - m_lastTickMs >= StuckMs
+            ? atMs - std::max(m_lastTickMs, m_lastMs) : 0;
+        m_pending.append({atMs, gapMs, std::clamp(m_stuckMs + open, 0.0, gapMs)});
+    }
     m_lastMs = atMs;
+    m_stuckMs = 0;
+}
+
+void ForkFrameCadence::tick(double atMs)
+{
+    // Only what came after the last image belongs to the gap that is open.
+    if (m_lastTickMs >= 0 && m_lastMs >= 0 && atMs - m_lastTickMs >= StuckMs)
+        m_stuckMs += std::max(0.0, atMs - std::max(m_lastTickMs, m_lastMs));
+    m_lastTickMs = atMs;
 }
 
 void ForkFrameCadence::frame()

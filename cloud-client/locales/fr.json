@@ -492,7 +492,7 @@
     "countMany": "L'image s'est figée %1 fois, pendant %2 au total. L'arrêt le plus long a duré %3.",
     "explainHome": "Votre routeur a répondu en retard aux mêmes moments : le problème est entre cet ordinateur et le routeur.",
     "explainOutside": "Votre routeur a continué de répondre à temps : votre réseau à la maison n'est donc pas en cause. Cela peut venir de votre ligne internet, du serveur de jeu, du jeu lui-même ou de cet ordinateur.",
-    "explainComputer": "À ces moments-là, cet ordinateur n'arrivait pas à décoder les images assez vite.",
+    "explainComputer": "À ces moments-là, cet ordinateur était trop occupé pour décoder et afficher les images à temps.",
     "explainMixed": "Aucune source n'explique à elle seule la plupart d'entre elles.",
     "explainUnknown": "Votre routeur n'a pas pu être surveillé pendant la partie : impossible de situer les saccades.",
     "explainOftenLate": "Votre routeur a souvent répondu en retard pendant toute la partie : on ne peut pas dire si les saccades viennent de lui.",
@@ -509,7 +509,7 @@
     "streamPing": "ping %1 ms",
     "streamLoss": "paquets perdus pendant %1 s",
     "adviceRunTest": "Lancez le test réseau (Paramètres, Réseau) à un moment où le jeu saccade : il sait distinguer votre ligne internet du serveur de jeu.",
-    "adviceLighterStream": "Cet ordinateur avait du mal à décoder le flux vidéo : baissez la résolution ou le nombre d'images par seconde dans Paramètres, Flux.",
+    "adviceLighterStream": "Cet ordinateur avait du mal à suivre le flux vidéo : baissez la résolution ou le nombre d'images par seconde dans Paramètres, Flux.",
     "adviceClosePrograms": "Fermez les autres programmes qui utilisent le processeur ou la carte graphique pendant que vous jouez."
   },
   "common": {

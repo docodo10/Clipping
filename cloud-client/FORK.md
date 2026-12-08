@@ -122,6 +122,7 @@ Pendant une partie :
 
 - l'interface chronomètre l'arrivée de chaque image. Quand aucune image n'arrive pendant deux images et demie (et au moins 50 ms), c'est un **arrêt de l'image** : ce que le joueur appelle une saccade ;
 - l'interface garde une ligne par seconde avec ce que le flux mesure déjà (images par seconde, ping, paquets perdus, temps de décodage) ;
+- l'interface se chronomètre aussi elle-même : toutes les 10 ms, elle note qu'elle tourne encore. Si elle est restée muette 35 ms ou plus, elle était **bloquée** (ordinateur trop occupé, autre programme gourmand, ouverture d'un menu) et aucune image ne pouvait être affichée, quoi que fasse le réseau. Chaque arrêt de l'image est gardé avec le temps pendant lequel l'interface était bloquée. OpenNOW se chronomètre de la même façon, avec les mêmes valeurs, pour son journal (`gui-stall`) ;
 - le cœur envoie un ping au **routeur de la maison** dix fois par seconde. C'est la seule chose contactée, et seulement si c'est une adresse privée. Aucun serveur n'est sondé pendant le jeu.
 
 Trois moments ne sont pas jugés, pour ne pas inventer de saccade :
@@ -134,9 +135,10 @@ Une coupure suivie d'une reconnexion dans la même partie, elle, est comptée en
 
 À la fin, l'interface remet ses mesures au cœur, qui regroupe les arrêts rapprochés en incidents et cherche la source de chacun :
 
+- l'interface de l'application était bloquée pendant au moins la moitié de l'arrêt → **cet ordinateur**, quoi qu'ait fait le routeur. Un ordinateur trop occupé pour faire tourner l'interface ne peut pas afficher d'image, et ses pings reviennent en retard pour la même raison : sans cette règle, il ferait accuser à tort le réseau de la maison. Elle passe donc avant toutes les autres ;
 - le routeur a répondu en retard (ou pas du tout) au même moment → **réseau de la maison**. Mais seulement s'il a été en retard **plus que d'habitude** : certains routeurs répondent mal aux pings pendant toute la partie, quoi que fasse le réseau (ils en ignorent une partie, ou les traitent en dernier). Le cœur calcule donc la chance de trouver autant de réponses en retard autour de l'arrêt par simple hasard, vu la part de réponses en retard sur toute la partie ; au-dessus de 10 % (`LUCK_LIMIT` dans `review.rs`), le routeur n'est pas accusé. L'incident est alors classé « ailleurs » si presque tous les pings sont quand même revenus à temps autour de lui (au plus un sur vingt en retard, `MOSTLY_ON_TIME`), et « inconnu » sinon ;
 - le routeur a répondu à temps → **ailleurs** : la ligne internet, le serveur, le jeu ou cet ordinateur. Pendant une partie on ne peut pas les départager : le conseil renvoie alors au test du docteur réseau ;
-- l'ordinateur n'arrivait pas à décoder assez vite (au moins 30 images jetées par le décodeur en 5 secondes, le signal qu'utilise déjà OpenNOW) et le réseau était calme → **cet ordinateur** ;
+- l'ordinateur n'arrivait pas à décoder assez vite (au moins 30 images jetées par le décodeur en 5 secondes, le signal qu'utilise déjà OpenNOW) et le réseau était calme → **cet ordinateur** aussi. Le premier conseil dépend de ce qui domine : « fermez les autres programmes » pour une interface bloquée, « allégez le flux » pour un décodage trop lent ;
 - le routeur n'a pas pu être surveillé (routeur muet, VPN, ping interdit) → **inconnu**, dit tel quel ;
 - une longue série de petits arrêts sur un réseau calme (écran de chargement, menu à peu d'images) n'est pas comptée comme saccade.
 
@@ -154,7 +156,8 @@ Limites connues :
 - l'interface et le cœur ont chacun leur horloge. Elles sont calées au début de la partie, à quelques millisecondes près en général ; l'écart possible est mesuré, écrit dans le rapport copié (« clocks within … ms ») et ajouté à la marge de 150 ms utilisée pour rapprocher une saccade d'un ping en retard ;
 - si l'image se fige et que la partie se termine sans qu'une image revienne, ce dernier arrêt n'est pas noté (c'est la règle de fin de partie ci-dessus). Même chose pour un arrêt encore en cours quand on change de fenêtre ;
 - la boîte noire mesure l'arrivée des images dans l'interface, pas leur affichage par l'écran : une image prête mais montrée en retard par la carte graphique n'est pas vue ;
-- quand l'interface de l'application se bloque elle-même un instant (ouverture d'un menu par exemple), l'image se fige aussi : cet arrêt est compté, et classé « ailleurs » puisque le routeur répondait. OpenNOW note déjà ces blocages dans son journal (`gui-stall`) ; les reconnaître ici pour les classer « cet ordinateur » reste à faire ;
+- un blocage de l'interface est vu, mais pas sa raison : un autre programme, l'ordinateur lui-même, ou l'application (l'ouverture d'un menu par exemple). Tout est classé « cet ordinateur ». Le rapport copié donne le temps de blocage de chaque incident (`ui=…`) et le total (« interface stuck … ms »), ce qui permet de repérer un défaut de l'application ;
+- la sonde de l'interface ne tourne que pendant une partie. Elle réveille l'interface cent fois par seconde, comme celle d'OpenNOW qui tourne déjà pendant le jeu ;
 - le mode console (plein écran à la manette) n'affiche pas encore la carte de fin de partie ; le résumé est fait quand même et se lit dans les paramètres du mode bureau.
 
 ## Liens avec l'infrastructure d'OpenNOW

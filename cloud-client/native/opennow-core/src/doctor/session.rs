@@ -324,8 +324,9 @@ impl Rows {
     /// `seconds` holds one row per second: when it ended, images per second,
     /// ping, jitter, lost packets (percent), decoding time, bitrate, images
     /// thrown away and marks (1: the stream stalled, 2: this computer could
-    /// not decode fast enough). `hitches` holds when a standstill ended and
-    /// how long it lasted. Times are milliseconds since the watch started; a
+    /// not decode fast enough). `hitches` holds when a standstill ended, how
+    /// long it lasted and, when the shell timed it, how much of it its
+    /// interface was stuck. Times are milliseconds since the watch started; a
     /// measurement the stream did not give is `null`.
     fn from_params(params: &Value) -> Result<Self, Failure> {
         let list = |name: &str| -> Result<&[Value], Failure> {
@@ -378,11 +379,19 @@ impl Rows {
         for row in list("hitches")? {
             let cells = row
                 .as_array()
-                .filter(|cells| cells.len() == 2)
-                .ok_or_else(|| invalid("A standstill needs two values"))?;
-            match (time(&cells[0]), time(&cells[1])) {
-                (Some(at_ms), Some(gap_ms)) => rows.hitches.push(Hitch { at_ms, gap_ms }),
-                _ => return Err(invalid("A standstill needs its time and its length")),
+                .filter(|cells| (2..=3).contains(&cells.len()))
+                .ok_or_else(|| invalid("A standstill needs two or three values"))?;
+            let stuck_ms = match cells.get(2) {
+                Some(value) => time(value),
+                None => Some(0),
+            };
+            match (time(&cells[0]), time(&cells[1]), stuck_ms) {
+                (Some(at_ms), Some(gap_ms), Some(stuck_ms)) => rows.hitches.push(Hitch {
+                    at_ms,
+                    gap_ms,
+                    stuck_ms: stuck_ms.min(gap_ms),
+                }),
+                _ => return Err(invalid("A standstill needs its time and its lengths")),
             }
         }
         Ok(rows)
@@ -488,6 +497,11 @@ fn report(watch: &Watch, duration_ms: u32, clock_slack_ms: u32, title: &str) -> 
                 .map(|incident| incident.longest_ms)
                 .max()
                 .unwrap_or_default(),
+            // How much of the frozen time the interface was stuck.
+            "stuckMs":found.incidents.iter()
+                .filter(|incident| incident.cause != review::Cause::Slow)
+                .map(|incident| u64::from(incident.stuck_ms))
+                .sum::<u64>(),
             "home":count(found.home),
             "outside":count(found.outside),
             "computer":count(found.computer),
@@ -534,6 +548,8 @@ fn incident_json(incident: &Incident) -> Value {
         // How many pings were late around it, out of how many.
         "routerLate":incident.router_late,
         "routerPings":incident.router_pings,
+        // How much of it the interface of the application was stuck.
+        "stuckMs":incident.stuck_ms,
         "lossPercent":incident.loss_percent.map(tenth),
         "pingMs":incident.ping_ms.map(tenth),
         "jitterMs":incident.jitter_ms.map(tenth),
@@ -558,7 +574,25 @@ fn advice(found: &Review, link: LinkKind) -> Vec<&'static str> {
         "home" => steps.extend(home),
         // The test before a game can tell the line from the server.
         "outside" => steps.extend(["run_test", "pause_downloads"]),
-        "computer" => steps.extend(["lighter_stream", "close_programs"]),
+        "computer" => {
+            // A stuck interface points at what else runs on this computer,
+            // slow decoding at a stream that is too heavy for it.
+            let (stuck, frozen) = found
+                .incidents
+                .iter()
+                .filter(|incident| incident.cause == review::Cause::Computer)
+                .fold((0_u64, 0_u64), |(stuck, frozen), incident| {
+                    (
+                        stuck + u64::from(incident.stuck_ms),
+                        frozen + u64::from(incident.frozen_ms),
+                    )
+                });
+            if stuck > 0 && stuck * 2 >= frozen {
+                steps.extend(["close_programs", "lighter_stream"]);
+            } else {
+                steps.extend(["lighter_stream", "close_programs"]);
+            }
+        }
         "mixed" => {
             if found.home.incidents > 0 {
                 steps.extend(home);
@@ -616,7 +650,7 @@ mod tests {
                 [3000, -5, 18.0, 1.0, 0, 3.0, 40, 0, 1],
                 [4000.0, 60.0, 18.0, 1.0, 0.0, 3.0, 40.0, 2.0, 3.0],
             ],
-            "hitches":[[1500, 180], [2600.4, 90.9]],
+            "hitches":[[1500, 180], [2600.4, 90.9, 70.2], [3900, 120, 500]],
         }))
         .unwrap();
         assert_eq!(rows.seconds.len(), 4);
@@ -646,11 +680,19 @@ mod tests {
             [
                 Hitch {
                     at_ms: 1_500,
-                    gap_ms: 180
+                    gap_ms: 180,
+                    stuck_ms: 0
                 },
                 Hitch {
                     at_ms: 2_600,
-                    gap_ms: 90
+                    gap_ms: 90,
+                    stuck_ms: 70
+                },
+                // Never stuck for longer than the standstill lasted.
+                Hitch {
+                    at_ms: 3_900,
+                    gap_ms: 120,
+                    stuck_ms: 120
                 }
             ]
         );
@@ -668,6 +710,9 @@ mod tests {
             json!({"seconds":[[LONGEST_WATCH_MS + 1, 120, 18, 1, 0, 3, 40, 0, 0]]}),
             json!({"hitches":[[1500]]}),
             json!({"hitches":[[1500, "long"]]}),
+            json!({"hitches":[[1500, 100, "busy"]]}),
+            json!({"hitches":[[1500, 100, null]]}),
+            json!({"hitches":[[1500, 100, 80, 1]]}),
             json!({"seconds":vec![json!([1000, 120, 18, 1, 0, 3, 40, 0, 0]); MAX_ROWS + 1]}),
             json!({"hitches":vec![json!([1500, 100]); MAX_ROWS + 1]}),
         ] {
@@ -744,6 +789,8 @@ mod tests {
         assert_eq!(report["incidents"][1]["router"], Value::Null);
         assert_eq!(report["incidents"][1]["routerLate"], 0);
         assert_eq!(report["incidents"][1]["routerPings"], 0);
+        assert_eq!(report["incidents"][1]["stuckMs"], 0);
+        assert_eq!(report["hitches"]["stuckMs"], 0);
 
         // The watch is over: its lanes stop and it takes nothing more.
         assert!(pings.stop.load(Ordering::Relaxed));
@@ -897,6 +944,39 @@ mod tests {
         assert_eq!(report["verdict"], json!({"grade":"bad", "cause":"unknown"}));
         assert_eq!(report["advice"], json!(["run_test"]));
         assert!(serde_json::to_vec(report).unwrap().len() < 40_000);
+    }
+
+    #[test]
+    fn a_stuck_interface_is_this_computers_doing() {
+        let recorder = BlackBox::default();
+        // Twelve standstills in ten minutes, the interface of the
+        // application stuck for nearly all of each.
+        let hitches: Vec<Value> = (0..12)
+            .map(|index| json!([30_000 + index * 45_000, 200, 180]))
+            .collect();
+        let finished = recorder
+            .finish(
+                &json!({"durationMs":600_000, "seconds":steady(600), "hitches":hitches}),
+                None,
+            )
+            .unwrap();
+        let report = &finished["report"];
+        assert_eq!(
+            report["hitches"]["computer"],
+            json!({"count":12, "frozenMs":2_400})
+        );
+        assert_eq!(report["hitches"]["stuckMs"], 2_160);
+        assert_eq!(report["incidents"][0]["cause"], "computer");
+        assert_eq!(report["incidents"][0]["stuckMs"], 180);
+        assert_eq!(
+            report["verdict"],
+            json!({"grade":"bad", "cause":"computer"})
+        );
+        // Other programs are the first suspect, before the stream itself.
+        assert_eq!(
+            report["advice"],
+            json!(["close_programs", "lighter_stream"])
+        );
     }
 
     fn found(cause: &'static str, home: u32, limited_seconds: u32) -> Review {

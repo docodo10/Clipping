@@ -41,8 +41,9 @@ QtObject {
             pending = []
             return taken
         }
-        // A standstill of this length ended now.
-        function stood(length) { pending = pending.concat([[clock, length]]) }
+        // A standstill of this length ended now. For `stuck` of it the
+        // interface did not run.
+        function stood(length, stuck) { pending = pending.concat([[clock, length, stuck || 0]]) }
     }
 
     // The real frame recorder, fed by hand and by a signal.
@@ -67,15 +68,18 @@ QtObject {
         link: {kind: "wifi", name: "Wi-Fi", speedMbps: 866},
         router: watchedRouter(2.8, 64, 0.3, 412.5, "fair", 11),
         stream: steadyStream(14),
-        hitches: {count: 12, frozenMs: 3460, longestMs: 820, home: counted(9, 2890), outside: counted(3, 570),
-            computer: counted(0, 0), unknown: counted(0, 0), slow: counted(1, 5200)},
+        hitches: {count: 12, frozenMs: 3460, longestMs: 820, stuckMs: 36, home: counted(9, 2890),
+            outside: counted(3, 570), computer: counted(0, 0), unknown: counted(0, 0), slow: counted(1, 5200)},
         incidents: [
             {atMs: 61200, lengthMs: 420, frozenMs: 420, longestMs: 420, gaps: 1, cause: "home", router: 212.4,
-                routerLate: 3, routerPings: 13, lossPercent: 2.5, pingMs: 48, jitterMs: 12, fps: 41, drops: 4, marks: "lp"},
+                routerLate: 3, routerPings: 13, stuckMs: 0, lossPercent: 2.5, pingMs: 48, jitterMs: 12, fps: 41,
+                drops: 4, marks: "lp"},
             {atMs: 95400, lengthMs: 820, frozenMs: 820, longestMs: 820, gaps: 1, cause: "home", router: "lost",
-                routerLate: 9, routerPings: 17, lossPercent: 6.5, pingMs: null, jitterMs: null, fps: 22.5, drops: 0, marks: "l"},
+                routerLate: 9, routerPings: 17, stuckMs: 0, lossPercent: 6.5, pingMs: null, jitterMs: null, fps: 22.5,
+                drops: 0, marks: "l"},
             {atMs: 301000, lengthMs: 190, frozenMs: 190, longestMs: 190, gaps: 1, cause: "outside", router: null,
-                routerLate: 0, routerPings: 0, lossPercent: 0, pingMs: 21.3, jitterMs: 2, fps: 58.9, drops: 0, marks: ""}
+                routerLate: 0, routerPings: 0, stuckMs: 36, lossPercent: 0, pingMs: 21.3, jitterMs: 2, fps: 58.9,
+                drops: 0, marks: ""}
         ],
         incidentsTotal: 13,
         verdict: {grade: "bad", cause: "home"},
@@ -185,13 +189,13 @@ QtObject {
         recorder.observe(1000)
         recorder.observe(1016)
         recorder.observe(1100)
-        same(recorder.take(), [[1100, 84]], "a late image")
+        same(recorder.take(), [[1100, 84, 0]], "a late image")
         same(recorder.take(), [], "standstills are handed over once")
         recorder.restart()
         recorder.observe(5000)
         recorder.observe(5059)
         recorder.observe(5119)
-        same(recorder.take(), [[5119, 60]], "a pause is not a standstill, a gap of the limit is one")
+        same(recorder.take(), [[5119, 60, 0]], "a pause is not a standstill, a gap of the limit is one")
         // A broken stream does not fill the memory.
         for (let index = 1; index <= 200; ++index) recorder.observe(5119 + index * 100)
         check(recorder.take().length === 64, "too many standstills are kept")
@@ -199,7 +203,51 @@ QtObject {
         check(recorder.hitchMs === 10, "the limit can be set too low")
         recorder.hitchMs = 60
 
-        // By the signal of the stream, on the recorder's own clock.
+        // The interface is looked at every 10 ms. While it runs, a late
+        // image is the doing of something else.
+        const ticks = (from, to) => { for (let at = from; at <= to; at += 10) recorder.tick(at) }
+        recorder.restart()
+        recorder.observe(30000)
+        ticks(30000, 30290)
+        recorder.observe(30300)
+        same(recorder.take(), [[30300, 300, 0]], "a late image while the interface ran")
+        // Stuck from 30310 to 30500, and seen running again before the image.
+        ticks(30300, 30310)
+        recorder.observe(30316)
+        recorder.tick(30500)
+        recorder.observe(30501)
+        same(recorder.take(), [[30501, 185, 184]], "a stuck interface, seen before the image")
+        // Stuck from 30510 to 30700, and the image is handled first: what
+        // comes after it belongs to the next gap.
+        recorder.tick(30510)
+        recorder.observe(30517)
+        recorder.observe(30700)
+        recorder.tick(30701)
+        ticks(30710, 30990)
+        recorder.observe(31000)
+        same(recorder.take(), [[30700, 183, 183], [31000, 300, 1]], "a stuck interface, seen after the image")
+        // Stuck for 40 ms of a long gap; 34 ms of silence is not stuck.
+        ticks(31000, 31020)
+        ticks(31060, 31290)
+        recorder.observe(31300)
+        recorder.tick(31300)
+        ticks(31334, 31394)
+        recorder.observe(31400)
+        same(recorder.take(), [[31300, 300, 40], [31400, 100, 0]], "a short block, and a silence under the limit")
+        // A pause forgets what the interface did before it.
+        recorder.tick(31400)
+        recorder.tick(31500)
+        recorder.restart()
+        recorder.tick(31510)
+        recorder.observe(31515)
+        ticks(31520, 31610)
+        recorder.observe(31615)
+        same(recorder.take(), [[31615, 100, 0]], "the interface before a pause")
+
+        // By the signal of the stream, on the recorder's own clock. Nobody
+        // looks at the interface: it is not said to be stuck.
+        recorder.probing = true
+        recorder.probing = false
         recorder.restart()
         const before = recorder.nowMs()
         frames.frameAvailable()
@@ -208,8 +256,21 @@ QtObject {
         frames.frameAvailable()
         const found = recorder.take()
         check(found.length === 1 && found[0][1] >= 85 && found[0][1] < 2000
-            && found[0][0] >= before + 85 && found[0][0] <= recorder.nowMs(),
+            && found[0][0] >= before + 85 && found[0][0] <= recorder.nowMs() && found[0][2] === 0,
             "the signal of the stream is not timed: " + JSON.stringify(found))
+        // With the probe on, this wait keeps the interface from running for
+        // real: the standstill is its doing from end to end.
+        recorder.probing = true
+        check(recorder.probing, "the probe did not start")
+        recorder.restart()
+        frames.frameAvailable()
+        wait(90)
+        frames.frameAvailable()
+        const stuck = recorder.take()
+        check(stuck.length === 1 && stuck[0][1] >= 85 && stuck[0][2] >= 85 && stuck[0][2] <= stuck[0][1],
+            "a stuck interface is not seen: " + JSON.stringify(stuck))
+        recorder.probing = false
+        check(!recorder.probing, "the probe did not stop")
     }
 
     function run(host) {
@@ -269,7 +330,7 @@ QtObject {
         box.acceptEvent({type: "log", event: "queue-dropped", media: "audio", unit: "packets", count: 9})
         second({packetLossPercent: 2.5, transportFrameProgressStalled: true})
         cadence.clock += 400
-        cadence.stood(180)
+        cadence.stood(180, 150.4)
         cadence.clock -= 400
         box.decoderLimited = true
         second({pingMs: null, decodeTimeMs: undefined, jitterMs: NaN})
@@ -304,7 +365,7 @@ QtObject {
             [3040, 60.02, null, null, 0, null, 42.5, 0, 2],
             [8040, 60.02, 18.24, 1.4, 0, 3.13, 42.5, 0, 0]
         ], "the seconds of the game")
-        same(finish.params.hitches, [[2440, 180], [7040, 4200]], "the standstills of the game")
+        same(finish.params.hitches, [[2440, 180, 150], [7040, 4200, 0]], "the standstills of the game")
         check(empty.visible && empty.title === qsTr("Looking at the hiccups of this game…") && !verdict.visible,
             "the reviewing state")
         client.responseReceived(finish.id, {report: homeReport})
@@ -340,13 +401,14 @@ QtObject {
         check(text.indexOf("Session black box report - Fixture Game - 2820 s") === 0
             && text.indexOf("clocks within 3 ms)") > 0
             && text.indexOf("Link: wifi \"Wi-Fi\" 866 Mbps") > 0 && text.indexOf("Verdict: home (bad)") > 0
-            && text.indexOf("Standstills: 12, frozen 3460 ms, longest 820 ms - home 9/2890 ms, outside 3/570 ms") > 0
+            && text.indexOf("Standstills: 12, frozen 3460 ms, longest 820 ms, interface stuck 36 ms - home 9/2890 ms,"
+                + " outside 3/570 ms") > 0
             && text.indexOf("slow 1/5200 ms") > 0 && text.indexOf("Router 192.168.1.1: median 2.8 ms") > 0
             && text.indexOf("late 64, hiccups 11, grade fair") > 0 && text.indexOf("lossy 14 s (worst 6.5 %)") > 0
             && text.indexOf("Advice: use_cable, move_closer, pause_downloads") > 0
             && text.indexOf("Incidents (3 of 13") > 0 && text.indexOf(" 61.2: 420/1 home r=212.4 (3/13) lp 2.5 48 41") > 0
             && text.indexOf(" 95.4: 820/1 home r=lost (9/17) l 6.5 - 22.5") > 0
-            && text.indexOf(" 301.0: 190/1 outside r=- - 0 21.3 58.9") > 0, "report text:\n" + text)
+            && text.indexOf(" 301.0: 190/1 outside r=- ui=36 - 0 21.3 58.9") > 0, "report text:\n" + text)
 
         // The result must fit its panel at this width.
         for (const item of [verdict, advice, sources, router, stream]) {
@@ -451,6 +513,16 @@ QtObject {
         box.report = Object.assign({}, unknownReport, {router: watchedRouter(3.1, 9400, 31.5, 480, "bad", 2600)})
         check(verdict.description.indexOf(qsTr("Your router often answered late during the whole game, so its late answers cannot be tied to the hiccups.")) > 0
             && pill.label === qsTr("Bad"), "explanation with a router that is often late: " + verdict.description)
+        // A computer that was too busy is named, with what to try first.
+        box.report = Object.assign({}, unknownReport, {verdict: {grade: "fair", cause: "computer"},
+            advice: ["close_programs", "lighter_stream"]})
+        check(verdict.title === qsTr("This computer had trouble keeping up with the stream")
+            && verdict.description.indexOf(qsTr("At those moments this computer was too busy to decode and show the images in time.")) > 0,
+            "computer explanation: " + verdict.title + " / " + verdict.description)
+        same(adviceShown(), [
+            qsTr("Close the other programs that use the processor or the graphics card while you play."),
+            qsTr("This computer struggled to keep up with the stream: lower the resolution or the frame rate in Settings, Stream.")
+        ], "computer advice")
         box.report = unknownReport
 
         // The answer to `start` may come after the game: the review waits for it.
@@ -519,7 +591,7 @@ QtObject {
         check(cadence.restarts === restarts + 1, "coming back to the front did not restart the recorder")
         play(3)
         cadence.clock += 1900
-        cadence.stood(200)
+        cadence.stood(200, 120.6)
         // The stream ends: its last image stays until the application
         // repaints, and it repaints again once the stream has stopped.
         cadence.clock += 700
@@ -529,7 +601,7 @@ QtObject {
         cadence.stood(700)
         box.sessionId = ""
         finish = pending("doctor.session.finish", 10)
-        same(finish.params.hitches, [[2900, 300], [3900, 150], [11800, 200]], "what is not a standstill")
+        same(finish.params.hitches, [[2900, 300, 0], [3900, 150, 0], [11800, 200, 121]], "what is not a standstill")
         check(finish.params.durationMs === 12500 && finish.params.seconds.length === 6
             && finish.params.seconds[2][0] === 6900, "the game around what is not a standstill: "
             + JSON.stringify([finish.params.durationMs, finish.params.seconds.length]))

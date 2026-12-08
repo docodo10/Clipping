@@ -10,6 +10,11 @@
 //!   internet line, the server, the game or this computer;
 //! - it could not be asked: nobody can tell.
 //!
+//! Before any of that, the application says how long its own interface was
+//! stuck during each standstill. A computer too busy to run the interface
+//! cannot show an image whatever the network does, and its router pings come
+//! back late for the same reason: such a standstill is this computer's.
+//!
 //! Some routers are late, or ignore pings, all game long whatever the
 //! network does. A late answer next to a standstill then proves nothing, so
 //! the home is only blamed when the router was late more than it usually is
@@ -41,11 +46,13 @@ pub struct Second {
     pub limited: bool,
 }
 
-/// No new image for `gap_ms`, until one came at `at_ms`.
+/// No new image for `gap_ms`, until one came at `at_ms`. For `stuck_ms` of
+/// it the interface of the application did not run at all.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Hitch {
     pub at_ms: u32,
     pub gap_ms: u32,
+    pub stuck_ms: u32,
 }
 
 /// The router pings of the whole game.
@@ -86,6 +93,9 @@ const LUCK_LIMIT: f64 = 0.10;
 /// One late answer among many does not make a standstill: with at most this
 /// share of late answers around an incident the router answered as usual.
 const MOSTLY_ON_TIME: f64 = 0.05;
+/// With the interface stuck for this share of an incident, the computer was
+/// too busy to show images: nothing else needs to have gone wrong.
+const STUCK_SHARE: f32 = 0.5;
 /// The streamer reports a second once it is over, so what it says about an
 /// incident arrives up to a second and a half after it.
 const STREAM_BEFORE_MS: u32 = 500;
@@ -144,6 +154,9 @@ pub struct Incident {
     pub frozen_ms: u32,
     pub longest_ms: u32,
     pub gaps: u32,
+    /// How much of the frozen time the interface of the application was
+    /// stuck.
+    pub stuck_ms: u32,
     pub cause: Cause,
     /// The worst router answer among the late ones: `Some(None)` when a ping
     /// got no answer, `None` when no ping was late.
@@ -280,6 +293,7 @@ struct Run {
     frozen_ms: u32,
     longest_ms: u32,
     gaps: u32,
+    stuck_ms: u32,
 }
 
 fn runs(hitches: &[Hitch]) -> Vec<Run> {
@@ -292,12 +306,15 @@ fn runs(hitches: &[Hitch]) -> Vec<Run> {
     let mut found: Vec<Run> = Vec::new();
     for hitch in ordered {
         let start_ms = hitch.at_ms.saturating_sub(hitch.gap_ms);
+        // Never more than the standstill itself.
+        let stuck_ms = hitch.stuck_ms.min(hitch.gap_ms);
         match found.last_mut() {
             Some(open) if start_ms <= open.end_ms.saturating_add(JOIN_GAP_MS) => {
                 open.end_ms = open.end_ms.max(hitch.at_ms);
                 open.frozen_ms = open.frozen_ms.saturating_add(hitch.gap_ms);
                 open.longest_ms = open.longest_ms.max(hitch.gap_ms);
                 open.gaps += 1;
+                open.stuck_ms = open.stuck_ms.saturating_add(stuck_ms);
             }
             _ => found.push(Run {
                 start_ms,
@@ -305,6 +322,7 @@ fn runs(hitches: &[Hitch]) -> Vec<Run> {
                 frozen_ms: hitch.gap_ms,
                 longest_ms: hitch.gap_ms,
                 gaps: 1,
+                stuck_ms,
             }),
         }
     }
@@ -459,6 +477,7 @@ fn place(run: Run, seconds: &[Second], usual: &Stream, pings: Option<&Pings<'_>>
         frozen_ms: run.frozen_ms,
         longest_ms: run.longest_ms,
         gaps: run.gaps,
+        stuck_ms: run.stuck_ms,
         cause: Cause::Unknown,
         router: router.as_ref().map(|around| around.worst),
         router_late: router.as_ref().map_or(0, |around| around.late),
@@ -505,7 +524,10 @@ fn place(run: Run, seconds: &[Second], usual: &Stream, pings: Option<&Pings<'_>>
         && !network
         && !incident.jittery
         && !incident.stalled;
-    incident.cause = if router.as_ref().is_some_and(|around| around.telling) {
+    let stuck = run.stuck_ms as f32 >= STUCK_SHARE * run.frozen_ms as f32;
+    incident.cause = if stuck {
+        Cause::Computer
+    } else if router.as_ref().is_some_and(|around| around.telling) {
         Cause::Home
     } else if incident.limited && !network {
         Cause::Computer
@@ -648,6 +670,16 @@ mod tests {
             .collect()
     }
 
+    /// A standstill during which the interface of the application kept
+    /// running.
+    fn hitch(at_ms: u32, gap_ms: u32) -> Hitch {
+        Hitch {
+            at_ms,
+            gap_ms,
+            stuck_ms: 0,
+        }
+    }
+
     fn reviewed(
         duration_ms: u32,
         seconds: &[Second],
@@ -692,10 +724,7 @@ mod tests {
             .collect();
         let hitches: Vec<Hitch> = stalls
             .iter()
-            .map(|(start, length)| Hitch {
-                at_ms: start + length + 4,
-                gap_ms: length + 8,
-            })
+            .map(|(start, length)| hitch(start + length + 4, length + 8))
             .collect();
         let pings = router(600_000, &stalls);
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
@@ -715,10 +744,7 @@ mod tests {
     #[test]
     fn a_standstill_the_router_did_not_share_comes_from_outside() {
         let hitches: Vec<Hitch> = (0..8)
-            .map(|index| Hitch {
-                at_ms: 60_000 + index * 60_000,
-                gap_ms: 140,
-            })
+            .map(|index| hitch(60_000 + index * 60_000, 140))
             .collect();
         let pings = router(600_000, &[]);
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
@@ -732,10 +758,7 @@ mod tests {
     #[test]
     fn without_router_pings_nothing_is_blamed() {
         let hitches: Vec<Hitch> = (0..8)
-            .map(|index| Hitch {
-                at_ms: 60_000 + index * 60_000,
-                gap_ms: 140,
-            })
+            .map(|index| hitch(60_000 + index * 60_000, 140))
             .collect();
         // Not pinged at all.
         let found = reviewed(600_000, &stream(600_000), &hitches, None);
@@ -763,28 +786,13 @@ mod tests {
     #[test]
     fn standstills_in_a_row_are_one_incident() {
         let hitches = [
-            Hitch {
-                at_ms: 10_200,
-                gap_ms: 200,
-            },
-            Hitch {
-                at_ms: 10_900,
-                gap_ms: 300,
-            },
-            Hitch {
-                at_ms: 11_700,
-                gap_ms: 100,
-            },
+            hitch(10_200, 200),
+            hitch(10_900, 300),
+            hitch(11_700, 100),
             // More than a second after the last one ended.
-            Hitch {
-                at_ms: 13_000,
-                gap_ms: 90,
-            },
+            hitch(13_000, 90),
             // Unsorted and empty entries do not matter.
-            Hitch {
-                at_ms: 5_000,
-                gap_ms: 0,
-            },
+            hitch(5_000, 0),
         ];
         let found = reviewed(600_000, &stream(600_000), &hitches, None);
         assert_eq!(found.incidents.len(), 2);
@@ -809,10 +817,7 @@ mod tests {
             drops: 6,
             ..seconds[100]
         };
-        let hitches = [Hitch {
-            at_ms: 100_400,
-            gap_ms: 250,
-        }];
+        let hitches = [hitch(100_400, 250)];
         let pings = router(600_000, &[]);
         let found = reviewed(600_000, &seconds, &hitches, Some(&pings));
         let incident = &found.incidents[0];
@@ -828,10 +833,7 @@ mod tests {
         assert_eq!(found.stream.drops, 6);
 
         // A second further away says nothing about this incident.
-        let far = [Hitch {
-            at_ms: 104_000,
-            gap_ms: 250,
-        }];
+        let far = [hitch(104_000, 250)];
         let found = reviewed(600_000, &seconds, &far, Some(&pings));
         assert!(!found.incidents[0].lossy);
     }
@@ -844,10 +846,7 @@ mod tests {
             second.drops = 40;
         }
         let hitches: Vec<Hitch> = (0..10)
-            .map(|index| Hitch {
-                at_ms: 201_000 + index * 2_500,
-                gap_ms: 120,
-            })
+            .map(|index| hitch(201_000 + index * 2_500, 120))
             .collect();
         let pings = router(600_000, &[]);
         let found = reviewed(600_000, &seconds, &hitches, Some(&pings));
@@ -865,13 +864,87 @@ mod tests {
     }
 
     #[test]
+    fn a_standstill_with_a_stuck_interface_comes_from_this_computer() {
+        // The application could not run for 200 ms. No image was shown, and
+        // the router pings of this same computer came back late as well.
+        let pings = router(600_000, &[(100_000, 200)]);
+        let stuck = |stuck_ms: u32| {
+            [Hitch {
+                at_ms: 100_210,
+                gap_ms: 215,
+                stuck_ms,
+            }]
+        };
+        let found = reviewed(600_000, &stream(600_000), &stuck(205), Some(&pings));
+        assert_eq!(found.incidents[0].cause, Cause::Computer);
+        assert_eq!(found.incidents[0].stuck_ms, 205);
+        assert_eq!(found.incidents[0].router, Some(Some(202.0)), "still noted");
+        assert_eq!(
+            found.computer,
+            Count {
+                incidents: 1,
+                frozen_ms: 215
+            }
+        );
+        assert_eq!(found.home, Count::default());
+
+        // Half of the frozen time is enough, less is not: the router is
+        // then the better suspect.
+        let found = reviewed(600_000, &stream(600_000), &stuck(108), Some(&pings));
+        assert_eq!(found.incidents[0].cause, Cause::Computer);
+        let found = reviewed(600_000, &stream(600_000), &stuck(107), Some(&pings));
+        assert_eq!(found.incidents[0].cause, Cause::Home);
+        let found = reviewed(600_000, &stream(600_000), &stuck(0), Some(&pings));
+        assert_eq!(found.incidents[0].cause, Cause::Home);
+        // More than the standstill itself cannot be: it counts as all of it.
+        let found = reviewed(600_000, &stream(600_000), &stuck(9_000), Some(&pings));
+        assert_eq!(found.incidents[0].stuck_ms, 215);
+
+        // Standstills in a row are judged together.
+        let row = [
+            Hitch {
+                at_ms: 200_100,
+                gap_ms: 100,
+                stuck_ms: 90,
+            },
+            hitch(200_400, 100),
+            Hitch {
+                at_ms: 200_800,
+                gap_ms: 100,
+                stuck_ms: 70,
+            },
+        ];
+        let quiet = router(600_000, &[]);
+        let found = reviewed(600_000, &stream(600_000), &row, Some(&quiet));
+        assert_eq!(found.incidents.len(), 1);
+        assert_eq!(
+            (found.incidents[0].frozen_ms, found.incidents[0].stuck_ms),
+            (300, 160)
+        );
+        assert_eq!(found.incidents[0].cause, Cause::Computer);
+        let found = reviewed(600_000, &stream(600_000), &row[1..], Some(&quiet));
+        assert_eq!(found.incidents[0].cause, Cause::Outside, "70 of 200 ms");
+
+        // An interface that keeps getting stuck is not a game that sends
+        // few images.
+        let stutter: Vec<Hitch> = (1..=100)
+            .map(|index| Hitch {
+                at_ms: 300_000 + index * 80,
+                gap_ms: 80,
+                stuck_ms: 60,
+            })
+            .collect();
+        let found = reviewed(600_000, &stream(600_000), &stutter, Some(&quiet));
+        assert_eq!(found.slow, Count::default());
+        assert_eq!(found.computer.incidents, 1);
+        assert_eq!(found.cause, "computer");
+    }
+
+    #[test]
     fn a_game_that_sends_few_images_is_not_called_lag() {
         // A loading screen: an image every 80 ms for eight seconds.
         let hitches: Vec<Hitch> = (1..=100)
-            .map(|index| Hitch {
-                at_ms: 50_000 + index * 80,
-                gap_ms: 80,
-            })
+            .map(|index| hitch(50_000 + index * 80, 80))
             .collect();
         let pings = router(600_000, &[]);
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
@@ -899,10 +972,7 @@ mod tests {
         assert_eq!(found.slow.incidents, 0);
 
         // One long freeze is never a slow game.
-        let freeze = [Hitch {
-            at_ms: 60_000,
-            gap_ms: 6_000,
-        }];
+        let freeze = [hitch(60_000, 6_000)];
         let found = reviewed(600_000, &stream(600_000), &freeze, Some(&pings));
         assert_eq!(found.slow.incidents, 0);
         assert_eq!(found.outside.incidents, 1);
@@ -912,10 +982,7 @@ mod tests {
     #[test]
     fn a_lone_incident_does_not_change_the_grade() {
         let pings = router(HOUR_MS, &[]);
-        let one = [Hitch {
-            at_ms: 100_000,
-            gap_ms: 300,
-        }];
+        let one = [hitch(100_000, 300)];
         let found = reviewed(HOUR_MS, &stream(HOUR_MS), &one, Some(&pings));
         assert_eq!(found.outside.incidents, 1, "still listed");
         assert_eq!(found.grade, Grade::Good);
@@ -927,10 +994,7 @@ mod tests {
         let pings = router(HOUR_MS, &[]);
         let every = |count: u32, gap_ms: u32| -> Vec<Hitch> {
             (0..count)
-                .map(|index| Hitch {
-                    at_ms: 10_000 + index * (HOUR_MS - 20_000) / count,
-                    gap_ms,
-                })
+                .map(|index| hitch(10_000 + index * (HOUR_MS - 20_000) / count, gap_ms))
                 .collect()
         };
         let grade =
@@ -951,16 +1015,10 @@ mod tests {
             .collect();
         let mut hitches: Vec<Hitch> = stalls
             .iter()
-            .map(|(start, length)| Hitch {
-                at_ms: start + length,
-                gap_ms: *length,
-            })
+            .map(|(start, length)| hitch(start + length, *length))
             .collect();
         // As many from outside, but half as long each.
-        hitches.extend((0..10).map(|index| Hitch {
-            at_ms: 35_000 + index * 30_000,
-            gap_ms: 100,
-        }));
+        hitches.extend((0..10).map(|index| hitch(35_000 + index * 30_000, 100)));
         let pings = router(600_000, &stalls);
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!((found.home.incidents, found.outside.incidents), (10, 10));
@@ -979,16 +1037,7 @@ mod tests {
         // The stall ended 120 ms before the standstill was seen to start:
         // the two clocks are not exactly in step.
         let pings = router(600_000, &[(99_700, 180)]);
-        let hitches = [
-            Hitch {
-                at_ms: 100_200,
-                gap_ms: 200,
-            },
-            Hitch {
-                at_ms: 300_000,
-                gap_ms: 200,
-            },
-        ];
+        let hitches = [hitch(100_200, 200), hitch(300_000, 200)];
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.incidents[0].cause, Cause::Home);
         assert_eq!(found.incidents[1].cause, Cause::Outside);
@@ -1026,10 +1075,7 @@ mod tests {
         };
         let pings = ignoring();
         let hitches: Vec<Hitch> = (0..20)
-            .map(|index| Hitch {
-                at_ms: 30_180 + index * 25_000,
-                gap_ms: 180,
-            })
+            .map(|index| hitch(30_180 + index * 25_000, 180))
             .collect();
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.home, Count::default());
@@ -1050,10 +1096,7 @@ mod tests {
         {
             sample.rtt_ms = None;
         }
-        let hitches = [Hitch {
-            at_ms: 101_500,
-            gap_ms: 1_500,
-        }];
+        let hitches = [hitch(101_500, 1_500)];
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.incidents[0].cause, Cause::Home);
         assert_eq!(found.incidents[0].router_late, 17);
@@ -1069,10 +1112,7 @@ mod tests {
             (0..11).map(|index| (20_000 + index * 15_000, 60)).collect();
         stalls.push((205_000, 60));
         let pings = router(600_000, &stalls);
-        let hitches = [Hitch {
-            at_ms: 210_000,
-            gap_ms: 10_000,
-        }];
+        let hitches = [hitch(210_000, 10_000)];
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.incidents[0].router, Some(Some(62.0)));
         assert_eq!(found.incidents[0].router_late, 1);
@@ -1080,10 +1120,7 @@ mod tests {
         assert_eq!(found.incidents[0].cause, Cause::Outside);
 
         // The same late answer next to a short standstill is telling.
-        let hitches = [Hitch {
-            at_ms: 205_200,
-            gap_ms: 180,
-        }];
+        let hitches = [hitch(205_200, 180)];
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.incidents[0].cause, Cause::Home);
 
@@ -1091,10 +1128,7 @@ mod tests {
         // answer out of ten is then neither telling nor "as usual".
         let stalls: Vec<(u32, u32)> = (0..120).map(|index| (2_500 + index * 5_000, 60)).collect();
         let pings = router(600_000, &stalls);
-        let hitches = [Hitch {
-            at_ms: 102_600,
-            gap_ms: 180,
-        }];
+        let hitches = [hitch(102_600, 180)];
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.incidents[0].router, Some(Some(62.0)));
         assert_eq!(found.incidents[0].router_late, 1);
@@ -1123,10 +1157,7 @@ mod tests {
     fn a_lost_ping_is_worse_than_any_late_one() {
         // 700 ms without the router: the first pings are lost, the last late.
         let pings = router(600_000, &[(100_000, 700)]);
-        let hitches = [Hitch {
-            at_ms: 100_720,
-            gap_ms: 720,
-        }];
+        let hitches = [hitch(100_720, 720)];
         let found = reviewed(600_000, &stream(600_000), &hitches, Some(&pings));
         assert_eq!(found.incidents[0].router, Some(None));
         assert_eq!(found.incidents[0].cause, Cause::Home);

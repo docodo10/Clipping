@@ -860,7 +860,7 @@
     "countMany": "The picture stood still %1 times, for %2 in all. The longest lasted %3.",
     "explainHome": "Your router answered late at the same moments: the trouble is between this computer and the router.",
     "explainOutside": "Your router kept answering on time, so your home network is not the cause. It can be your internet line, the game server, the game itself or this computer.",
-    "explainComputer": "At those moments this computer could not decode the images fast enough.",
+    "explainComputer": "At those moments this computer was too busy to decode and show the images in time.",
     "explainMixed": "No single source explains most of them.",
     "explainUnknown": "Your router could not be watched during the game, so the hiccups cannot be placed.",
     "explainOftenLate": "Your router often answered late during the whole game, so its late answers cannot be tied to the hiccups.",
@@ -877,7 +877,7 @@
     "streamPing": "ping %1 ms",
     "streamLoss": "lost packets during %1 s",
     "adviceRunTest": "Run the network test (Settings, Network) at a moment when the game stutters: it can tell your internet line from the game server.",
-    "adviceLighterStream": "This computer struggled to decode the stream: lower the resolution or the frame rate in Settings, Stream.",
+    "adviceLighterStream": "This computer struggled to keep up with the stream: lower the resolution or the frame rate in Settings, Stream.",
     "adviceClosePrograms": "Close the other programs that use the processor or the graphics card while you play."
   },
   "common": {

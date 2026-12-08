@@ -5,8 +5,9 @@ import OpenNOW
 // Fork: the black box of a game session.
 //
 // While a game is streamed this object keeps what the stream measures each
-// second and every moment the picture stood still (FrameCadence), and asks
-// the core to watch the home router. When the game ends it hands everything
+// second and every moment the picture stood still, with how much of it the
+// interface of the application was stuck (FrameCadence), and asks the core
+// to watch the home router. When the game ends it hands everything
 // to the core, which says where each standstill came from
 // (native/opennow-core/src/doctor/session.rs and review.rs).
 //
@@ -28,6 +29,8 @@ QtObject {
     property var cadence: FrameCadence {
         source: NativeStreamRuntime
         hitchMs: root.hitchMs
+        // The interface is only timed while a game is recorded.
+        probing: root.phase === "watching"
     }
 
     // No new image for this long is a standstill a player can see: two and a
@@ -152,7 +155,7 @@ QtObject {
             const at = Number(taken[index][0])
             const gap = Number(taken[index][1])
             if (at - gap >= beganMs + warmupMs)
-                hitches.push([at, gap])
+                hitches.push([at, gap, Number(taken[index][2]) || 0])
         }
     }
 
@@ -211,7 +214,8 @@ QtObject {
         const zero = zeroMs
         const since = value => Math.max(0, Math.round(Number(value) - zero))
         const rows = list => list.map(row => [since(row[0])].concat(row.slice(1)))
-        const standstills = list => list.map(row => [since(row[0]), Math.max(0, Math.round(Number(row[1])))])
+        const length = value => Math.max(0, Math.round(Number(value) || 0))
+        const standstills = list => list.map(row => [since(row[0]), length(row[1]), length(row[2])])
         let large = pack.seconds.length > maximumRows || pack.hitches.length > maximumRows
         if (large && pack.watchId === "") {
             // Without a watch the core takes no pieces: the end of the game
@@ -400,7 +404,7 @@ QtObject {
             lines.push(qsTr("Your router kept answering on time, so your home network is not the cause. It can be your internet line, the game server, the game itself or this computer."))
             break
         case "computer":
-            lines.push(qsTr("At those moments this computer could not decode the images fast enough."))
+            lines.push(qsTr("At those moments this computer was too busy to decode and show the images in time."))
             break
         case "mixed":
             lines.push(qsTr("No single source explains most of them."))
@@ -481,7 +485,7 @@ QtObject {
         case "check_cable": return qsTr("Check the network cable, or try another cable and another port on the router.")
         case "restart_router": return qsTr("Restart your router: unplug it for 30 seconds.")
         case "run_test": return qsTr("Run the network test (Settings, Network) at a moment when the game stutters: it can tell your internet line from the game server.")
-        case "lighter_stream": return qsTr("This computer struggled to decode the stream: lower the resolution or the frame rate in Settings, Stream.")
+        case "lighter_stream": return qsTr("This computer struggled to keep up with the stream: lower the resolution or the frame rate in Settings, Stream.")
         case "close_programs": return qsTr("Close the other programs that use the processor or the graphics card while you play.")
         }
         return ""
@@ -513,7 +517,8 @@ QtObject {
                 + (link.speedMbps ? " " + link.speedMbps + " Mbps" : ""),
             "Verdict: " + found.verdict.cause + " (" + found.verdict.grade + ")",
             "Standstills: " + (hitches.count || 0) + ", frozen " + (hitches.frozenMs || 0) + " ms, longest "
-                + (hitches.longestMs || 0) + " ms - " + ["home", "outside", "computer", "unknown", "slow"].map(part).join(", "),
+                + (hitches.longestMs || 0) + " ms, interface stuck " + (hitches.stuckMs || 0) + " ms - "
+                + ["home", "outside", "computer", "unknown", "slow"].map(part).join(", "),
             router.measured
                 ? "Router " + (router.address || "") + ": median " + router.medianMs + " ms, p95 " + router.p95Ms
                     + ", max " + router.maxMs + ", jitter " + router.jitterMs + ", lost " + router.lossPercent
@@ -531,12 +536,13 @@ QtObject {
         const incidents = found.incidents || []
         if (incidents.length) {
             lines.push("Incidents (" + incidents.length + " of " + (found.incidentsTotal || incidents.length)
-                + "; start s: frozen ms/standstills cause r=worst late router answer (late/pings around), marks,"
-                + " loss %, ping ms, fps):")
+                + "; start s: frozen ms/standstills cause r=worst late router answer (late/pings around),"
+                + " ui=ms the interface was stuck, marks, loss %, ping ms, fps):")
             for (const incident of incidents)
                 lines.push(" " + (Number(incident.atMs) / 1000).toFixed(1) + ": " + incident.frozenMs + "/" + incident.gaps
                     + " " + incident.cause + " r=" + shown(incident.router)
                     + (incident.routerPings ? " (" + (incident.routerLate || 0) + "/" + incident.routerPings + ")" : "")
+                    + (incident.stuckMs ? " ui=" + incident.stuckMs : "")
                     + " " + shown(incident.marks)
                     + " " + shown(incident.lossPercent) + " " + shown(incident.pingMs) + " " + shown(incident.fps))
         }
