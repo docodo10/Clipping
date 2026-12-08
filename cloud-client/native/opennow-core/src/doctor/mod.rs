@@ -7,12 +7,21 @@
 //!
 //! It only talks to the router of the home network (a private address) and
 //! to streaming regions the shell passes in, which the application already
-//! contacts to compare them. Nothing else is contacted and nothing is stored.
+//! contacts to compare them. Nothing else is contacted and the test stores
+//! nothing.
+//!
+//! The `doctor.session.*` requests are the black box of a game: the router
+//! is watched while the game is streamed, and every standstill of the picture
+//! is placed once the game is over (`session.rs`, rules in `review.rs`).
 
 mod analysis;
 mod http;
 mod icmp;
+mod review;
 mod route;
+mod session;
+
+pub use session::handle as session;
 
 use analysis::{Limits, Path, Sample, Summary, Verdict};
 use route::LinkKind;
@@ -171,6 +180,18 @@ impl Plan {
 /// hiccups must not be blamed on the home.
 fn home_address(address: &Ipv4Addr) -> bool {
     address.is_private() || address.is_loopback() || address.is_link_local()
+}
+
+/// Why this link has no home router to ping.
+fn no_router_reason(link: &route::Link) -> &'static str {
+    if link.kind == LinkKind::Vpn {
+        "vpn"
+    } else if link.gateway.is_some() {
+        // The next hop exists but belongs to the provider.
+        "direct"
+    } else {
+        "no_router"
+    }
 }
 
 /// Handles `doctor.run`.
@@ -457,10 +478,7 @@ fn measure(
 
     let mut router_json = router.to_json(match router_address {
         Some(_) => "no_reply",
-        None if link.kind == LinkKind::Vpn => "vpn",
-        // The next hop exists but belongs to the provider: no home router.
-        None if link.gateway.is_some() => "direct",
-        None => "no_router",
+        None => no_router_reason(&link),
     });
     router_json["address"] = json!(router_address.map(|address| address.to_string()));
     let remote_json = |measured: &Measured, target: Option<&Candidate<'_>>| {

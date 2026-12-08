@@ -66,6 +66,8 @@ FocusScope {
                 Text { text: qsTr("SESSION COMPLETE"); color: Theme.mint; font.family: Theme.monoFont; font.pixelSize: 13; font.weight: Font.Black; font.letterSpacing: 1.5 }
                 Text { width: parent.width; text: root.report.gameTitle || qsTr("GeForce NOW"); color: Theme.label; font.family: Theme.displayFont; font.pixelSize: 36; font.weight: Font.Black; elide: Text.ElideRight }
                 Text { text: qsTr("Played for %1").arg(root.duration(root.report.durationMs)); color: Theme.textMuted; font.family: Theme.bodyFont; font.pixelSize: 18 }
+                // Fork: where the hiccups of this game came from (qml/fork/SessionBlackBoxCard.qml).
+                SessionBlackBoxCard { width: parent.width }
                 Grid {
                     id: reportGrid
                     width: parent.width; columns: 3; columnSpacing: 12; rowSpacing: 12

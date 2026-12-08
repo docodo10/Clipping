@@ -161,7 +161,10 @@ L'ordre peut changer : dis-moi ce qui t'intéresse le plus et on avance ça.
 ### Où on en est
 
 - **Phase 0** : faite, sauf le nom et le logo.
-- **Phase 3** (commencée en premier, à ta demande) : L1 docteur réseau, première partie livrée — le test avant de jouer, dans Paramètres → Réseau. Reste pour L1 la « boîte noire » qui tourne pendant le jeu.
+- **Phase 3** (commencée en premier, à ta demande) : L1 docteur réseau, livré en deux parties.
+  - Le **test avant de jouer**, dans Paramètres → Réseau.
+  - La **boîte noire**, qui surveille pendant que tu joues : à la fin d'une partie elle dit combien de fois l'image s'est figée et d'où ça venait (ton réseau à la maison, ailleurs, ou ton PC). Le résumé reste dans Paramètres → Réseau → « Dernière partie ».
+  - Reste à faire : régler les seuils avec de vraies mesures (les rapports copiés depuis l'app servent à ça). Ensuite L2 (auto-réglage) et L3 (serveur intelligent).
 
 ---
 

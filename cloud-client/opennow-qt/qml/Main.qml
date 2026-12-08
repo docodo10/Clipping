@@ -13,6 +13,8 @@ ApplicationWindow {
         // Re-evaluates when the window moves to another screen.
         value: (window.screen, FrameGenerationBenchmark.displayRefreshRate(window))
     }
+    // Fork: wakes the black box, which records every game (qml/fork/SessionBlackBox.qml).
+    readonly property string forkBlackBoxPhase: SessionBlackBox.phase
     width: 1600
     height: 900
     minimumWidth: 960

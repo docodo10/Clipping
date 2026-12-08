@@ -749,6 +749,10 @@ fn dispatch(
             .map_err(gfn_error),
         // Fork: the network doctor (src/doctor/).
         "doctor.run" => doctor::run(params, output, request_id).map(|value| (value, None)),
+        // Fork: the black box of a game session (src/doctor/session.rs).
+        method if method.starts_with("doctor.session.") => {
+            doctor::session(method, params).map(|value| (value, None))
+        }
         "account.subscription.get" => {
             let settings = core.settings.lock().expect("settings poisoned").all();
             core.gfn

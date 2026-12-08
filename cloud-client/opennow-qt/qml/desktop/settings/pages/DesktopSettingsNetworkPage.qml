@@ -59,6 +59,8 @@ Column {
     }
     // Fork: the network doctor (qml/fork/NetworkDoctorPanel.qml).
     NetworkDoctorPanel { width: parent.width }
+    // Fork: the review of the last game (qml/fork/SessionBlackBoxPanel.qml).
+    SessionBlackBoxPanel { width: parent.width }
     DesktopSettingsPanel {
         visible: page.awdlController.state !== MacAwdlController.Unsupported
         width: parent.width; paperStyle: true
