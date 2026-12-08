@@ -241,6 +241,11 @@ fn the_community_proxy_is_refused() {
 #[test]
 fn the_reporting_choice_is_fixed_to_disabled() {
     let mut core = Core::start();
+    // The shell reads this to hide the choice instead of offering a dead one.
+    assert_eq!(
+        core.result("settings.get", json!({}))["reportingAvailable"],
+        false
+    );
     assert_eq!(core.settings()["automaticBugReports"], "disabled");
     for choice in ["enabled", "unset"] {
         let changed = core.result(

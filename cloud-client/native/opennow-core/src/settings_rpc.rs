@@ -26,7 +26,9 @@ pub fn dispatch(
 fn apply(settings: &mut SettingsStore, method: &str, params: &Value) -> DispatchResult {
     match method {
         "settings.get" => Ok((
-            json!({"settings":settings.all(), "keyboardLayouts":crate::language::keyboard_choices()}),
+            // Fork: `reportingAvailable` lets the shell hide what cannot be sent.
+            json!({"settings":settings.all(), "keyboardLayouts":crate::language::keyboard_choices(),
+                "reportingAvailable":crate::reports::available()}),
             None,
         )),
         "settings.set" => {
