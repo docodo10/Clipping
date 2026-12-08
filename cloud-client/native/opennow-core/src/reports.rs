@@ -18,7 +18,18 @@ pub fn api_base_from_env() -> String {
         .ok()
         .map(|value| value.trim().trim_end_matches('/').to_owned())
         .filter(|value| value.starts_with("https://") || value.starts_with("http://"))
-        .unwrap_or_else(|| DEFAULT_REPORTS_API.to_owned())
+        .unwrap_or_else(|| {
+            // Fork: OpenNOW's reporting service is not ours to use.
+            opennow_core::fork::upstream_only(DEFAULT_REPORTS_API)
+                .unwrap_or_default()
+                .to_owned()
+        })
+}
+
+/// Whether this process has a reporting service at all. A fork build has none
+/// unless `OPENNOW_REPORTS_API` names one, so nothing is collected or sent.
+pub fn available() -> bool {
+    !api_base_from_env().is_empty()
 }
 
 pub fn valid_install_id(value: &str) -> bool {

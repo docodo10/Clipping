@@ -13,6 +13,8 @@ mod device_identity;
 mod diagnostics;
 mod discord;
 mod dlss;
+#[cfg(all(test, not(feature = "upstream-services")))]
+mod fork_tests;
 mod frame_rate;
 mod gfn;
 mod language;
@@ -1094,6 +1096,11 @@ fn dispatch(
             .map(|value| (value, None))
             .map_err(|message| ("server_mapping_fetch_failed".to_owned(), message)),
         "thanks.data.get" => Ok((core.thanks.data(), None)),
+        // Fork: the community proxy is run by the OpenNOW team for OpenNOW.
+        "communityProxy.provision" if !opennow_core::fork::UPSTREAM_SERVICES => Err((
+            "community_proxy_failed".to_owned(),
+            opennow_core::fork::COMMUNITY_PROXY_MESSAGE.to_owned(),
+        )),
         "communityProxy.provision" => core
             .community
             .provision_proxy(core.gfn.device_id())
@@ -1188,6 +1195,16 @@ fn dispatch(
             .clear()
             .map(|value| (value, None))
             .map_err(|message| ("discord_rpc_failed".to_owned(), message)),
+        // Fork: without a reporting service nothing is gathered for a report.
+        "feedback.submit" | "bug_report.submit" if !reports::available() => Err((
+            if method == "feedback.submit" {
+                "feedback_failed"
+            } else {
+                "bug_report_failed"
+            }
+            .to_owned(),
+            opennow_core::fork::REPORTING_MESSAGE.to_owned(),
+        )),
         "feedback.submit" => {
             let install_id = ensure_install_id(core)?;
             let category = params["category"].as_str().unwrap_or("other");
@@ -1345,7 +1362,9 @@ fn observe_reporting(
 }
 
 fn reporting_enabled(core: &AppCore) -> bool {
-    bug_reports::enabled(&core.settings.lock().expect("settings poisoned").all())
+    // Fork: no reporting service, so the saved choice cannot enable anything.
+    reports::available()
+        && bug_reports::enabled(&core.settings.lock().expect("settings poisoned").all())
 }
 
 fn track(core: &AppCore, event: &str, props: Value) -> Value {
@@ -1376,6 +1395,10 @@ fn track(core: &AppCore, event: &str, props: Value) -> Value {
 }
 
 fn observe_consent(core: &AppCore, value: &Value, source: &Value) {
+    // Fork: a choice about reports is not itself recorded as a statistic.
+    if !reports::available() {
+        return;
+    }
     let Some(value) = value.as_str().filter(|value| *value != "unset") else {
         return;
     };
@@ -1449,6 +1472,13 @@ fn upload_report(
     report: &Value,
     log: Option<Vec<u8>>,
 ) -> Result<reports::Accepted, reports::Failure> {
+    // Fork: the one place every report leaves from refuses to send.
+    if !reports::available() {
+        return Err(reports::Failure {
+            message: opennow_core::fork::REPORTING_MESSAGE.to_owned(),
+            retryable: false,
+        });
+    }
     let result = core.reports.submit(report, log.as_deref());
     match &result {
         Ok(accepted) => record_sent(core, report, accepted),

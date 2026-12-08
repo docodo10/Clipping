@@ -572,6 +572,12 @@ impl SettingsStore {
             self.values
                 .insert("automaticBugReports".to_owned(), json!("disabled"));
         }
+        if !crate::reports::available() {
+            // Fork: with no reporting service the choice is fixed, so the
+            // shell never offers or announces reports that cannot be sent.
+            self.values
+                .insert("automaticBugReports".to_owned(), json!("disabled"));
+        }
         normalize_choice(
             &mut self.values,
             "microphoneMode",
@@ -2498,6 +2504,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: reports are off")]
     fn automatic_bug_report_choice_starts_unset_and_rejects_unknown_values() {
         let unique = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -2522,6 +2529,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: reports are off")]
     fn denied_crash_reports_migrate_to_disabled_usage_and_bug_reports() {
         let unique = SystemTime::now()
             .duration_since(UNIX_EPOCH)

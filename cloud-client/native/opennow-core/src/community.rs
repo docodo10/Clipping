@@ -9,7 +9,8 @@ const QUEUE_URL: &str = "https://api.printedwaste.com/gfn/queue/";
 const SERVER_MAPPING_URL: &str =
     "https://remote.printedwaste.com/config/GFN_SERVERID_TO_REGION_MAPPING";
 const PROVISION_URL: &str = "https://opennow-proxy-production.up.railway.app/api/public/proxy";
-const COMMUNITY_PROXY_HOST: &str = "altaria.proxy.rlwy.net";
+// Fork: visible to proxy.rs, which refuses this host as a session proxy.
+pub(crate) const COMMUNITY_PROXY_HOST: &str = "altaria.proxy.rlwy.net";
 const COMMUNITY_PROXY_PORT: u16 = 51_545;
 const MAXIMUM_RESPONSE_BYTES: u64 = 4 * 1024 * 1024;
 

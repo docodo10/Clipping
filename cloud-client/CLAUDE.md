@@ -16,8 +16,9 @@ Client de cloud gaming, fork d'OpenNOW. C'est un projet séparé du site situé 
 
 ## Vérifier son travail
 
-- Le cœur Rust se compile et se teste sous Linux :
-  `cargo test --manifest-path native/opennow-core/Cargo.toml`
+- Le cœur Rust se compile et se teste sous Linux. Les deux commandes doivent passer :
+  `cargo test --manifest-path native/opennow-core/Cargo.toml` (comportement du fork)
+  `cargo test --manifest-path native/opennow-core/Cargo.toml --features upstream-services` (tests d'origine)
 - L'application complète demande Qt 6.8 et se fabrique pour Windows par le workflow GitHub situé à la racine du dépôt.
 - Une session GeForce NOW réelle ne peut pas être lancée depuis une session de développement. L'utilisateur teste lui-même sur son PC Windows : lui dire clairement ce qui a été vérifié et ce qui ne l'a pas été.
 

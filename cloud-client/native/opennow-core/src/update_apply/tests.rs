@@ -29,6 +29,7 @@ fn windows_zip_is_selected_until_the_install_is_msi_registered() {
 }
 
 #[test]
+#[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
 fn msi_registered_install_never_reaches_msiexec() {
     let directory = TempDir::new().unwrap();
     let plan = plan(directory.path(), InstallKind::WindowsMsi);
@@ -802,6 +803,7 @@ fn interrupted_replacement_recovers_without_the_target_existing() {
 }
 
 #[test]
+#[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
 fn repeated_helper_invocation_preserves_cleaned_up_terminal_outcomes() {
     for status in [OutcomeStatus::Completed, OutcomeStatus::RolledBack] {
         let directory = TempDir::new().unwrap();

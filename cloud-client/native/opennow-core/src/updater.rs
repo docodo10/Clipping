@@ -570,7 +570,10 @@ fn state_json(state: &State) -> Value {
         "canInstall": matches!(state.status, "downloaded" | "error" | "available" | "not-available" | "failed" | "rolled-back") && state.downloaded.is_some(),
         "exitRequired": state.status == "awaiting-exit",
         "installVersion": state.transaction.as_ref().map(|transaction| &transaction.version),
-        "updateSource": if state.status == "unsupported" { "flatpak" } else { "github-releases" },
+        // Fork: a build with no update feed reports no source rather than Flatpak.
+        "updateSource": if state.status != "unsupported" { "github-releases" }
+            else if state.message == opennow_core::fork::UPDATES_MESSAGE { "none" }
+            else { "flatpak" },
         "signaturePolicy": if embedded_update_key().is_ok() { "ed25519-pinned" } else { "unconfigured-fail-closed" }
     })
 }
@@ -1179,6 +1182,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn a_live_native_installer_keeps_persisted_updates_blocking() {
         for status in [
             update_apply::OutcomeStatus::ManagedPending,
@@ -1199,6 +1203,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn a_live_helper_keeps_native_recovery_blocking() {
         use fs2::FileExt;
         let directory = tempfile::tempdir().unwrap();
@@ -1226,6 +1231,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn finished_native_installer_verification_failure_unblocks_and_clears_persistence() {
         let directory = tempfile::tempdir().unwrap();
         let mut installer = update_apply::ProcessIdentity::capture(std::process::id()).unwrap();
@@ -1255,6 +1261,7 @@ mod tests {
 
     #[cfg(any(windows, target_os = "linux"))]
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn missing_native_installer_identity_requires_a_proven_reboot_before_recovery() {
         let directory = tempfile::tempdir().unwrap();
         persisted_managed_fixture(
@@ -1287,6 +1294,7 @@ mod tests {
 
     #[cfg(any(windows, target_os = "linux"))]
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn reboot_warning_allows_sessions_but_blocks_update_operations_until_boot_change() {
         let directory = tempfile::tempdir().unwrap();
         persisted_managed_fixture(
@@ -1318,6 +1326,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn persisted_apply_outcomes_require_a_live_helper_before_quit() {
         let directory = tempfile::tempdir().unwrap();
         let updates = directory.path().join("updates");
@@ -1366,6 +1375,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn terminal_helper_outcomes_are_reported_once_then_cleared() {
         for (outcome, expected) in [
             (update_apply::OutcomeStatus::Failed, "failed"),
@@ -1406,6 +1416,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn corrupt_update_status_does_not_prevent_core_startup() {
         let directory = tempfile::tempdir().unwrap();
         fs::create_dir(directory.path().join("updates")).unwrap();
@@ -1449,6 +1460,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn install_requires_consent_before_accessing_packages() {
         let path =
             std::env::temp_dir().join(format!("opennow-update-consent-{}", rand::random::<u64>()));
@@ -1467,6 +1479,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn overlapping_update_operations_are_rejected_without_mutating_state() {
         let path =
             std::env::temp_dir().join(format!("opennow-update-busy-{}", rand::random::<u64>()));
@@ -1537,6 +1550,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn incomplete_releases_do_not_hide_a_compatible_signed_update() {
         let mut releases = vec![linux_update("v1.1.0", false), linux_update("v1.2.0", false)];
         releases[1].assets.pop();
@@ -1571,6 +1585,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn manifests_must_belong_to_the_selected_release_and_be_bounded() {
         let mut release = linux_update("v1.1.0", false);
         assert!(manifest_asset(&release, &release.assets[0]).is_some());
@@ -1827,6 +1842,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn builds_without_a_pinned_key_cannot_download_updates() {
         if option_env!("OPENNOW_UPDATE_ED25519_PUBLIC_KEY")
             .is_some_and(|value| !value.trim().is_empty())
@@ -1861,6 +1877,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
+    #[cfg_attr(not(feature = "upstream-services"), ignore = "fork: no update feed")]
     fn nightly_debian_package_matches_the_platform() {
         let arch = if cfg!(target_arch = "aarch64") {
             "arm64"

@@ -35,22 +35,69 @@ Pourquoi c'est important : quand NVIDIA modifie son protocole, l'équipe OpenNOW
 
 ## Modifications par rapport à l'origine
 
+Dans le code, chaque modification d'un fichier d'origine contient le mot « fork » : un commentaire `Fork:`, un appel à `fork::…`, ou le motif d'un test ignoré. La commande `grep -rni "fork" native/opennow-core/src` les retrouve toutes.
+
+Nouveaux fichiers :
+
+| Fichier | Rôle |
+|---|---|
+| `PLAN.md`, `FORK.md`, `CLAUDE.md` | Documentation du fork |
+| `native/opennow-core/src/fork.rs` | Politique du fork : dit si les services d'OpenNOW peuvent être utilisés, et porte les messages affichés quand ils sont refusés |
+| `native/opennow-core/src/fork_tests.rs` | Tests du fork à l'intérieur du cœur |
+| `native/opennow-core/tests/fork_policy.rs` | Tests du fork sur le vrai programme `opennow-core`, avec surveillance du réseau |
+
+Fichiers d'origine modifiés (tous dans `native/opennow-core/`) :
+
 | Fichier | Modification | Raison |
 |---|---|---|
-| `PLAN.md`, `FORK.md`, `CLAUDE.md` | Nouveaux fichiers | Documentation du fork |
+| `Cargo.toml` | Option `upstream-services`, désactivée par défaut | Permet de relancer les tests d'origine sur le comportement d'origine |
+| `src/lib.rs` | Déclare le module `fork` | |
+| `src/main.rs` | Refuse le proxy communautaire, les retours et les rapports de bugs ; n'enregistre aucune statistique ; déclare `fork_tests` | Coupure des services d'OpenNOW |
+| `src/reports.rs` | Plus d'adresse de rapports par défaut ; nouvelle fonction `available()` | Idem |
+| `src/settings.rs` | Le réglage `automaticBugReports` vaut toujours `disabled` quand aucun service de rapports n'existe | L'interface n'annonce pas des rapports qui ne peuvent pas partir |
+| `src/update_apply/mod.rs` | `external_update_message()` répond aussi pour un fork | Réutilise le mode « mises à jour gérées ailleurs » déjà prévu pour Flatpak |
+| `src/updater.rs` | `updateSource` vaut `none` pour un fork | Ne pas se déclarer « Flatpak » sous Windows |
+| `src/proxy.rs`, `src/community.rs` | L'hôte du proxy communautaire est refusé comme proxy de session | Même une adresse enregistrée par OpenNOW ne doit pas être utilisée |
+| `src/updater.rs`, `src/update_apply/tests.rs`, `src/settings.rs` | 18 tests d'origine ignorés sans l'option `upstream-services` | Ils vérifient le comportement que le fork coupe |
 
 ## Liens avec l'infrastructure d'OpenNOW
 
-Un fork ne doit pas utiliser les serveurs de l'équipe d'origine : ses rapports de bugs pollueraient leurs données, et ses mises à jour le remplaceraient par OpenNOW.
+Un fork ne doit pas utiliser les serveurs de l'équipe d'origine : ses rapports de bugs pollueraient leurs données, leurs mises à jour le remplaceraient par OpenNOW, et leur proxy est à leur charge.
 
 | Service | Emplacement | État |
 |---|---|---|
-| Rapports de bugs et télémétrie | `native/opennow-core/src/reports.rs` (`DEFAULT_REPORTS_API`) | À couper |
-| Mises à jour | `native/opennow-core/src/updater.rs` (`RELEASES_URL`, `RELEASES_PAGE`, `RELEASE_ASSET_PREFIX`) | À couper |
-| Proxy communautaire | `native/opennow-core/src/community.rs` (`PROVISION_URL`, `COMMUNITY_PROXY_HOST`) | À couper |
-| Statut Discord | `native/opennow-core/src/discord.rs` (`CLIENT_ID`) | À remplacer quand le nom du projet sera choisi |
+| Rapports de bugs, retours et statistiques d'usage | `src/reports.rs`, `src/analytics.rs` | Coupé : rien n'est collecté ni envoyé |
+| Mises à jour | `src/updater.rs`, `src/update_apply/` | Coupé : l'application ne cherche, ne télécharge et n'installe aucune mise à jour |
+| Proxy communautaire | `src/community.rs`, `src/proxy.rs` | Coupé : ni attribution d'un accès, ni utilisation de leur serveur |
+| Statut Discord | `src/discord.rs` (`CLIENT_ID`) | À remplacer quand le nom du projet sera choisi. Désactivé par défaut, comme à l'origine |
+| Liens « signaler un problème » de l'interface | `opennow-qt/qml/` | À retirer : ils mènent encore au suivi de bugs d'OpenNOW |
 
-Les services tiers publics, comme les files d'attente de PrintedWaste, restent utilisés tels quels.
+Ce qui reste utilisé, volontairement :
+
+- les serveurs de NVIDIA, sans lesquels rien ne fonctionne ;
+- les services tiers publics : files d'attente de PrintedWaste, images de Steam ;
+- l'API publique de GitHub pour afficher la liste des contributeurs d'OpenNOW. C'est le crédit dû à l'équipe d'origine.
+
+### Comment la coupure fonctionne
+
+Tout ce qui pourrait joindre un service d'OpenNOW consulte d'abord `src/fork.rs`. La constante `UPSTREAM_SERVICES` y est fausse, sauf si le cœur est compilé avec l'option `upstream-services`. Cette option n'existe que pour les tests : elle ne doit jamais être activée dans un paquet distribué.
+
+La variable d'environnement `OPENNOW_REPORTS_API`, prévue par OpenNOW, garde son rôle : si elle désigne un serveur, les rapports y sont envoyés. Sans elle, il n'y a pas de service de rapports.
+
+### Limite connue
+
+Tant que l'application porte encore le nom « OpenNOW », elle utilise le même dossier de données et les mêmes identifiants enregistrés qu'un OpenNOW installé sur le même ordinateur. Les deux partagent donc leurs réglages et leur connexion. En particulier, ce fork enregistre `automaticBugReports = disabled` dans ce dossier commun. Cette limite disparaîtra quand le projet aura son propre nom.
+
+## Vérifier
+
+Depuis `native/opennow-core/` :
+
+```sh
+cargo test                               # comportement du fork
+cargo test --features upstream-services  # tests d'origine, comportement d'origine
+```
+
+Les deux doivent passer. Les tests de `tests/fork_policy.rs` lancent le vrai programme derrière un faux proxy qui note chaque serveur demandé : le test échoue si le cœur tente de joindre quoi que ce soit.
 
 ## Fabrication
 

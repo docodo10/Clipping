@@ -78,6 +78,16 @@ pub fn normalize_proxy_url(raw: &str) -> Result<ProxyConfig, String> {
     {
         return Err(INVALID_PROXY.to_owned());
     }
+    // Fork: OpenNOW's community proxy is not ours to route sessions through,
+    // even when an address for it was saved by OpenNOW itself.
+    if !opennow_core::fork::UPSTREAM_SERVICES
+        && parsed.host_str().is_some_and(|host| {
+            host.trim_end_matches('.')
+                .eq_ignore_ascii_case(crate::community::COMMUNITY_PROXY_HOST)
+        })
+    {
+        return Err(opennow_core::fork::COMMUNITY_PROXY_MESSAGE.to_owned());
+    }
     let endpoint = format!(
         "{}://{}:{}",
         parsed.scheme(),

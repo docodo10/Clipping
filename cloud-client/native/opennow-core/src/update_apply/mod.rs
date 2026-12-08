@@ -167,6 +167,9 @@ pub fn external_update_message() -> Option<&'static str> {
         Some(
             "OpenNOW is managed by Flatpak. Update it through your software manager or run `flatpak update io.github.opencloudgaming.OpenNOW` on the host, then restart OpenNOW.",
         )
+    } else if !crate::fork::UPSTREAM_SERVICES {
+        // Fork: OpenNOW's update feed would replace this build with OpenNOW.
+        Some(crate::fork::UPDATES_MESSAGE)
     } else {
         None
     }

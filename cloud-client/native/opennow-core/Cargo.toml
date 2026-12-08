@@ -49,6 +49,12 @@ tempfile = "3"
 [target.'cfg(windows)'.dev-dependencies]
 windows-sys = { version = "0.59", features = ["Win32_System_Registry"] }
 
+[features]
+# Fork: the services the OpenNOW team runs for its own releases (reports,
+# update feed, community proxy). Off in every packaged build; it only lets the
+# original test suite run against the original behaviour. See src/fork.rs.
+upstream-services = []
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
