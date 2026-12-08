@@ -121,4 +121,7 @@ endif()
 
 include(cmake/Tests.cmake)
 
+# Fork: what this fork adds to the build is listed in its own file.
+include(cmake/Fork.cmake)
+
 include(cmake/Packaging.cmake)

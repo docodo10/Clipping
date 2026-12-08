@@ -158,6 +158,11 @@ Une phase = plusieurs séances de travail. Le rythme dépend surtout de la vites
 
 L'ordre peut changer : dis-moi ce qui t'intéresse le plus et on avance ça.
 
+### Où on en est
+
+- **Phase 0** : faite, sauf le nom et le logo.
+- **Phase 3** (commencée en premier, à ta demande) : L1 docteur réseau, première partie livrée — le test avant de jouer, dans Paramètres → Réseau. Reste pour L1 la « boîte noire » qui tourne pendant le jeu.
+
 ---
 
 ## 6. Comment on travaille

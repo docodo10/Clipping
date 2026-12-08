@@ -502,6 +502,9 @@ int AcceptanceSession::startSmokeWorkload()
             }
         });
     }
+    // Fork: fixtures of this fork's own features (ForkAcceptance.cpp).
+    if (m_smokeTest && m_arguments.contains(u"--smoke-fork"_s))
+        return startForkWorkload();
     if (m_smokeTest && m_arguments.contains(u"--smoke-gpu-count"_s))
         return startGpuSettingsWorkload();
     if (m_smokeTest && m_arguments.contains(u"--smoke-theme-settings"_s))

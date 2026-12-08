@@ -198,3 +198,36 @@ jobs:
           path: ${{ steps.payload.outputs.root }}
           if-no-files-found: error
           retention-days: 30
+
+  # The network doctor calls Windows directly: pings, the routing table and
+  # the list of network adapters. A Linux machine cannot run that code, so its
+  # tests run here on a real Windows machine. It is a job of its own so that
+  # it never holds the package back.
+  doctor-tests:
+    name: Network doctor on Windows
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: cloud-client-windows-x64-core-tests
+          cache-on-failure: true
+          workspaces: |
+            cloud-client/native/opennow-core
+
+      # --nocapture prints what this machine reports (its link, its pings),
+      # which is how the Windows side is read from the build log.
+      - name: Run the doctor's tests
+        shell: pwsh
+        working-directory: cloud-client/native/opennow-core
+        run: cargo test --bin opennow-core -- doctor --nocapture

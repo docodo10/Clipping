@@ -38,6 +38,8 @@ private:
     [[nodiscard]] int startSessionLaunchWorkload();
     [[nodiscard]] int startConsoleSessionWorkload();
     [[nodiscard]] int startSteamLaunchWorkload();
+    // Fork: fixtures of this fork's own features (ForkAcceptance.cpp).
+    [[nodiscard]] int startForkWorkload();
 
     QGuiApplication &m_application;
     QQmlApplicationEngine &m_engine;

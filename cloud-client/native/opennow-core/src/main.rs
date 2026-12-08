@@ -13,6 +13,8 @@ mod device_identity;
 mod diagnostics;
 mod discord;
 mod dlss;
+// Fork: the network doctor, new in this fork.
+mod doctor;
 #[cfg(all(test, not(feature = "upstream-services")))]
 mod fork_tests;
 mod frame_rate;
@@ -745,6 +747,8 @@ fn dispatch(
         "queue.servers.list" => queue_servers::list()
             .map(|value| (value, None))
             .map_err(gfn_error),
+        // Fork: the network doctor (src/doctor/).
+        "doctor.run" => doctor::run(params, output, request_id).map(|value| (value, None)),
         "account.subscription.get" => {
             let settings = core.settings.lock().expect("settings poisoned").all();
             core.gfn
