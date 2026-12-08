@@ -35,7 +35,7 @@ Pourquoi c'est important : quand NVIDIA modifie son protocole, l'équipe OpenNOW
 
 ## Modifications par rapport à l'origine
 
-Dans le code, chaque modification d'un fichier d'origine contient le mot « fork » : un commentaire `Fork:`, un appel à `fork::…`, ou le motif d'un test ignoré. La commande `grep -rni "fork" native/opennow-core/src` les retrouve toutes.
+Dans le code, chaque modification d'un fichier d'origine contient le mot « fork » : un commentaire `Fork:`, un appel à `fork::…`, ou le motif d'un test ignoré. La commande `grep -rni "fork" native/opennow-core/src opennow-qt/qml` les retrouve toutes, à l'exception des lignes QML qui ne font que lire `bugReports.available`.
 
 Nouveaux fichiers :
 
@@ -55,10 +55,20 @@ Fichiers d'origine modifiés (tous dans `native/opennow-core/`) :
 | `src/main.rs` | Refuse le proxy communautaire, les retours et les rapports de bugs ; n'enregistre aucune statistique ; déclare `fork_tests` | Coupure des services d'OpenNOW |
 | `src/reports.rs` | Plus d'adresse de rapports par défaut ; nouvelle fonction `available()` | Idem |
 | `src/settings.rs` | Le réglage `automaticBugReports` vaut toujours `disabled` quand aucun service de rapports n'existe | L'interface n'annonce pas des rapports qui ne peuvent pas partir |
+| `src/settings_rpc.rs` | La réponse `settings.get` porte un champ `reportingAvailable` | L'interface sait qu'il n'y a pas de service de rapports |
 | `src/update_apply/mod.rs` | `external_update_message()` répond aussi pour un fork | Réutilise le mode « mises à jour gérées ailleurs » déjà prévu pour Flatpak |
 | `src/updater.rs` | `updateSource` vaut `none` pour un fork | Ne pas se déclarer « Flatpak » sous Windows |
 | `src/proxy.rs`, `src/community.rs` | L'hôte du proxy communautaire est refusé comme proxy de session | Même une adresse enregistrée par OpenNOW ne doit pas être utilisée |
 | `src/updater.rs`, `src/update_apply/tests.rs`, `src/settings.rs` | 18 tests d'origine ignorés sans l'option `upstream-services` | Ils vérifient le comportement que le fork coupe |
+
+Fichiers d'origine modifiés dans `opennow-qt/qml/` :
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `state/settings/SettingsState.qml`, `state/reporting/BugReportState.qml`, `state/ShellStore.qml` | Lisent `reportingAvailable` et l'exposent sous `ShellStore.bugReports.available` | Une seule source pour toute l'interface |
+| `desktop/auth/DesktopSignInScreen.qml` | La carte « Usage & bug reports » est masquée sans service de rapports | Ne pas proposer un choix sans effet |
+| `desktop/settings/pages/DesktopSettingsAccountPage.qml`, `screens/SettingsScreen.qml` | Le réglage « Usage & bug reports » est masqué sans service de rapports | Idem |
+| `desktop/settings/DesktopSettingsScreen.qml`, `desktop/onboarding/DesktopOnboardingScreen.qml` | Les liens « Report an issue » et « Report a bug » sont masqués sans service de rapports | Ils mènent au suivi de bugs d'OpenNOW |
 
 ## Liens avec l'infrastructure d'OpenNOW
 
@@ -70,7 +80,7 @@ Un fork ne doit pas utiliser les serveurs de l'équipe d'origine : ses rapports 
 | Mises à jour | `src/updater.rs`, `src/update_apply/` | Coupé : l'application ne cherche, ne télécharge et n'installe aucune mise à jour |
 | Proxy communautaire | `src/community.rs`, `src/proxy.rs` | Coupé : ni attribution d'un accès, ni utilisation de leur serveur |
 | Statut Discord | `src/discord.rs` (`CLIENT_ID`) | À remplacer quand le nom du projet sera choisi. Désactivé par défaut, comme à l'origine |
-| Liens « signaler un problème » de l'interface | `opennow-qt/qml/` | À retirer : ils mènent encore au suivi de bugs d'OpenNOW |
+| Liens « signaler un problème » de l'interface | `opennow-qt/qml/` | Masqués. À remplacer par le suivi de bugs du projet quand il en aura un |
 
 Ce qui reste utilisé, volontairement :
 

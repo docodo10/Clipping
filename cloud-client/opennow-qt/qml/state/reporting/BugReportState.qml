@@ -14,9 +14,11 @@ QtObject {
     property string decoderBackend: ""
     property var clock: () => Date.now()
 
+    // Fork: with no reporting service the choice is not offered and nothing is tracked.
+    property bool available: true
     readonly property string choice: String(settings.automaticBugReports || "unset")
-    readonly property bool enabled: choice !== "disabled"
-    readonly property bool noticePending: ready && signedIn && choice === "unset"
+    readonly property bool enabled: available && choice !== "disabled"
+    readonly property bool noticePending: available && ready && signedIn && choice === "unset"
     readonly property int frameDropThreshold: 300
     readonly property int frameDropWindowMs: 60000
 

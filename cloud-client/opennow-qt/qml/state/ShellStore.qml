@@ -97,6 +97,7 @@ QtObject {
         ready: root.ready
         signedIn: root.signedIn
         settings: root.settings
+        available: settingsOwner.reportingAvailable
         sessionId: String(root.activeSession && root.activeSession.sessionId || "")
         streaming: root.activeSession !== null && root.streamerStatus === "streaming"
             && !root.streamerStopExpected

@@ -64,6 +64,8 @@ QtObject {
     property bool settingsActive: false
     property bool capabilitiesActive: false
     property var keyboardLayouts: []
+    // Fork: false once the core says it has no reporting service.
+    property bool reportingAvailable: true
     property var languageResult: ({})
     property string languageState: "idle"
     property string languageError: ""
@@ -1351,6 +1353,8 @@ QtObject {
         if (Object.keys(displayed.frameGenerationProfiles || {}).length > 0)
             root.ensureFrameGenerationGpu()
         root.keyboardLayouts = result.keyboardLayouts || []
+        if (result.reportingAvailable !== undefined)
+            root.reportingAvailable = result.reportingAvailable === true
         appController.reducedMotion = Boolean(displayed.reducedMotion)
         i18n.setLocale(String(displayed.appLanguage || "system"))
         root.settingsRequestId = ""

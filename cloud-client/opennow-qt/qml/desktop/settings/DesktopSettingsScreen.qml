@@ -424,11 +424,13 @@ FocusScope {
     }
 
     function projectLinks() {
+        // Fork: a build with no reporting service does not send its problems
+        // to OpenNOW's tracker either.
         return [
             {id: "diagnostics", label: qsTr("Copy diagnostics"), hint: "NO PERSONAL DATA"},
             {id: "issues", label: qsTr("Report an issue"), hint: "↗"},
             {id: "source", label: qsTr("Source on GitHub"), hint: "↗"}
-        ]
+        ].filter(link => link.id !== "issues" || ShellStore.bugReports.available)
     }
 
     function runProjectLink(link) {

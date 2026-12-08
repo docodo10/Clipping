@@ -210,7 +210,8 @@ FocusScope {
                 {t:"Sign out", d:"Removes the NVIDIA token from this PC; My games stay", v:"Sign out of NVIDIA", action:"sign-out", danger:true},
                 {t:"Game accounts", d:"Steam, Epic, Ubisoft and Xbox", v:qsTr("%1 detected").arg(ShellStore.actionableGameAccounts.length), route:"game-accounts"},
                 {t:"Persistent storage", d:ShellStore.subscription && ShellStore.subscription.storageAddon ? (ShellStore.subscription.storageAddon.regionName || "Cloud storage active") : "Manage cloud storage locations", v:"Open", route:"persistent-storage"}
-            ]
+            // Fork: no reports row without a reporting service.
+            ].filter(row => row.action !== "automatic-bug-reports" || ShellStore.bugReports.available)
         }
         if (root.selectedSection === 1) {
             const codecValues = ["auto", "av1", "h264", "h265"]

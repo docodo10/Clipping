@@ -494,7 +494,8 @@ FocusScope {
                     }
                     Action {
                         objectName: "onboardingReportBug"
-                        visible: root.step === "mode"
+                        // Fork: the link leads to OpenNOW's tracker (see FORK.md).
+                        visible: root.step === "mode" && ShellStore.bugReports.available
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: qsTr("Something broken? Report a bug ↗")
                         implicitHeight: DesktopTokens.px(44)
