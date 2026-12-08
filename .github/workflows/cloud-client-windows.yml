@@ -1,0 +1,200 @@
+# Builds the Windows x64 package of the cloud gaming client in cloud-client/.
+#
+# The recipe follows cloud-client/.github/workflows/qt-build.yml (upstream
+# OpenNOW), adapted to GitHub-hosted runners and to the client living in a
+# subfolder. It never runs for changes to the site at the repository root.
+name: Cloud client · Windows
+
+on:
+  push:
+    paths:
+      - "cloud-client/**"
+      - "!cloud-client/**/*.md"
+      - ".github/workflows/cloud-client-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One build at a time per branch. A newer push waits for the running build, so
+# the running build still saves its caches.
+concurrency:
+  group: cloud-client-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Windows x64 package
+    runs-on: windows-2025
+    timeout-minutes: 240
+    env:
+      CARGO_TERM_COLOR: always
+      SDL_VERSION: release-3.2.20
+      BUILD_PARALLEL: 4
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The upstream build expects its sources at the root of a short, stable
+      # path. Mapping the subfolder to O: gives it exactly that.
+      - name: Map the client folder to drive O
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (Test-Path O:\) { throw "Drive O: is already in use." }
+          subst O: (Join-Path $env:GITHUB_WORKSPACE "cloud-client")
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path O:\opennow-qt\CMakeLists.txt)) {
+            throw "Could not map cloud-client to drive O:."
+          }
+
+      - name: Compute the build version
+        id: version
+        shell: bash
+        run: |
+          cd /o
+          version=$(python opennow-qt/packaging/nightly_release.py version \
+            --run "$GITHUB_RUN_NUMBER" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --channel nightly | tr -d '\r')
+          echo "Build version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "OPENNOW_BUILD_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup MSVC build tools
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      # Git Bash ships its own link.exe, so Cargo must be told which linker is
+      # the MSVC one.
+      - name: Bound Rust compilation and select the MSVC linker
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          "CARGO_BUILD_JOBS=4" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $linker = Join-Path $env:VCToolsInstallDir "bin\Hostx64\x64\link.exe"
+          if (-not (Test-Path $linker)) { throw "The MSVC x64 linker is unavailable." }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$linker" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Ensure LLVM and Ninja
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $llvmBin = Join-Path $env:ProgramFiles "LLVM\bin"
+          if (-not (Test-Path (Join-Path $llvmBin "libclang.dll"))) {
+            choco install llvm -y --no-progress
+          }
+          if (-not (Test-Path (Join-Path $llvmBin "clang.exe")) -or
+              -not (Test-Path (Join-Path $llvmBin "libclang.dll"))) {
+            throw "LLVM installation is missing libclang.dll"
+          }
+          $llvmBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "LIBCLANG_PATH=$llvmBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+            choco install ninja -y --no-progress
+          }
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtmultimedia qtshadertools
+          cache: true
+          cache-key-prefix: cloud-client-qt-windows-x64
+
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: cloud-client-windows-x64
+          cache-on-failure: true
+          workspaces: |
+            cloud-client/native/opennow-core -> ../../build/opennow-qt-release/rust-target
+            cloud-client/native/opennow-core -> ../../build/opennow-qt-release/update-helper-rust-target
+            cloud-client/native/opennow-streamer -> ../../build/opennow-qt-release/peer-probe-rust-target
+            cloud-client/native/opennow-streamer -> ../../build/opennow-qt-release/streamer-rust-target
+
+      - name: Cache C++ compilation
+        uses: hendrikmuhs/ccache-action@5ebbd400eff9e74630f759d94ddd7b6c26299639
+        with:
+          key: cloud-client-windows-x64
+          max-size: 1G
+
+      - name: Build and cache SDL3
+        uses: ./cloud-client/.github/actions/sdl3
+        with:
+          version: ${{ env.SDL_VERSION }}
+          target-arch: x64
+          parallel: ${{ env.BUILD_PARALLEL }}
+
+      - name: Configure
+        shell: bash
+        run: |
+          cd /o
+          cmake -S opennow-qt -B build/opennow-qt-release \
+            -G "Ninja Multi-Config" -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DOPENNOW_BUILD_VERSION="$OPENNOW_BUILD_VERSION" \
+            -DOPENNOW_UPDATE_ED25519_PUBLIC_KEY="" \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/SDL-install"
+
+      - name: Build
+        shell: bash
+        run: |
+          cd /o
+          cmake --build build/opennow-qt-release --config Release --parallel "$BUILD_PARALLEL"
+
+      # Chocolatey also installs a cpack command, so call the one that ships
+      # with CMake explicitly.
+      - name: Package the portable ZIP
+        shell: bash
+        run: |
+          cd /o
+          mkdir -p build/qt-packages
+          "$(dirname "$(command -v cmake)")/cpack" \
+            --config build/opennow-qt-release/CPackConfig.cmake \
+            -C Release -G ZIP -B build/qt-packages
+
+      - name: Unpack and check the package
+        id: payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = @(Get-ChildItem O:\build\qt-packages -Filter *.zip)
+          if ($zip.Count -ne 1) { throw "Expected exactly one ZIP, found $($zip.Count)." }
+          $expanded = Join-Path $env:RUNNER_TEMP "package"
+          Expand-Archive $zip[0].FullName $expanded
+          $exe = @(Get-ChildItem $expanded -Recurse -Filter OpenNOW.exe)
+          if ($exe.Count -ne 1) { throw "Expected exactly one OpenNOW.exe, found $($exe.Count)." }
+          $root = $exe[0].Directory.Parent.FullName
+          foreach ($relative in @("bin\OpenNOW.exe", "bin\opennow-core.exe")) {
+            if (-not (Test-Path (Join-Path $root $relative))) {
+              throw "The package is missing $relative."
+            }
+          }
+          $name = [IO.Path]::GetFileNameWithoutExtension($zip[0].Name)
+          "root=$root" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "name=$name" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          @(
+            "### Paquet Windows prêt",
+            "",
+            "1. Télécharge l'artefact **$name** en bas de cette page.",
+            "2. Décompresse **tout** le dossier.",
+            "3. Lance ``bin\OpenNOW.exe``."
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      # Uploading the unpacked folder makes the downloaded artifact directly
+      # runnable, instead of a ZIP inside a ZIP.
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.payload.outputs.name }}
+          path: ${{ steps.payload.outputs.root }}
+          if-no-files-found: error
+          retention-days: 30

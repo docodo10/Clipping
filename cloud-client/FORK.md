@@ -54,4 +54,12 @@ Les services tiers publics, comme les files d'attente de PrintedWaste, restent u
 
 ## Fabrication
 
-Les workflows d'origine sont dans `cloud-client/.github/workflows/`. GitHub ne lit que le dossier `.github/` de la racine du dépôt, donc ils sont inactifs. Le workflow de ce fork est à la racine du dépôt.
+Les workflows d'origine sont dans `cloud-client/.github/workflows/`. GitHub ne lit que le dossier `.github/` de la racine du dépôt, donc ils sont inactifs.
+
+Le workflow de ce fork est `.github/workflows/cloud-client-windows.yml`, à la racine du dépôt. Il reprend la recette Windows de `qt-build.yml` et se déclenche à chaque modification de `cloud-client/` (sauf les fichiers `.md`). Il produit un artefact contenant l'application prête à lancer (`bin\OpenNOW.exe`).
+
+Différences volontaires avec la recette d'origine :
+
+- machines standard de GitHub (`windows-2025`) au lieu des machines Blacksmith ;
+- cache Rust par `Swatinem/rust-cache`, car l'action d'origine cherche ses scripts à la racine du dépôt ;
+- pas de tests ni d'installateur `setup.exe` pour l'instant : seulement le paquet portable.
