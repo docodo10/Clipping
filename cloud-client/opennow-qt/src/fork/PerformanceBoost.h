@@ -81,7 +81,9 @@ private:
     void raise();
     void restore();
 
-    static std::atomic_bool s_instantImages;
+    // Defined here, by the header alone: the stream presentation that reads it
+    // is also built into tests of OpenNOW, which do not have PerformanceBoost.cpp.
+    static inline std::atomic_bool s_instantImages{false};
 
     bool m_remembered = false;
     bool m_highPriority = false;

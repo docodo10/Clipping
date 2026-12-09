@@ -25,7 +25,9 @@ QtObject {
         remembered: true
         playing: root.playing
     }
-    property bool playing: NativeStreamRuntime.streaming
+    // Some tests of OpenNOW put a stand-in runtime in place that does not say
+    // whether it is streaming: nothing is being played then.
+    property bool playing: Boolean(NativeStreamRuntime && NativeStreamRuntime.streaming)
 
     readonly property var modes: ["competitive", "balanced", "quality", "weakNetwork", "slowComputer"]
 

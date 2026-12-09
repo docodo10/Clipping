@@ -98,8 +98,6 @@ bool belowHigh(DWORD priorityClass)
 
 Q_COREAPP_STARTUP_FUNCTION(registerPerformanceBoost)
 
-std::atomic_bool ForkPerformanceBoost::s_instantImages{false};
-
 ForkPerformanceBoost::ForkPerformanceBoost(QObject *parent)
     : QObject(parent)
 {
