@@ -15,6 +15,8 @@ Column {
     DesktopFrameGenerationTestDialog { id: frameGenerationDialog }
 
     width: page.availableWidth; spacing: DesktopTokens.px(12)
+    // Fork: the performance modes and switches (qml/fork/PerformancePanel.qml).
+    PerformancePanel { width: parent.width }
     DesktopSettingsPanel {
         width: parent.width; paperStyle: true
         DesktopSettingsSection { text: qsTr("STREAM QUALITY") }

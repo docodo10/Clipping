@@ -199,6 +199,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # The performance boost asks Windows for a higher priority while a game
+      # is played. Only a Windows machine can say whether Windows agrees, so
+      # its self-test runs here. It comes after the upload: a refusal marks
+      # the run as failed but never holds the package back.
+      - name: Check the performance boost on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $test = @(Get-ChildItem O:\build\opennow-qt-release -Recurse -Filter fork-boost-selftest.exe)
+          if ($test.Count -lt 1) { throw "fork-boost-selftest.exe was not built." }
+          if ($env:QT_ROOT_DIR) { $env:PATH = (Join-Path $env:QT_ROOT_DIR "bin") + ";" + $env:PATH }
+          & $test[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw "The performance boost self-test failed." }
+
   # The network doctor calls Windows directly: pings, the routing table and
   # the list of network adapters. A Linux machine cannot run that code, so its
   # tests run here on a real Windows machine. It is a job of its own so that

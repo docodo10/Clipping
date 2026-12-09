@@ -165,6 +165,12 @@ L'ordre peut changer : dis-moi ce qui t'intéresse le plus et on avance ça.
   - Le **test avant de jouer**, dans Paramètres → Réseau.
   - La **boîte noire**, qui surveille pendant que tu joues : à la fin d'une partie elle dit combien de fois l'image s'est figée et d'où ça venait (ton réseau à la maison, ailleurs, ou ton PC). Le résumé reste dans Paramètres → Réseau → « Dernière partie ».
   - Reste à faire : régler les seuils avec de vraies mesures (les rapports copiés depuis l'app servent à ça). Ensuite L2 (auto-réglage) et L3 (serveur intelligent).
+- **Options de performance** (à ta demande : des réglages qui font tourner le jeu mieux, pas des outils de mesure). Dans Paramètres → Flux, tout en haut :
+  - **cinq modes en un clic** : Compétitif, Équilibré, Plus belle image, Connexion faible, PC lent. Chacun règle la résolution, les images par seconde, le débit et quelques interrupteurs, selon ton écran et ce que ton abonnement permet. C'est la première version des scènes (C3) : elles règlent la prochaine partie, pas encore la partie en cours ;
+  - **Priorité haute pendant le jeu** (Windows) : pendant une partie, Windows sert l'application avant tes autres programmes ;
+  - **Synchro verticale coupée** (Windows, expérimental) : chaque image s'affiche dès qu'elle est prête, sans attendre l'écran.
+  - Reste à faire : tes essais en vraie partie pour ajuster les valeurs des modes ; les mêmes options en mode console (manette) ; le changement de mode pendant une partie (C7).
+- **Priorité pour la suite** : des options qui améliorent la performance. Les outils de diagnostic (suite du docteur réseau) passent après.
 
 ---
 

@@ -1,6 +1,7 @@
 #include "streaming/rendering/StreamPresentation.h"
 #include "streaming/rendering/StreamPresentationPolicy.h"
 #include "streaming/NativeStreamRuntime.h"
+#include "fork/PerformanceBoost.h" // Fork: the "V-Sync off" option.
 
 #include <QEvent>
 #include <QPointer>
@@ -346,6 +347,8 @@ void StreamPresentation::updateOutput()
         d->reportedEligibility.reset();
     }
     bool noVsync = streamPresentationNoVsync(mode, d->baselineNoVsync);
+    // Fork: with "V-Sync off" an image of the stream is shown at once (src/fork/PerformanceBoost.h).
+    if (mode == StreamPresentationMode::FixedRefresh && ForkPerformanceBoost::presentsAtOnce()) noVsync = true;
     if (mode == StreamPresentationMode::Vrr && !d->limitDevice()) {
         d->vrrFailed = true;
         noVsync = false;

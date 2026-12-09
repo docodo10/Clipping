@@ -52,10 +52,15 @@ Nouveaux fichiers :
 | `opennow-qt/qml/fork/SessionBlackBoxCard.qml` | La carte « Saccades » de l'écran de fin de partie |
 | `opennow-qt/qml/fork/SessionBlackBoxPanel.qml` | Le panneau « Dernière partie » de la page Paramètres → Réseau |
 | `opennow-qt/src/fork/FrameCadence.h`, `.cpp` | Chronomètre les images du flux à leur arrivée dans l'interface et note chaque arrêt de l'image. S'enregistre tout seul auprès de QML, sans toucher aux fichiers d'origine |
+| `opennow-qt/qml/fork/Performance.qml` | Options de performance, les règles : ce que chaque mode règle selon l'écran et l'abonnement, l'application d'un mode et son annulation |
+| `opennow-qt/qml/fork/PerformancePanel.qml` | Le panneau « Performance » en haut de la page Paramètres → Flux : les cinq modes et les deux interrupteurs du fork |
+| `opennow-qt/src/fork/PerformanceBoost.h`, `.cpp` | Les deux interrupteurs du fork : priorité haute pendant le jeu (Windows) et synchro verticale coupée. Gardés dans leur propre fichier, `fork-performance.ini`, car les réglages d'OpenNOW refusent les clés qu'ils ne connaissent pas |
 | `opennow-qt/cmake/Fork.cmake` | Tout ce que le fork ajoute à la fabrication de l'interface : ses fichiers QML, ses sources C++, ses tests |
 | `opennow-qt/src/acceptance/ForkAcceptance.cpp` | Lance le test d'interface d'une fonction du fork : `--smoke-fork <Nom>` exécute `tests/Fork<Nom>Acceptance.qml` |
 | `opennow-qt/tests/ForkNetworkDoctorAcceptance.qml` | Test d'interface du docteur réseau, avec un faux cœur |
 | `opennow-qt/tests/ForkSessionBlackBoxAcceptance.qml` | Test d'interface de la boîte noire, avec un faux cœur et un faux flux |
+| `opennow-qt/tests/ForkPerformanceAcceptance.qml` | Test d'interface des options de performance : fait tourner l'objet de réglages d'OpenNOW lui-même avec de faux abonnements (gratuit, Performance, Ultimate) et plusieurs écrans |
+| `opennow-qt/tests/fork_boost_selftest.cpp` | Petit programme qui monte puis rend sa propre priorité et regarde ce que le système répond. Le workflow le lance sur une vraie machine Windows |
 
 Fichiers d'origine modifiés (tous dans `native/opennow-core/`) :
 
@@ -83,8 +88,9 @@ Fichiers d'origine modifiés dans `opennow-qt/qml/` :
 | `desktop/settings/pages/DesktopSettingsAccountPage.qml`, `screens/SettingsScreen.qml` | Le réglage « Usage & bug reports » est masqué sans service de rapports | Idem |
 | `desktop/settings/DesktopSettingsScreen.qml`, `desktop/onboarding/DesktopOnboardingScreen.qml` | Les liens « Report an issue » et « Report a bug » sont masqués sans service de rapports | Ils mènent au suivi de bugs d'OpenNOW |
 | `desktop/settings/pages/DesktopSettingsNetworkPage.qml` | Deux lignes : affichent `NetworkDoctorPanel` puis `SessionBlackBoxPanel` sous le panneau « Connection » | Docteur réseau et boîte noire |
+| `desktop/settings/pages/DesktopSettingsStreamPage.qml` | Une ligne : affiche `PerformancePanel` tout en haut de la page | Options de performance : c'est la première page des paramètres, les modes y règlent les lignes juste en dessous |
 | `overlays/SessionReportOverlay.qml` | Une ligne : affiche `SessionBlackBoxCard` sous la durée de la partie | Boîte noire : le résumé des saccades à la fin d'une partie |
-| `Main.qml` | Une propriété qui lit `SessionBlackBox.phase` | Réveille la boîte noire au démarrage : sans cela elle ne serait créée qu'à l'ouverture de la page Réseau |
+| `Main.qml` | Deux propriétés qui lisent `SessionBlackBox.phase` et `Performance.playing` | Réveillent la boîte noire et les options de performance au démarrage : sans cela elles ne seraient créées qu'à l'ouverture de leur page, et n'agiraient pas pendant une partie |
 
 Autres fichiers d'origine modifiés :
 
@@ -92,7 +98,8 @@ Autres fichiers d'origine modifiés :
 |---|---|---|
 | `opennow-qt/CMakeLists.txt` | Une ligne : inclut `cmake/Fork.cmake` | Les listes du fork restent hors des listes d'OpenNOW |
 | `opennow-qt/src/acceptance/AcceptanceSession.h`, `opennow-qt/src/acceptance/SmokeAcceptance.cpp` | Déclarent et appellent `startForkWorkload()` pour l'option `--smoke-fork` | Tests d'interface du fork |
-| `locales/en.json`, `locales/fr.json` | Deux groupes, `networkDoctor` et `sessionBlackBox`, insérés juste avant le groupe `common` | Textes du docteur réseau et de la boîte noire, en anglais (langue source) et en français. Un test d'origine exige que chaque texte de l'interface figure dans `en.json` |
+| `opennow-qt/src/streaming/rendering/StreamPresentation.cpp` | Deux lignes : un `#include`, et pendant un flux la synchro verticale est coupée quand l'interrupteur du fork le demande | Option « Synchro verticale coupée ». Le reste du fichier (recréation de la chaîne d'affichage, file d'une seule image, retour en arrière en cas d'échec) est celui d'OpenNOW, déjà utilisé pour G-Sync |
+| `locales/en.json`, `locales/fr.json` | Trois groupes, `networkDoctor`, `sessionBlackBox` et `performance`, insérés juste avant le groupe `common` | Textes du docteur réseau, de la boîte noire et des options de performance, en anglais (langue source) et en français. Un test d'origine exige que chaque texte de l'interface figure dans `en.json` |
 
 ## Docteur réseau
 
@@ -160,6 +167,60 @@ Limites connues :
 - la sonde de l'interface ne tourne que pendant une partie. Elle réveille l'interface cent fois par seconde, comme celle d'OpenNOW qui tourne déjà pendant le jeu ;
 - le mode console (plein écran à la manette) n'affiche pas encore la carte de fin de partie ; le résumé est fait quand même et se lit dans les paramètres du mode bureau.
 
+## Options de performance
+
+En haut de la page Paramètres → Flux, un panneau « Performance » : cinq modes à choisir en un clic, et deux interrupteurs propres au fork.
+
+### Les modes
+
+Un mode écrit les réglages de flux d'OpenNOW (ceux des lignes juste en dessous) exactement comme la page le fait à la main. Il ne choisit que parmi les résolutions et les nombres d'images par seconde que la page propose pour l'abonnement du joueur : **il ne peut pas demander plus que ce que l'abonnement permet**. Les réglages s'appliquent à la prochaine partie.
+
+| Mode | Résolution | Images par seconde | Débit demandé | Aussi |
+|---|---|---|---|---|
+| Compétitif | La plus grande proposée jusqu'à 1 200 lignes, celle qui permet le plus d'images par seconde | Le plus possible, sans dépasser ce que l'écran affiche (120 si l'écran n'est pas connu) | 15 à 60 Mbit/s | Reflex et G-Sync demandés, le serveur peut baisser l'image plutôt que le rythme, couleur 8 bits, HDR, mise à l'échelle et génération d'images coupés, **synchro verticale coupée** |
+| Équilibré | Celle de l'écran, jusqu'à 1 440 lignes | Jusqu'à 120, sans dépasser l'écran (60 si l'écran n'est pas connu) | 20 à 75 Mbit/s | Le serveur peut baisser l'image plutôt que le rythme |
+| Plus belle image | Celle de l'écran | 60 | 35 à 100 Mbit/s | Le serveur ne baisse jamais l'image, mise à l'échelle FSR 1 activée |
+| Connexion faible | Jusqu'à 720 lignes | 60 | 10 Mbit/s | Le serveur peut baisser l'image plutôt que le rythme, couleur 8 bits, HDR coupé, mise à l'échelle FSR 1 activée |
+| PC lent | Jusqu'à 720 lignes | 60 | 15 Mbit/s | Couleur 8 bits, HDR, mise à l'échelle et génération d'images coupés |
+
+Règles :
+
+- la résolution retenue tient dans l'écran et, quand c'est possible, a sa forme (16:9, 16:10, 21:9…). La taille de l'écran est lue en vrais pixels ; reconstruite à partir d'unités mises à l'échelle, elle peut être fausse de quelques pixels, d'où une tolérance de 4 ;
+- le débit suit la quantité d'image envoyée par seconde, en cinq paliers (jusqu'à 720p60, 1080p60, 1440p60 ou 1080p120, 4K60 ou 1440p120, au-delà). Un plafond plus bas fait des images plus petites, qui arrivent et se décodent plus vite ; un plafond plus haut fait des images plus fines. Les valeurs sont dans `Performance.qml` (`bitrates`) ;
+- un mode ne touche pas à ce qu'il ne liste pas : le codec, la couleur 10 bits et le HDR en modes Équilibré et Plus belle image (OpenNOW prévient lui-même que le 10 bits peut faire saccader certains PC), la région, le son ;
+- 360 images par seconde restent verrouillées sur la page Flux tant que l'ordinateur n'est pas reconnu capable : un mode ne les choisit pas non plus ;
+- seul le mode Compétitif active la ligne « Reflex low latency » de la page Flux (`enableCloudGsync`), qui demande au serveur Reflex et G-Sync. Les autres modes la laissent comme le joueur l'a mise : à partir de 120 images par seconde OpenNOW demande déjà Reflex de lui-même, et l'effet de G-Sync demandé au serveur sur un écran sans rafraîchissement variable n'a pas pu être vérifié ;
+- le mode affiché comme « activé » est celui dont tous les réglages correspondent. Dès qu'un réglage est changé à la main, plus aucun mode n'est affiché : ce sont les réglages du joueur ;
+- « Annuler » remet exactement ce que le dernier mode a changé, tant que ce mode est encore en place. Il n'est gardé que jusqu'à la fermeture de l'application.
+
+### Priorité haute pendant le jeu (Windows)
+
+Pendant un flux, et seulement pendant, l'application demande à Windows :
+
+- la classe de priorité « haute » pour son processus (`SetPriorityClass`) ;
+- de ne plus ralentir ses fils pour économiser l'énergie, et de garder ses minuteries précises même fenêtre cachée (`SetProcessInformation`, `ProcessPowerThrottling`) ;
+- de servir son travail sur la carte graphique avant celui des autres programmes (`D3DKMTSetProcessSchedulingPriorityClass`, cherchée par son nom dans `gdi32.dll`).
+
+À la fin du flux tout est remis comme avant : la classe de priorité d'origine (si personne ne l'a changée entre-temps), la gestion d'énergie rendue à Windows, la priorité graphique d'origine. Un processus que son propriétaire a déjà placé en priorité haute ou temps réel n'est pas touché. Ce que Windows a accepté est écrit dans le journal (« Fork performance boost on: priority=… power=… graphics=… »).
+
+OpenNOW monte déjà la priorité de son fil vidéo (« au-dessus de la normale ») et règle la minuterie à 1 ms. L'interrupteur ajoute la priorité du processus entier, donc aussi du réseau, du décodage et de l'affichage, face aux autres programmes.
+
+### Synchro verticale coupée (Windows, expérimental)
+
+D'origine, une image du jeu attend le prochain rafraîchissement de l'écran avant d'être montrée, sauf en G-Sync plein écran avec une carte NVIDIA. Avec l'interrupteur, pendant un flux, chaque image est montrée dès qu'elle est prête : jusqu'à un rafraîchissement d'attente en moins (16,7 ms sur un écran 60 Hz, 8 ms en moyenne), et l'image peut se déchirer. Le changement se fait à chaud, pendant une partie.
+
+Le fork ne fait que demander ce mode : c'est le code d'OpenNOW qui recrée la chaîne d'affichage, garde une file d'une seule image, et revient à la synchro verticale si la recréation échoue. Hors d'un flux, l'interface garde sa synchro verticale.
+
+### Limites connues
+
+- les valeurs des modes (débits, plafonds de lignes) sont des valeurs de départ raisonnées, pas le résultat de mesures sur de vraies parties ;
+- la synchro verticale coupée n'a pas pu être essayée sur une vraie machine Windows avec un vrai flux : le code est compilé pour Windows par le workflow, mais son effet à l'écran reste à vérifier par l'utilisateur. D'où la mention « Expérimental » ;
+- elle agit sur l'affichage dans la fenêtre de l'application (Direct3D 11), le seul chemin que cette interface utilise pour jouer. Dans une fenêtre qui n'est pas en plein écran, Windows compose l'image lui-même : elle ne se déchire pas et le gain est plus petit ;
+- la priorité haute est vérifiée pour de vrai par `fork-boost-selftest` sur la machine Windows du workflow, mais son effet sur la fluidité dépend de ce qui tourne à côté du jeu : sur un PC qui ne fait rien d'autre, elle ne change rien ;
+- la priorité graphique n'est demandée que si Windows la propose ; son absence n'empêche pas le reste ;
+- le panneau n'existe qu'en mode bureau. Le mode console (plein écran à la manette) n'a pas encore ces options, mais les deux interrupteurs, une fois activés en mode bureau, agissent aussi quand on joue en mode console ;
+- les deux interrupteurs sont gardés à part des réglages d'OpenNOW : « Réinitialiser les paramètres » ne les remet pas à zéro.
+
 ## Liens avec l'infrastructure d'OpenNOW
 
 Un fork ne doit pas utiliser les serveurs de l'équipe d'origine : ses rapports de bugs pollueraient leurs données, leurs mises à jour le remplaceraient par OpenNOW, et leur proxy est à leur charge.
@@ -216,4 +277,4 @@ Différences volontaires avec la recette d'origine :
 - machines standard de GitHub (`windows-2025`) au lieu des machines Blacksmith ;
 - cache Rust par `Swatinem/rust-cache`, car l'action d'origine cherche ses scripts à la racine du dépôt ;
 - pas d'installateur `setup.exe` pour l'instant : seulement le paquet portable ;
-- les tests d'OpenNOW ne sont pas lancés. Un second travail, « Network doctor on Windows », exécute les tests du docteur réseau et de la boîte noire sur une vraie machine Windows : c'est le seul endroit où leur code Windows (ping, route, carte réseau) tourne réellement avant d'arriver chez l'utilisateur. Il est séparé du paquet : s'il échoue, le paquet est quand même produit.
+- les tests d'OpenNOW ne sont pas lancés. Un second travail, « Network doctor on Windows », exécute les tests du docteur réseau et de la boîte noire sur une vraie machine Windows : c'est le seul endroit où leur code Windows (ping, route, carte réseau) tourne réellement avant d'arriver chez l'utilisateur. Il est séparé du paquet : s'il échoue, le paquet est quand même produit. Dans le travail du paquet, après l'envoi de l'artefact, `fork-boost-selftest` monte puis rend la priorité de son propre processus et vérifie ce que Windows répond : un refus marque la fabrication comme échouée sans retenir le paquet.

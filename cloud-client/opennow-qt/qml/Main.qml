@@ -15,6 +15,8 @@ ApplicationWindow {
     }
     // Fork: wakes the black box, which records every game (qml/fork/SessionBlackBox.qml).
     readonly property string forkBlackBoxPhase: SessionBlackBox.phase
+    // Fork: wakes the performance options, which act during every game (qml/fork/Performance.qml).
+    readonly property bool forkPerformancePlaying: Performance.playing
     width: 1600
     height: 900
     minimumWidth: 960
