@@ -211,6 +211,8 @@ D'origine, une image du jeu attend le prochain rafraîchissement de l'écran ava
 
 Le fork ne fait que demander ce mode : c'est le code d'OpenNOW qui recrée la chaîne d'affichage, garde une file d'une seule image, et revient à la synchro verticale si la recréation échoue. Hors d'un flux, l'interface garde sa synchro verticale.
 
+Le choix est lu par `StreamPresentation.cpp` dans un simple drapeau, défini par l'en-tête `PerformanceBoost.h` seul. C'est voulu : ce fichier d'OpenNOW est aussi compilé dans un de leurs tests (`opennow-streamvideo-tests`), qui ne contient aucun fichier du fork. Tout ce qu'un fichier d'origine lit du fork doit donc tenir dans un en-tête, sinon la fabrication Windows échoue à l'édition de liens (le cas ne se voit pas sous Linux, où ce passage n'est pas compilé).
+
 ### Limites connues
 
 - les valeurs des modes (débits, plafonds de lignes) sont des valeurs de départ raisonnées, pas le résultat de mesures sur de vraies parties ;
@@ -260,11 +262,13 @@ cargo test --features upstream-services  # tests d'origine, comportement d'origi
 
 Les deux doivent passer. Les tests de `tests/fork_policy.rs` lancent le vrai programme derrière un faux proxy qui note chaque serveur demandé : le test échoue si le cœur tente de joindre quoi que ce soit.
 
-L'interface a ses propres tests, lancés par `ctest` depuis le dossier de fabrication (Qt 6.8 requis). Ceux du fork portent un nom en `qml-fork-…` :
+L'interface a ses propres tests, lancés par `ctest` depuis le dossier de fabrication (Qt 6.8 requis). Ceux du fork portent un nom en `qml-fork-…`, plus `fork-boost-selftest` pour la priorité haute :
 
 ```sh
-ctest -R qml-fork --output-on-failure
+ctest -R fork --output-on-failure
 ```
+
+Plusieurs tests d'OpenNOW remplacent le moteur de flux (`NativeStreamRuntime`) par un faux qui n'a pas toutes ses propriétés, et échouent au moindre avertissement QML : le code du fork qui lit ce moteur doit accepter une propriété absente. Il faut donc lancer toute la suite (`ctest`), pas seulement les tests du fork.
 
 ## Fabrication
 
